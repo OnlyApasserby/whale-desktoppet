@@ -39,7 +39,7 @@
 | 宿主服务注册化（P9-A / P10） | 无 UI 服务（养成 / 胃袋 / 对话 / **工作台（P10 取代已退役的彩蛋插件）** / 回收站 / 随机闪现）以 builtin 插件注册进能力总线；各暴露 1 个只读状态能力（`service.*`，id 与 `builtinServiceCapabilityIds()` 一致）；服务未启动时返回 `-32002`（不伪造数据）；`startAll` 回填服务句柄；缺 `PetController` 时对话插件优雅降级 |
 | ACP 事件映射与客户端（P7.6） | `AcpEventMapper` 以**真实 dsh 报文夹具**驱动（`session/update` → `CoreSignal`，工具按 `title` 细分，未知变体忽略）；`AcpClient` 端到端（握手 / 会话方法 / 权限自动应答 / 崩溃隔离） |
 
-> **已落地的测试目标**（截至 **EX8 学习页（2026-10-11）共 38 个**，均在 CTest 注册、带 `TIMEOUT`；`test_win32_observer` 仅在 `WIN32` 下注册）：
+> **已落地的测试目标**（截至 **EX11（2026-10-20）共 43 个**，均在 CTest 注册、带 `TIMEOUT`；`test_win32_observer` 与 `test_dll_plugin` 仅在 `WIN32` 下注册）：
 >
 > | 目标 | 文件 | 对应上面哪一行 |
 > |---|---|---|
@@ -56,7 +56,8 @@
 > | `test_minigame` | `tests/test_minigame.cpp` | 小游戏通用结算 `MiniGameService`（档位奖励数值 / 每日 3 局上限 / 按「游戏 + 难度」分桶的个人最快与跨天清零 / 落库往返 / 旧版纪录键迁移） |
 > | `test_kitten` | `tests/test_kitten.cpp` | 找小猫纯逻辑 `core::RfkWorld`（物体表解析与非法行跳过 / 地图解析与错误 / 移动与撞墙 / 物体一次性消费 / 场景切换 / 通关与结算快照 / 主动结束 / 通用结算折算 / 难度表）+ 随包地图可达性与物件台词覆盖校验 |
 > | `test_chess` | `tests/test_chess.cpp` | 国际象棋纯逻辑 `core::ChessGame`（FEN 往返 / 初始合法着法 / UCI 着法串 / 双步与吃过路兵 / 王车易位与路径被攻击的拒绝 / 兵升变四选一 / 将军·将死·逼和·和棋 / 非法着法拒绝 / 结算折算与难度表） |
-> | `test_tokencatch`（EX4 追加：接 Token） | `tests/test_tokencatch.cpp` | 接 Token 纯逻辑 `core::TokenCatch`（预设与常量 / 新局与「首次输入才开局」/ 生成节奏与列冲突避让 / 逐行下落与接取 / 漏接清零连击 / 漏接白饭无害 / 接白饭立即结束与 `danger` 危险态 / 达成目标通关与 `perfect` / 时限三档判定 Win·Draw·Lose / 接取区移动夹取 / 落物不重叠且不落在接取行 / 结算折算 + 句柄级不变量：返回 `MiniGameResult` 经 `gameGrade` 判档）+ 随包 `assets/lines/tokencatch.txt` 场景覆盖与结束立绘 `daily-picnic` 在 `core::kPoses` 中的登记校验 |
+> | `test_tokencatch`（EX4 追加：接 Token） | `tests/test_tokencatch.cpp` | 接 Token 纯逻辑 `core::TokenCatch`（预设与常量 / 新局与「首次输入才开局」/ 生成节奏与列冲突避让 / 逐行下落与接取 / 漏接清零连击 / 漏接白饭无害 / 接白饭立即结束与 `danger` 危险态 / 达成目标通关与 `perfect` / 时限三档判定 Win·Draw·Lose / 接取区移动夹取 / 落物不重叠且不落在接取行 / 结算折算 + 句柄级不变量：返回 `MiniGameResult` 经 `gameGrade` 判档）+ 随包 JSON 语料的 `tokencatch.*` 场景覆盖与结束立绘 `daily-picnic` 在 `core::kPoses` 中的登记校验 |
+> | `test_room`（**EX11 房间**） | `tests/test_room.cpp` | 舞台几何 `core::RoomStage`（纵深夹取 / 远近视差左右界 / 夹取结果恒在可行走梯形内 / 角色矩形底边贴脚底且保持单格宽高比 / 高度随纵深递增）+ 逐帧动画 `core::SpriteClip`（帧时长边界与循环 / 零时长容错 / 起始列偏移）+ **真实窗口拖拽守卫**（`setFeetNormalized` 越界被夹、鼠标拖到屏幕角落后脚底仍合法且矩形不跑出窗口） |
 > | `test_plugin_registry`（P7） | `tests/test_plugin_registry.cpp` | 插件注册与能力收集 / id 冲突与优先级仲裁 / 调用路由与错误码 / 异步能力取走回调的契约 / 装载器容错 / `minigame.*` 兼容适配（内置小游戏数 4、含 `minigame.tokencatch`） |
 > | `test_platform_skeleton`（P7） | `tests/test_platform_skeleton.cpp` | 空实现恒「无数据」/ 组合观察者的类别·切换·停留·滚动窗口 / 失败不伪造数据 |
 > | `test_work_state`（P7） | `tests/test_work_state.cpp` | 各工作状态判据 / Coding vs Vibe Coding / 置信度与滞回 / 状态机工作态通道（专注态静默与 `work.*` 豁免、不打断一次性表现、`Unknown` 零回归）/ 工作·未工作分类（`workStateIsBusy`）与 `Idle → idle-cute` 对齐 / P8：编程族常驻 `running`、其余 busy 态走 `work-*` 立绘池 |
@@ -86,14 +87,19 @@
 > | `test_drawing`（P11） | `tests/test_drawing.cpp` | 绘画模块：`core::DrawingPalette`（完全随机 RGB / 钳制 / 十六进制 / 感知亮度）/ `core::AbstractArt`（笔触范围与确定性）/ `core::LineArt`（拓扑固定与拼接关系、同种子可复现）/ `core::CanvasBoard`（笔触模型语义与边界）+ **工作台多页化的通用分发**（`WorkbenchPage` → 页签；`appendToTabs` 默认参数仍保持 `SettingsTab` 原行为）+ 绘画插件三贡献点与懒建幂等 + 取色覆盖层在注入替身下的确认 / 取消 / 降级（全程不触碰真实屏幕） |
 > | `test_study`（**EX8 学习页**） | `tests/test_study.cpp` | **import 归位去重** `core::PythonImports`（只搬顶层单行完整语句 / 归位到注释头之后 / 按去注释折叠空白去重且保留首次出现 / 缩进与跨行语句原位 / 无 import 零改动 / 幂等）。**内容层只读入口** `WorkService::blockBody`（与产出同源、非法 id 不拼路径、缺失返回空）。**学习页编排** `viewmodel::StudyService`（未知 id 与重复导入跳过、元数据实时解析、外部条目与空正文拒绝、JSON 往返的三态容错「一致即不动 / 坏文本不清空 / 空文本清空」、拼接按导入顺序且外部条目不参与、失效源仍列出但不进拼接）。**页面与插件** `ui::StudyPanel` / `ui::StudyUiPlugin`（贡献点唯一且为 `WorkbenchPage`、经 `UiContributionHost` 分发成第 2 页、懒建幂等、宿主注入不回写 / 导入回写一次） |
 > | `test_flicker`（**EX6 随机闪现**） | `tests/test_flicker.cpp` | **纯逻辑** `core::RandomFlickerRules`：安全矩形内缩（含边距 0 / 负数）/ 过小屏幕（内缩后容不下窗口）判不可行 / **落点恒完整落在安全矩形内**（固定种子 200 次抽样）/ 最小位移满足 / 12 次尝试全部太近时**退化为对角镜像**（含尝试数 0 的边界）/ 空随机源与非法窗口尺寸一律放弃（不猜坐标）/ 随机间隔落在闭区间内且固定序列可复现、区间反转与负数夹取、空随机源取下限（不退化为忙循环）。**调度服务** `viewmodel::FlickerService`：启停幂等（重复 start 不重建表）/ 非法区间被忽略 / **门槛为假时一轮接一轮被挡下但一次都不发射**（不打扰）且不停表 / 门槛放行后发射 / `flickerNow()` 未启动也能立即发射 |
+> | `test_observability`（**P12**） | `tests/test_observability.cpp` | `StartupTrace`：分点只保留首次（重复 mark 不追加）/ 时间单调递增 / 未记录点返回 `-1` / `summary()` 可读。`PetController` tick 埋点：`start()` 归零、3s 内累计 ≥2 次、`maxUs >= lastUs`、单次 < 200 ms 异常下限、`tickMeasured` 信号次数与统计一致。**口径守卫**：tick 耗时用 `QElapsedTimer` 单调时钟（不是墙钟） |
+> | `test_corpus`（**P13 语料库**） | `tests/test_corpus.cpp` | JSON 文件头校验（format / version / entries）、line 与 dialogue 条目规则（缺字段 / 超长 / 非法 category / 空 answers 逐条跳过）、目录遍历（根 + 2 层、隐藏目录与第 3 层忽略、按相对路径排序、坏文件不连坐）、重复问答 id 保留首次、`appendEntry` 追加不覆盖坏文件、`importFile` 同名加序号且拒绝非法 JSON；内置包口径（766 条台词 / 126 题 / 390 答） |
+> | `test_interaction`（**EX9 界面与交互**） | `tests/test_interaction.cpp` | 悬停微反应（抬起后 `hoverScaleFactor()>1`、离开回落）；双击状态机产出 `wink` + `click.double`；气泡 `skipToEnd()` 补全整句、非法打字速度 / TTL 被忽略；`ReminderCoordinator`（高优先级占用时低优先级让位、占用 6s 自动释放、回收站 10min 同类间隔、闪现不排队、pending 30min 过期）；象棋键盘（e2→e4 经 `moveRequested`，非交互态忽略输入）；设置页签顺序（9 个页签，`外观与互动` / `内容与服务` 在前）；操作提示单一真源非空且互不重复；统一结算标签 `MiniGameReward` 的文案回填 |
+> | `test_docs_consistency`（**P12 文档一致性门禁**） | `tests/test_docs_consistency.cpp` | 文档计数 ↔ 代码/资源真源：立绘 `kPoseCount`（README「合计 N 张」）/ 成就 `kAchievementCount`（GAMEPLAY「成就系统（N 项）」）/ 内置小游戏注册数（GAMEPLAY「N 款小游戏」）/ 预设问答题数与回答数（`dialogue.txt` 的 `q|`·`a|` 行数 vs README）/ 按题立绘池 `kDialoguePoseRuleCount` / 测试目标数（cmake `add_test(NAME …)` 计数 vs README「当前测试目标数」）/ `project(VERSION)` vs `release.md` 台账 / `project.qss` 必含 5 个焦点选择器且 `default.qss` 不得新增 / 版本号真源。路径经 `WHALEPET_DOCS_DIR` 等宏注入，未定义时 `QSKIP` |
 >
 >
-> `test_line_table` / `test_chat` 通过编译宏 `WHALEPET_LINES_DIR` 直读 `assets/lines/` 全部语料，
+> `test_line_table` / `test_chat` / `test_corpus` 通过编译宏 `WHALEPET_CORPUS_DIR` 直读
+> `assets/corpus/*.json`（P13 起语料为 JSON，与运行时同一套 `CorpusLoader` 解析），
 > 用于校验「代码引用的场景 key 在语料里真有候选」；`test_tokencatch` 同法校验
-> `assets/lines/tokencatch.txt` 覆盖视图用到的 6 个场景 key（并校验结束立绘 key 已在 `core::kPoses` 登记）；
+> `tokencatch.*` 覆盖视图用到的 6 个场景（并校验结束立绘 key 已在 `core::kPoses` 登记）；
 > `test_kitten` 另加读 `WHALEPET_MAPS_DIR`（`assets/maps/`），用四方向 BFS 校验
 > 「每个难度下起点都能走到出口 / 小猫」，同时确认物体表声明的每个台词场景 key
-> 都在 `assets/lines/kitten.txt` 中有候选。
+> 都在内置 JSON 语料中有候选。
 > `test_database` / `test_growth` 都用 `QTEST_GUILESS_MAIN`（只需 `QCoreApplication`），
 > 不创建任何 Widget，故 offscreen 与无显示环境都能跑。
 > P7 的目标里 `test_work_state` / `test_platform_skeleton` / `test_context_dispatch` /

@@ -23,6 +23,7 @@
 #include <QVector>
 #include <QWidget>
 
+class QEnterEvent;
 class QTimer;
 
 namespace whalepet {
@@ -58,6 +59,13 @@ public:
     void endDrag(const QPointF &velocityPxPerSec);
     // 单击即时反馈：快速缩放回弹 + 位移
     void clickFeedback();
+
+    // EX9：悬停微反应。光标进入**立绘内容区**时轻微抬起（kHoverLift），离开平滑回落；
+    // 不换立绘、不发声、不计交互。透明留白由调用方（本类的 enterEvent）过滤。
+    void setHovered(bool hovered);
+    bool hovered() const { return m_hoverTargetLift > 0.0; }
+    // 诊断/单测：当前悬停缩放系数（1.0 = 无悬停）
+    qreal hoverScaleFactor() const;
 
     // 特效（由 Presenter 依语义结果触发；自带 500ms 强制间隔，见 kFxMinGapMs）
     void playFx(core::Fx fx);
@@ -110,6 +118,9 @@ signals:
 
 protected:
     void paintEvent(QPaintEvent *event) override;
+    // EX9：悬停判定（进入时只认立绘内容区，透明留白不触发微反应）
+    void enterEvent(QEnterEvent *event) override;
+    void leaveEvent(QEvent *event) override;
 
 private:
     struct Particle {
@@ -186,6 +197,10 @@ private:
 
     // 点击反馈
     qint64 m_clickStartMs = -1;
+    // EX9 悬停微反应：起点抬升量 → 目标抬升量的线性过渡
+    qreal m_hoverFromLift = 0.0;
+    qreal m_hoverTargetLift = 0.0;
+    qint64 m_hoverStartMs = -1;
 
     // 随机闪现（EX6）：起始时刻 + 中点信号只发一次的标记
     qint64 m_flashStartMs = -1;

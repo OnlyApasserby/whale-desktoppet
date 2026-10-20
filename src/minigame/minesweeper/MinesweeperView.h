@@ -24,8 +24,10 @@
 
 class QComboBox;
 class QGridLayout;
+class QHideEvent;
 class QLabel;
 class QPushButton;
+class QShowEvent;
 class QSpinBox;
 class QTimer;
 class QToolButton;
@@ -65,10 +67,15 @@ public:
     void reload() override;
 
     // 展示本局结算信息（奖励 / 纪录），由宿主结算后回填
-    void setRewardText(const QString &text) override;
+    // setRewardText 由 MiniGameView 统一实现（EX9 B8），不再覆写
 
     // 陪玩自描述（EX4）：把扫雷状态折算为中立快照，陪玩侧零改动即可接入
     bool companionSnapshot(core::GameSnapshot *out) const override;
+
+protected:
+    // EX9（B8）：隐藏暂停 / 显示续计（与接 Token 行为一致）
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
 
 private:
     QWidget *buildConfigBar();
@@ -102,13 +109,13 @@ private:
     QPushButton *m_applyButton = nullptr;
     QLabel *m_difficultyLabel = nullptr;
     QLabel *m_statusLabel = nullptr;
-    QLabel *m_rewardLabel = nullptr;
     QPushButton *m_newGameButton = nullptr;
     MineBoardWidget *m_board = nullptr;
 
     QTimer *m_timer = nullptr; // 用时
     qint64 m_elapsedMs = 0;
     bool m_timerRunning = false;
+    bool m_timerPaused = false; // EX9：隐藏期间暂停计时（恢复时续计）
     bool m_finished = false;
     bool m_chainAnnounced = false;
     bool m_loading = false; // 载入控件期间抑制「切换即开局」

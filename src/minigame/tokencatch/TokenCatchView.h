@@ -69,7 +69,7 @@ public:
     void reload() override;
 
     // 展示本局结算信息（奖励 / 纪录），由宿主结算后回填
-    void setRewardText(const QString &text) override;
+    // setRewardText 由 MiniGameView 统一实现（EX9 B8），不再覆写
 
     // 陪玩自描述（EX4）：把「接 Token」状态折算为中立快照，陪玩侧零改动即可接入
     bool companionSnapshot(core::GameSnapshot *out) const override;
@@ -104,7 +104,6 @@ private:
     QComboBox *m_presetBox = nullptr;
     QLabel *m_difficultyLabel = nullptr;
     QLabel *m_statusLabel = nullptr;
-    QLabel *m_rewardLabel = nullptr;
     QPushButton *m_restartButton = nullptr;
     TokenCatchBoardWidget *m_board = nullptr;
 

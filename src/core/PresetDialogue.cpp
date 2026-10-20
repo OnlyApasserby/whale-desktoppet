@@ -225,6 +225,41 @@ void PresetDialogueTable::addAnswer(const std::string &id, const std::string &sl
     question->answers.push_back(DialogueAnswer{slot, text});
 }
 
+bool PresetDialogueTable::addQuestion(const std::string &id, const std::string &categoryId,
+                                      const std::string &text)
+{
+    if (id.empty() || text.empty()) {
+        return false;
+    }
+    if (find(id) != nullptr) {
+        return false; // 重复 id 保留首次（与 loadFromText 口径一致）
+    }
+    DialogueCategory category = DialogueCategory::Normal;
+    if (!dialogueCategoryFromId(categoryId, category)) {
+        return false; // 非法类别整条拒绝，不静默降级成 normal
+    }
+    DialogueQuestion question;
+    question.id = id;
+    question.category = category;
+    question.text = text;
+    m_questions.push_back(std::move(question));
+    return true;
+}
+
+void PresetDialogueTable::appendAnswer(const std::string &id, const std::string &slot,
+                                       const std::string &text)
+{
+    if (slot.empty() || text.empty()) {
+        return;
+    }
+    for (DialogueQuestion &question : m_questions) {
+        if (question.id == id) {
+            question.answers.push_back(DialogueAnswer{ slot, text });
+            return;
+        }
+    }
+}
+
 void PresetDialogueTable::clear()
 {
     m_questions.clear();

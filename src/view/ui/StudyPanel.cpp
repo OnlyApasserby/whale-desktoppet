@@ -91,7 +91,7 @@ bool promptExternalCode(QWidget *parent, QString *title, QString *body)
     layout->addWidget(titleEdit);
 
     auto *editor = new QPlainTextEdit(&dialog);
-    editor->setPlaceholderText(QStringLiteral("把代码粘贴到这里……（只有读阅读用，不会被运行）"));
+    editor->setPlaceholderText(QStringLiteral("把代码粘贴到这里……（只供阅读，不会被运行）"));
     layout->addWidget(editor, 1);
 
     auto *loadFromFile = new QPushButton(QStringLiteral("从文件载入…"), &dialog);

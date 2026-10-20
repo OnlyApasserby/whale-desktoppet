@@ -23,6 +23,7 @@
 |---|---|---|---|---|
 | DesktopPet | `references/DesktopPet/` | Qt/C++ 桌宠（Qt 6.9.1 + MinGW） | 透明置顶窗口 / 拖拽 / 右键菜单的实现思路；分层解耦思路 | 其构建系统、GIF 播放路线、RPG 玩法 |
 | dsh-whale-musume | `references/dsh-whale-musume/` | Node/前端（注入式宿主插件） | 92 张立绘；状态机纯逻辑；养成/成就/任务/签到/日记规则；台词库与关键词感知 | DSH DOM 契约层、天气、余额、TTS、无障碍、主题适配、注入式设置 |
+| assets-for-whale-desktoppet01 | `references/assets-for-whale-desktoppet01/` | **美术素材包（MIT）**：完整卧室背景 1 张 + 角色雪碧图 1536×2288（8 列 × 11 行，单格 192×208，73 个有效姿态，含 16 向视线）与 `manifest.json` 逐帧时长 | **EX11 房间**：背景裁掉底部 110px 生成水印后复制为 `assets/room/bedroom.webp`；图集复制为 `assets/room/jinglan-spritesheet.png`（只取 `idle` 行做逐帧待机） | 素材包内其余 9 张道具图（床 / 台灯 / 地毯等，均为无 alpha 的独立渲染图，无法分层合成）已在用户指示下删除；其生成水印、3D 渲染风格与本项目 2D 立绘的差异记录于 `docs/ROOM.md` §2 |
 
 ---
 

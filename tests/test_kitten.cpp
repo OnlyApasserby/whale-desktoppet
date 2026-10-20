@@ -6,6 +6,7 @@
 
 #include "core/LineTable.h"
 #include "core/RobotKitten.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QtTest>
 
@@ -21,6 +22,24 @@
 using namespace whalepet::core;
 
 namespace {
+
+// EX10：台词已迁移到 assets/corpus/builtin-lines.json（与运行时同一套解析器）
+whalepet::viewmodel::CorpusLoadResult loadBuiltinCorpus()
+{
+    whalepet::viewmodel::CorpusLoadResult result;
+#ifdef WHALEPET_CORPUS_DIR
+    const QString dir = QString::fromUtf8(WHALEPET_CORPUS_DIR);
+    const char *const names[] = { "builtin-lines.json", "builtin-dialogue.json" };
+    for (const char *name : names) {
+        QFile file(dir + QStringLiteral("/") + QString::fromLatin1(name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            continue;
+        }
+        whalepet::viewmodel::CorpusLoader::parseDocument(file.fileName(), file.readAll(), &result);
+    }
+#endif
+    return result;
+}
 
 // 测试用物体表：覆盖「可选列留空 → 用类别缺省台词场景 key」与注释行
 const char *kTestTable =
@@ -633,11 +652,14 @@ void TestKitten::bundledLinesCoverObjectScenes()
     QVERIFY(ok);
     const RfkObjectTable table = RfkObjectTable::parse(tableText);
 
-    const std::string linesText =
-        readAsset(QString::fromLatin1(WHALEPET_LINES_DIR) + QStringLiteral("/kitten.txt"), &ok);
-    QVERIFY2(ok, "台词库打不开：assets/lines/kitten.txt");
+    // EX10：从 JSON 语料构建台词表（只取 line 条目）
+    const whalepet::viewmodel::CorpusLoadResult corpus = loadBuiltinCorpus();
+    QVERIFY2(!corpus.lines.isEmpty(), "内置 JSON 语料为空");
     LineTable lines;
-    QVERIFY(lines.loadFromText(linesText) > 0);
+    for (const whalepet::viewmodel::CorpusLine &entry : corpus.lines) {
+        lines.addLine(entry.scene.toStdString(), entry.text.toStdString());
+    }
+    QVERIFY(lines.size() > 0);
 
     for (const RfkObjectDef &def : table.defs()) {
         const std::string scene = def.scene.empty() ? rfkKindScene(def.kind) : def.scene;
@@ -667,35 +689,12 @@ void TestKitten::bundledItemLinesMeetCorpusTarget()
     QVERIFY(ok);
     const RfkObjectTable table = RfkObjectTable::parse(tableText);
 
-    const std::string linesText =
-        readAsset(QString::fromLatin1(WHALEPET_LINES_DIR) + QStringLiteral("/kitten.txt"), &ok);
-    QVERIFY2(ok, "台词库打不开：assets/lines/kitten.txt");
-
-    // 按场景统计条数（口径与 LineTable 一致：'#' 开头为注释、空行跳过、正文为空跳过）
+    // EX10：按场景统计条数（JSON 解析器已保证空文本/非法条目被过滤）
+    const whalepet::viewmodel::CorpusLoadResult corpus = loadBuiltinCorpus();
+    QVERIFY2(!corpus.lines.isEmpty(), "内置 JSON 语料为空");
     std::map<std::string, int> counts;
-    std::istringstream stream(linesText);
-    std::string line;
-    while (std::getline(stream, line)) {
-        if (!line.empty() && line.back() == '\r') {
-            line.pop_back();
-        }
-        if (line.empty() || line[0] == '#') {
-            continue;
-        }
-        const std::size_t sep = line.find('|');
-        if (sep == std::string::npos) {
-            continue;
-        }
-        std::string key = line.substr(0, sep);
-        std::string text = line.substr(sep + 1);
-        while (!key.empty() && (key.back() == ' ' || key.back() == '\t')) {
-            key.pop_back();
-        }
-        const std::size_t first = text.find_first_not_of(" \t");
-        if (key.empty() || first == std::string::npos) {
-            continue;
-        }
-        ++counts[key];
+    for (const whalepet::viewmodel::CorpusLine &entry : corpus.lines) {
+        ++counts[entry.scene.toStdString()];
     }
 
     int itemScenes = 0;

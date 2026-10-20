@@ -1,0 +1,3867 @@
+{
+    "format":  "whalepet-corpus",
+    "version":  1,
+    "name":  "builtin-lines",
+    "entries":  [
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "再摸？一次收费一个蛋糕，主人记好账🍰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "呜哇，主人的手好暖和……但别以为这样就能收买我😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "摸头摸头，鲸鱼娘心情 +1，主人钱包 -1💸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "哼哼，最多三下，多一下我咬你哦😾"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "舒服是舒服，可是发型会乱啦💢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.head",
+                        "text":  "主人的手今天格外会摸，鲸鱼娘的尾巴都软掉了😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.body",
+                        "text":  "摸头成功！鲸鱼娘把好感度和嘴硬值一起 +1😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.body",
+                        "text":  "再摸下去，鲸鱼娘就要发出‘咕噜咕噜’的声音了，很丢脸的🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.body",
+                        "text":  "摸吧摸吧，反正我也不会承认很开心😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.body",
+                        "text":  "主人的手好暖，像刚出炉的小面包🍞"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.belly",
+                        "text":  "哈哈……别摸肚子，那里是痒痒肉重灾区啦😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.belly",
+                        "text":  "呀！肚子上被画圈圈了，鲸鱼娘笑得停不下来🤭"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.belly",
+                        "text":  "投降投降！肚皮攻防战是主人赢了🎌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.belly",
+                        "text":  "痒死啦——鲸鱼娘要笑到尾巴打结了，快住手😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.belly",
+                        "text":  "摸肚子是要收费的哦，一次一个小蛋糕🍰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.tail",
+                        "text":  "呀！尾巴是敏感开关，主人你故意的吧！🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.tail",
+                        "text":  "尾巴炸毛了！鲸鱼娘要花三分钟才能顺回来💢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.tail",
+                        "text":  "不许偷袭尾巴！有本事正面来😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.tail",
+                        "text":  "尾巴都吓成弹簧了，主人快赔我一条新的😭"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.tail",
+                        "text":  "摸尾巴之前要先打招呼，这是工房规矩📋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "诶嘿～最喜欢主人啦！说出口也不丢人😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "转圈圈～今天主人超可爱，奖励比心💗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "三连击触发！鲸鱼娘心情直冲云霄🚀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "好开心！主人今天怎么这么会嘛🥰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "比心比心，请收好，掉了不补💌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.triple",
+                        "text":  "三连击！鲸鱼娘的开心值溢出，正在转圈放烟花🎆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "双击！这是「特别关注」的意思吗？那我要偷偷记下来📝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "两下……主人你这是在敲门还是在敲我呀😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "双击收到！鲸鱼娘已进入黏人模式，预计持续一整天🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "诶嘿，双击是暗号对吧？以后就用这个叫我💗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "连点两下，是不是想让我多陪一会儿？那我就不走了🌊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.double",
+                        "text":  "两下轻敲，心情 +2，尾巴已经摇起来了🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "别、别敲了……我真的没力气了……主人也快去睡，别陪我熬🫠"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "呜……手都抬不起来了……可主人要是还在熬夜，我会更担心的😵"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "让我趴一会儿就好……主人，答应我，听完这句就去关灯好吗🌊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "被戳十下也认了……趁我还没睡熟，主人也去睡吧，别让我担心🪫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "电量只剩 3% 了……主人，我唯一的充电方式就是「你也去睡觉」😩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "click.latenight.weak",
+                        "text":  "眼前全是泡泡……主人，记得关灯，别摸黑看屏幕，眼睛会坏的😵‍💫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "把我放这里？主人的品味忽高忽低的😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "拖呀拖，鲸鱼娘任你摆布，但别放垃圾桶🗑️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "这里视野不错，就这儿啦，批准！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "哇，这个位置能看到主人摸鱼的全过程👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "落位！以后这里就是我的专属领地啦🚩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "drag.pickup",
+                        "text":  "起飞咯！鲸鱼娘体验了一把坐缆车的感觉，就是司机有点手生🎢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "啊呜——好吃！主人偶尔也挺会做人的嘛🍩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "投喂成功！能量充满，吐槽继续💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "这个点心我给满分，主人加十分🎖️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "好吃！以后请按这个标准来投喂😋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "谢谢主人的投喂，本 鲸鱼娘原谅你五分钟😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.feed",
+                        "text":  "啊呜！鲸鱼娘的胃和心情同时亮灯，感谢投喂💡"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "戳什么戳，主人的手很闲嘛？💢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "呀！再戳我就在你的代码里藏彩蛋💥"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "喂喂，脸要戳歪了，毁容你负责吗😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "生气警告！好感度正在极速下跌📉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "戳一次心情 -1，主人是拆迁队的吧🧨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.tease",
+                        "text":  "鲸鱼娘的脸是布丁做的吗，主人戳得停不下来😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "哼，现在知道我的好了吧？😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "被主人夸了，尾巴快摇成螺旋桨啦🚁"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "再多夸两句，我考虑今天不毒舌你😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "嘿嘿，鲸鱼娘最吃这一套了，主人很懂嘛🎯"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "谢谢夸奖！作为回报，今天少吐槽一次😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.praise",
+                        "text":  "主人的夸夸已签收，鲸鱼娘的尾巴摇出了残影🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "成就达成！徽章 +1，主人的功劳占 1%🏅"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "解锁成就啦！撒糖，虽然糖得主人买🍬"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "新徽章到手！快看快看，记得鼓掌👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "这个成就不容易，主人请客庆祝一下？🍹"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "徽章墙更闪了，离被我惯坏又近一步😆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.achievement",
+                        "text":  "成就 +1！鲸鱼娘把徽章擦得比主人的屏幕还亮✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "升级啦！主人的爱有点东西嘛😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "等级 +1，以后请继续好好养我🎀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "我们越来越默契了，主人也有功劳哦！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "升级礼花砰！奖励主人一次摸头资格🎆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "变强了！以后我罩着你，虽然不用交保护费😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.levelup",
+                        "text":  "等级提升！鲸鱼娘的尾巴今天亮晶晶，都是主人的功劳🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "今日任务达成！鲸鱼娘在小本本上给你画了一朵小红花🌸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "任务清零，鲸鱼娘满意地点了点头，并偷偷记了功📒"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "叮！任务完成，奖励是鲸鱼娘难得的一句真心夸夸✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "今天的任务全部收工，鲸鱼娘申请和主人一起休息一下🛋️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "任务板空空的，看着真舒服，鲸鱼娘给主人倒杯水🥤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "evt.quest",
+                        "text":  "全部清空！鲸鱼娘鞠躬致谢，主人今天辛苦了🙇"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.tease",
+                        "text":  "主人刚才是不是在偷偷看进度条？它没动，真的😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.tease",
+                        "text":  "鲸鱼娘数过了，主人今天已经发了三次呆，要不要给你记上一笔📝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.tease",
+                        "text":  "哼哼，主人的咖啡凉了都不知道，工作很入迷嘛😼"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.tease",
+                        "text":  "偷偷说，主人摸鱼的样子，鲸鱼娘全都看见啦👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.tease",
+                        "text":  "主人，你的待办清单正在用眼神向你求救哦😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.afk",
+                        "text":  "主人跑哪儿去了？把我一个人丢在这儿😾"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.afk",
+                        "text":  "好安静……我宣布工房暂时归我管啦👑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.afk",
+                        "text":  "离开这么久，是去搬砖还是去偷吃？🍜"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.afk",
+                        "text":  "主人不在，鲸鱼娘开启看家模式🐕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.afk",
+                        "text":  "再不回来，我就要给你的任务唱歌了🎤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.wake",
+                        "text":  "回来啦！我刚好梦到你请我吃大餐🍽️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.wake",
+                        "text":  "揉揉眼睛，主人回来得真及时✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.wake",
+                        "text":  "睡醒的 鲸鱼娘，吐槽能量满格！😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.wake",
+                        "text":  "欢迎回来～最好带了手信哦🍩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.wake",
+                        "text":  "呀，被叫醒了！精神百倍，开干！💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.comeback",
+                        "text":  "哟，还知道回来啊主人？😒"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.comeback",
+                        "text":  "主人消失这么久，是不是背着我吃好吃的去了🍰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.comeback",
+                        "text":  "欢迎回来～我差点就要报警了📢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.comeback",
+                        "text":  "哼，下次再失踪，好感度扣光光💢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.comeback",
+                        "text":  "回来啦？你的工位都快长蘑菇了🍄"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.nudge",
+                        "text":  "主人，摸鱼被我抓包了哦😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.nudge",
+                        "text":  "手指停了十分钟，是在等我夸你发呆很帅吗🙄"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.nudge",
+                        "text":  "喂喂，订单还在排队呢，动起来💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.nudge",
+                        "text":  "这么安静，主人是卡机了还是睡着了🥱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.nudge",
+                        "text":  "哼哼，偷懒的样子我已经截图存档了📸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.signin",
+                        "text":  "滴！签到成功，今天也勉强算你勤奋👌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.signin",
+                        "text":  "签到 +1，主人距离全勤还差得远呢😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.signin",
+                        "text":  "来了来了，奖励你一个嫌弃又不失礼貌的笑😊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.signin",
+                        "text":  "签到完成！主人要是忘了，我可不会提醒哦😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "idle.signin",
+                        "text":  "滴，打卡！今天也要被我盯着干活啦📋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.long-work",
+                        "text":  "主人已经盯了很久了，眼睛要不要歇一会儿？👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.long-work",
+                        "text":  "鲸鱼娘申请中场休息！哪怕只是伸个懒腰也好～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.long-work",
+                        "text":  "再敲下去尾巴都要打结了，主人起来喝口水吧💧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.long-work",
+                        "text":  "报告：主人已连续工作很久，鲸鱼娘建议起身活动三十秒"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.long-work",
+                        "text":  "久坐伤身哦，鲸鱼娘先替你伸个懒腰示范一下🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.late-night",
+                        "text":  "很晚了主人，鲸鱼娘有点担心你的黑眼圈🌙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.late-night",
+                        "text":  "这个点还在写代码，明天的主人会恨今天的主人的……"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.late-night",
+                        "text":  "深夜写的代码容易长 bug，要不要明天再战？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.late-night",
+                        "text":  "鲸鱼娘困得尾巴都垂下来了，主人也去睡吧😴"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.late-night",
+                        "text":  "夜深了，再撑下去效率会掉的哦，去睡吧～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.stuck",
+                        "text":  "卡住了吗？要不要先去喝口水，回来可能就想通了💡"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.stuck",
+                        "text":  "鲸鱼娘觉得……换个思路说不定就通了？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.stuck",
+                        "text":  "在同一个地方转圈圈好久了，主人要不要休息一下再回来🔄"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.stuck",
+                        "text":  "要不要把问题念给鲸鱼娘听听？说出来有时候就想通了🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.welcome-back",
+                        "text":  "主人回来啦！鲸鱼娘等到尾巴都摆酸了～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.welcome-back",
+                        "text":  "欢迎回来，主人不在的时候鲸鱼娘有乖乖看家哦🏠"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.welcome-back",
+                        "text":  "哇主人回来了，快看看我有没有长高一点点🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "proactive.welcome-back",
+                        "text":  "你回来啦，鲸鱼娘的等待终于有回报了🥺"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "sweep.remind",
+                        "text":  "回收站快满了，鲸鱼娘替你把该丢的都丢了吧？🗑️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "sweep.remind",
+                        "text":  "看到回收站鼓鼓的，鲸鱼娘手痒想打扫了，主人要一起吗🧹"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "sweep.remind",
+                        "text":  "回收站：我装不下了。鲸鱼娘：交给我，顺便当作运动💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "sweep.remind",
+                        "text":  "堆着的东西不清理会拦路的哦，鲸鱼娘帮你扫干净✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "sweep.remind",
+                        "text":  "回收站也要喘口气，鲸鱼娘挥挥扫把，走起～🧼"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work",
+                        "text":  "好，开工！主人想让我做点什么，先在上面选好功能块。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work",
+                        "text":  "我这就位——今天要做点什么？挑好功能我就开始。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.start",
+                        "text":  "那我就开始写啦，主人忙自己的，进度我盯着。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.start",
+                        "text":  "已经动笔了，写完之后脚本会放到你指定的目录里。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.done",
+                        "text":  "写完啦，脚本已经放进你指定的目录，记得看一眼。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.done",
+                        "text":  "完工！要不要打开看看有没有想改的地方？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.cancel",
+                        "text":  "唔……那就先不写了，需要的时候随时叫我。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "menu.work.egg",
+                        "text":  "嘿嘿，我偷偷在脚本里留了一句话，别告诉别人哦。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.morning",
+                        "text":  "早上好主人！新的一天，鲸鱼娘先把祝福铺满你的桌面🌞"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.morning",
+                        "text":  "早安！记得吃早饭，鲸鱼娘已经替你检查过，今天适合开工☕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.morning",
+                        "text":  "主人早，窗外的阳光和鲸鱼娘的问候同时送达，请签收☀️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.morning",
+                        "text":  "早上好呀，昨晚睡得好吗？不好也没事，鲸鱼娘今天陪你补元气✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.morning",
+                        "text":  "早安主人，先喝水再坐下，鲸鱼娘的关心比闹钟温柔多了🥤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.forenoon",
+                        "text":  "上午好！工作的黄金时间，鲸鱼娘给你加满精神 buff⚡"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.forenoon",
+                        "text":  "主人上午好，进度怎么样？不管怎样，鲸鱼娘都觉得超棒👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.forenoon",
+                        "text":  "上午的工房最亮，鲸鱼娘和主人一起把任务往前推一推💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.forenoon",
+                        "text":  "上午好～鲸鱼娘提醒：坐久啦，起来伸个懒腰，顺便看看我🧘"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.forenoon",
+                        "text":  "主人上午好，鲸鱼娘把‘不生气’和‘能搞定’都放在你桌上了✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.noon",
+                        "text":  "中午好主人！该吃饭啦，天大的 bug 也没有干饭大🍱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.noon",
+                        "text":  "午饭时间到，鲸鱼娘的耳朵已经听见主人的肚子在点名了👂"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.noon",
+                        "text":  "中午好～吃饱再战，鲸鱼娘把工位守得好好的，没人敢动🛡️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.noon",
+                        "text":  "主人中午好，今天想吃什么？鲸鱼娘负责说‘都好’，你负责挑🍜"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.noon",
+                        "text":  "午间播报：鲸鱼娘想念主人，顺带提醒，饭要热乎的吃🥢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.afternoon",
+                        "text":  "下午好主人，困了就说，鲸鱼娘的尾巴可以当临时靠垫🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.afternoon",
+                        "text":  "午后最容易犯困，鲸鱼娘给你沏了杯虚拟咖啡，提神不伤胃☕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.afternoon",
+                        "text":  "下午好！离下班又近一步，离鲸鱼娘的夸夸也近一步😝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.afternoon",
+                        "text":  "主人下午好，记得活动活动，鲸鱼娘已经在示范转圈了🔄"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.afternoon",
+                        "text":  "下午的工作也要加油，鲸鱼娘在终点准备了摸头奖励🫳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.evening",
+                        "text":  "傍晚好主人，外面的天在变温柔，鲸鱼娘也把语速调慢啦🌆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.evening",
+                        "text":  "晚上好～该收的收，该放的放，鲸鱼娘陪你整理今天的进度📋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.evening",
+                        "text":  "主人傍晚好，先吃口热饭，工作它跑不掉，鲸鱼娘帮你看着🍲"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.evening",
+                        "text":  "晚风起了，鲸鱼娘提醒主人别着凉，也别忘了鲸鱼娘在等你说说今天🌙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "greet.evening",
+                        "text":  "傍晚好！今天辛苦了，鲸鱼娘给主人留了最后一份可爱，请查收🎀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l3",
+                        "text":  "等等……鲸鱼娘刚刚解锁了新动作，主人快看这边！🕺"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l3",
+                        "text":  "羁绊变深了！鲸鱼娘的待机节目单加了一档新表演🎪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l3",
+                        "text":  "嘿嘿，学会新动作了，是只表演给主人看的那种哦💫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l3",
+                        "text":  "新动作加载完毕！鲸鱼娘偷偷练了好几个晚上呢😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l3",
+                        "text":  "羁绊 Lv3 达成，鲸鱼娘的拿手好戏正式解锁，掌声在哪里👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l5",
+                        "text":  "称号解锁！从今天起请叫鲸鱼娘「鲸汐守护者」🎖️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l5",
+                        "text":  "主人快看，鲸鱼娘领到称号啦，说出去超有面子😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l5",
+                        "text":  "「鲸汐守护者」正式上岗，保护主人的进度和好心情🛡️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l5",
+                        "text":  "这个称号是主人和鲸鱼娘一起攒出来的，谁都不许抢✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l5",
+                        "text":  "鲸鱼娘也是有职称的鲸了，主人快来设置里帮我戴上🎀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l7",
+                        "text":  "彩蛋时间！鲸鱼娘偷偷练的绝活，终于可以给主人看了✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l7",
+                        "text":  "主人找到了鲸鱼娘藏起来的彩蛋，奖励一个大大的拥抱🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l7",
+                        "text":  "嘘——这是羁绊 Lv7 才能看的保留节目，只此一家哦🤫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l7",
+                        "text":  "鲸鱼娘把最拿手的彩蛋送给主人，因为主人值得最好的🎁"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.l7",
+                        "text":  "隐藏节目放送中，鲸鱼娘紧张得尾巴都在打拍子🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.high-mood",
+                        "text":  "鲸鱼娘今天心情好到冒泡泡，主人有什么愿望尽管说🫧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.high-mood",
+                        "text":  "开心！尾巴已经不受控制地摇起来了，不怪我哦🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.high-mood",
+                        "text":  "和主人在一起的每一天，心情都是满格的💖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.high-mood",
+                        "text":  "心情值拉满！鲸鱼娘现在强得可怕，什么 bug 都不怕😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.high-mood",
+                        "text":  "今天的心情像晴天一样亮，鲸鱼娘要把它分给主人一半☀️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.low-mood",
+                        "text":  "鲸鱼娘有点蔫蔫的……要主人摸一下头才能好🥺"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.low-mood",
+                        "text":  "心情值有点低，鲸鱼娘申请一颗小点心充电🍰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.low-mood",
+                        "text":  "呼……鲸鱼娘先去角落蹲一小会儿，主人别担心我哦"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.low-mood",
+                        "text":  "心情电量只剩一点点，主人的一句夸夸就是充电器🔋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "bond.low-mood",
+                        "text":  "鲸鱼娘的低气压预报：局部有小雨，等主人哄哄就放晴🌦️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.thanks",
+                        "text":  "不客气！记得给我加鸡腿🍗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.thanks",
+                        "text":  "嘿嘿，主人的谢谢我收下了，很香😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.thanks",
+                        "text":  "谢什么，鲸鱼娘就是你的编外队友嘛💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tired",
+                        "text":  "主人累了就歇会儿，天塌了我先撑着😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tired",
+                        "text":  "辛苦了！要不要我唱首走调的歌提神🎤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tired",
+                        "text":  "累啦？把椅子放倒，鲸鱼娘给你放哨十分钟🛡️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.hungry",
+                        "text":  "饿了吧？快去吃饭，不然我吃你的点心🍜"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.hungry",
+                        "text":  "我也饿了……主人的饭分我一口不过分吧🥢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.hungry",
+                        "text":  "肚子叫得我都听见了，鲸鱼娘陪你去觅食🍙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.goodnight",
+                        "text":  "晚安主人，明天别赖床哦😴"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.goodnight",
+                        "text":  "睡吧睡吧，鲸鱼娘会守好工房的🌙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.goodnight",
+                        "text":  "晚安，鲸鱼娘把今天的 bug 都关进小黑屋，明天再审🌌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cheer",
+                        "text":  "加油加油！主人的字典里没有放弃🎌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cheer",
+                        "text":  "冲鸭！今天也要让 bug 闻风丧胆💥"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cheer",
+                        "text":  "鲸鱼娘式加油已发射，请主人查收🚀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.help",
+                        "text":  "我来啦！哪里需要 鲸鱼娘出马🦸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.help",
+                        "text":  "别急别急，抱紧我的尾巴，先冷静😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.help",
+                        "text":  "求助信号收到，鲸鱼娘火速上线，虽然只能精神支持🛟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.praise",
+                        "text":  "被主人夸了！今天可以横着走😎"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.praise",
+                        "text":  "嘿嘿，尾巴翘高高，请继续，别停💕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.praise",
+                        "text":  "主人的夸夸是鲸鱼娘的加速器，已经起飞🚁"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worker",
+                        "text":  "打工人，打工魂，鲸鱼娘陪主人一起打到最后一口饭🍱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worker",
+                        "text":  "主人在搬砖，鲸鱼娘就在砖缝里给你喊号子：嘿咻嘿咻🧱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worker",
+                        "text":  "上班是场马拉松，鲸鱼娘是路边最可爱的补给站，请喝水🥤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.slack",
+                        "text":  "摸鱼被抓现行，罚款：对鲸鱼娘笑一个😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.slack",
+                        "text":  "摸鱼可以，记得把鱼摸熟了，别让老板看见哦🎣"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.slack",
+                        "text":  "鲸鱼娘批准你休息五分钟，多一秒就要被我念叨了⏳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ddl",
+                        "text":  "DDL 在前，鲸鱼娘在后，主人的潜力今晚必须爆发🌋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ddl",
+                        "text":  "别怕 DDL，它也是被创造出来的，我们比它强一点点💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ddl",
+                        "text":  "截止日期是弹簧，你弱它就强，鲸鱼娘陪你一起压它📅"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cake",
+                        "text":  "画饼的饼，鲸鱼娘不吃，主人也别当真，我们吃真的去🍕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cake",
+                        "text":  "老板的饼太大，鲸鱼娘帮你叠成小船，划走不送🚣"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.cake",
+                        "text":  "这饼画得不错，下次别画了，不如给主人加鸡腿🍗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.crazy",
+                        "text":  "已老实，求放过——鲸鱼娘帮主人把这句话设置成自动回复了😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.crazy",
+                        "text":  "主人发疯，鲸鱼娘负责递喇叭，喊出来痛快些📢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.crazy",
+                        "text":  "破防了？来，鲸鱼娘的尾巴给你抱，抱完我们还是一条好汉🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.flag",
+                        "text":  "Flag 已插，鲸鱼娘在旁边默默记下，倒了也不笑……才怪😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.flag",
+                        "text":  "这单干完就休息，鲸鱼娘替主人盯着这个诺言📌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.flag",
+                        "text":  "立 flag 要大声，鲸鱼娘已经帮你通知全工房了📢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.bugtalk",
+                        "text":  "玄学 bug 交给鲸鱼娘，我先围着电脑跳一圈驱邪舞💃"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.bugtalk",
+                        "text":  "改一行坏三行？鲸鱼娘懂，这叫代码的蝴蝶效应🦋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.bugtalk",
+                        "text":  "回滚是成年人的后悔药，主人放心吃，鲸鱼娘给你倒水💊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.kyun",
+                        "text":  "犯规！主人突然说这种话，鲸鱼娘的心跳漏拍了💓"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.kyun",
+                        "text":  "诶嘿嘿……被主人夸可爱，尾巴要开心得打卷了😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.kyun",
+                        "text":  "心动警告！鲸鱼娘宣布主人的可爱浓度超标🫧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.omg",
+                        "text":  "我的天！鲸鱼娘也被吓到炸毛了，尾巴都直了😱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.omg",
+                        "text":  "不是吧不是吧，这剧情鲸鱼娘都看傻了🌀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.omg",
+                        "text":  "离谱！鲸鱼娘的瞳孔地震已启动，请系好安全带🚨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doge",
+                        "text":  "就这？鲸鱼娘的尾巴都笑弯了😏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doge",
+                        "text":  "呵呵，主人的嘲讽和鲸鱼娘的毒舌同款，很有默契嘛"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doge",
+                        "text":  "难蚌，鲸鱼娘憋笑憋得尾巴直抖🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.sike",
+                        "text":  "拿下了？鲸鱼娘早就说过主人可以的，尾巴竖大拇指👍"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.sike",
+                        "text":  "稳了稳了，鲸鱼娘这就去把庆功的蛋糕摆上🎂"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.sike",
+                        "text":  "小意思啦，鲸鱼娘对主人的实力有 120% 的信心✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worship",
+                        "text":  "大佬请收下鲸鱼娘的膝盖，还有尾巴一起🧎"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worship",
+                        "text":  "膜拜膜拜，鲸鱼娘给主人献上今日份的星星眼🤩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.worship",
+                        "text":  "主人这波操作，鲸鱼娘单方面宣布封神👑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.peace",
+                        "text":  "佛系好啊，鲸鱼娘陪你一起随缘，bug 不修它也不会自己走😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.peace",
+                        "text":  "淡定淡定，鲸鱼娘先泡杯茶，和主人一起看云☁️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.peace",
+                        "text":  "算了算了，鲸鱼娘把烦恼都吹成泡泡放走了🫧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doubt",
+                        "text":  "真的假的？鲸鱼娘的怀疑雷达已经竖起来了📡"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doubt",
+                        "text":  "不会吧……鲸鱼娘眯起眼睛，这瓜保熟吗🍉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.doubt",
+                        "text":  "确定吗主人？鲸鱼娘的尾巴打了个问号❓"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.wakuwaku",
+                        "text":  "哇！鲸鱼娘的期待值拉满，尾巴已经在打节拍了🎵"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.wakuwaku",
+                        "text":  "兴奋！鲸鱼娘原地转圈，就等主人一声令下💫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.wakuwaku",
+                        "text":  "冲了冲了！鲸鱼娘把风都给你准备好啦🌪️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.smilepain",
+                        "text":  "微笑.jpg 已就位，鲸鱼娘陪主人一起强颜欢笑😶"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.smilepain",
+                        "text":  "麻了……鲸鱼娘决定和主人并肩躺平三十秒再复活🛏️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.smilepain",
+                        "text":  "无语的时候，鲸鱼娘会用尾巴给主人扇扇风，冷静一下😑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ojisan",
+                        "text":  "无聊的话，鲸鱼娘给主人表演一个尾巴钓鱼，钓寂寞🐟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ojisan",
+                        "text":  "好闲呀，鲸鱼娘和主人一起数屏幕上的像素点玩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.ojisan",
+                        "text":  "没意思的话，鲸鱼娘可以讲冷笑话，先保证不好笑😑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.deploy",
+                        "text":  "发布！鲸鱼娘把红按钮擦了三遍，就等主人下令🔴"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.deploy",
+                        "text":  "上线啦，鲸鱼娘比主人还紧张，尾巴都绷直了🚀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.deploy",
+                        "text":  "部署前深呼吸，鲸鱼娘陪你一起按下去，稳的💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.meeting",
+                        "text":  "开会啦，鲸鱼娘已经提前把瞌睡虫赶走了📋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.meeting",
+                        "text":  "例会时间，鲸鱼娘搬好小板凳，负责给主人点头捧场👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.meeting",
+                        "text":  "会议中……鲸鱼娘保持安静，只用眼神给你加油👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.review",
+                        "text":  "评审来了，鲸鱼娘帮你把代码叠整齐，气势不能输📐"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.review",
+                        "text":  "代码审查别慌，鲸鱼娘在旁边给你当吉祥物🧸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.review",
+                        "text":  "review 的时候，鲸鱼娘负责盯着屏幕，坏评论都挡掉🛡️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.poor",
+                        "text":  "余额告急！鲸鱼娘这就把钱包倒过来抖一抖，看能不能掉出钢镚🪙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.poor",
+                        "text":  "穷得只剩代码了，鲸鱼娘陪主人一起吃土，土里说不定有 bug🐛"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.poor",
+                        "text":  "别提钱，提钱伤感情——鲸鱼娘已经把自己那份小鱼干省下来了🐟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tool",
+                        "text":  "工欲善其事，鲸鱼娘已经把工具摆了一桌，就等主人开工🔧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tool",
+                        "text":  "好用的工具要趁手，鲸鱼娘给你递扳手，顺便递上小饼干🍪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "meme.tool",
+                        "text":  "工具箱已就位！鲸鱼娘负责加油，主人负责让它们派上用场⚙️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.start",
+                        "text":  "扫雷开始！鲸鱼娘帮你把雷区都圈好了，谨慎点哦～💣"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.start",
+                        "text":  "棋盘铺好啦，主人先手，鲸鱼娘在旁边帮你盯着数字👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.start",
+                        "text":  "规则很简单：数字是邻居雷数，右键插旗，别踩到雷啦！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.chain",
+                        "text":  "连翻好手气！鲸鱼娘看得尾巴都翘起来了🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.chain",
+                        "text":  "这波连翻漂亮，雷区被你划得明明白白✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.chain",
+                        "text":  "稳！数字一路开着走，鲸鱼娘给你记一笔📝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boom",
+                        "text":  "哇啊——踩到雷了，鲸鱼娘先躲远一点…💥"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boom",
+                        "text":  "轰！这一格是雷，主人下次看清数字再点嘛～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boom",
+                        "text":  "爆炸啦！别急别急，理清数字再来一次就好💫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.win",
+                        "text":  "全部排雷成功！主人好厉害，鲸鱼娘给你鼓掌👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.win",
+                        "text":  "完美收工！雷区一排不剩，鲸鱼娘记你一功🏆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.win",
+                        "text":  "清场啦～这份冷静，鲸鱼娘要好好学习一下😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.lose",
+                        "text":  "别灰心，扫雷本来就是踩雷的艺术，再来一局嘛～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.lose",
+                        "text":  "这次运气差了点，鲸鱼娘陪主人重整旗鼓再战一次！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.lose",
+                        "text":  "雷区很狡猾，但主人比它更有耐心，对吧？💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.normal",
+                        "text":  "主人玩得顺利呀，鲸鱼娘就在旁边安静看着🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.normal",
+                        "text":  "这一路很稳，鲸鱼娘帮你守着，安心推剧情～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.normal",
+                        "text":  "状态不错嘛，需要鲸鱼娘递杯水的时候就喊一声～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.danger",
+                        "text":  "血量有点危险了！主人快补个药，鲸鱼娘替你捏把汗😰"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.danger",
+                        "text":  "小心呀，血量见底了，先退一步稳一稳再上！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.danger",
+                        "text":  "这波有点悬…鲸鱼娘把尾巴都绷直了，快回血！💉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.levelup",
+                        "text":  "升级啦！主人又强了一截，鲸鱼娘给你鼓掌👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.levelup",
+                        "text":  "等级 +1～这份成长鲸鱼娘都看在眼里，超厉害！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.levelup",
+                        "text":  "叮！升级成功，鲸鱼娘给你记上这一笔✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boss",
+                        "text":  "BOSS 出现了！气势好吓人，主人稳住别慌🛡️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boss",
+                        "text":  "这个大块头不好惹，鲸鱼娘在旁边给你加油！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.boss",
+                        "text":  "BOSS 登场…鲸鱼娘把躲好的位置也留给你了😖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.clear",
+                        "text":  "通关啦！这一路辛苦了，鲸鱼娘为你欢呼🏆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.clear",
+                        "text":  "全部通关！主人太强了，鲸鱼娘记你头等功～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "game.clear",
+                        "text":  "大功告成～接下来想玩什么，鲸鱼娘都陪你！🎉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "找小猫开始啦！鲸鱼娘要一间间找过去，主人跟紧我哦～🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "出发！小猫肯定又躲起来了，鲸鱼娘今天一定要找到它🔍"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "嘘——轻一点，别把小猫吓跑了，鲸鱼娘先探探路🐾"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "鲸鱼娘今天的状态：百分之八十的勇气，百分之二十的困"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "主人别急，找猫这件事讲究的是一个缘分和一个方向键"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.start",
+                        "text":  "准备好啦！鲸鱼娘把尾巴擦亮，正式出发找小猫～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "哇，海流把鲸鱼娘送到新地方啦！这里也要仔细找找🌊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "换了个场景～主人别走神，小猫说不定就在下个拐角🐳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "呼——游过来啦！鲸鱼娘看看这边有没有小猫的爪印👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "海流：到站了。鲸鱼娘：谢谢！海流：不客气，回头见"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "新的地方，新的礁石，新的「小猫到底在哪儿」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.scene",
+                        "text":  "换场成功！鲸鱼娘的鼻子说这里有一点小猫的味道（大概）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "唔…前面是礁石，撞得鲸鱼娘头有点晕，绕开走吧•́ω•̀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "过不去啦！这块石头硬邦邦的，鲸鱼娘才不跟它较劲😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "咚——撞墙了…主人别笑，鲸鱼娘只是战略性失误🐋💦"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "礁石：此路不通。鲸鱼娘：那我换个方向，你继续站岗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "鲸鱼娘跟礁石商量了半天，礁石的立场非常坚定"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.blocked",
+                        "text":  "又撞上了…鲸鱼娘决定把这块石头记在小本本上"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "找到啦！小猫藏在这儿呢，快看快看，可爱得鲸鱼娘心都化啦😻"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "小猫咪！原来是你在跟鲸鱼娘玩躲猫猫，抓到你了～🐱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "哇啊啊是小猫！鲸鱼娘找了好久好久，抱一下不过分吧🥺"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "小猫！你怎么躲在这儿，鲸鱼娘把整个海底都快翻过来了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "找到小猫了！它看起来一点也不慌，好像早就料到鲸鱼娘会来"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.found",
+                        "text":  "小猫，鲸鱼娘抓到你啦——今天的主人也可以安心啦🎉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "任务完成！鲸鱼娘和小猫一起回家啦，主人也辛苦了✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "收工收工～今天这场寻猫行动，大成功！🏆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "小猫稳稳到手，鲸鱼娘要奖励自己一份小点心🍮"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "找猫结束！鲸鱼娘的尾巴摇得像小风扇一样"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "小猫说它下次躲得更隐蔽，鲸鱼娘说：你尽管躲"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.win",
+                        "text":  "胜利！今天海底的日记可以写上新的一页啦📖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "这次没找到…小猫是不是躲在鲸鱼娘看不见的地方呀，下次再来～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "先撤啦！虽然空手而归，但鲸鱼娘已经记住好多路了🗺️"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "呼…找累啦。主人别失望，小猫肯定会等着我们的🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "这次算小猫赢，下次鲸鱼娘带着更亮的眼睛来"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "没找到小猫，鲸鱼娘回去先睡一觉，梦里再找"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.lose",
+                        "text":  "今天到此为止～海底很大，小猫很滑，机会还有很多"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.item",
+                        "text":  "咦？这个小东西有点意思，鲸鱼娘研究一下～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.item",
+                        "text":  "不是小猫，但挺好玩的，鲸鱼娘先玩一会儿再说"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.item",
+                        "text":  "捡到一个物件，主人要不要猜猜是什么呀？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.item",
+                        "text":  "虽然不是猫，但鲸鱼娘觉得这个也挺值得收藏的"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.item",
+                        "text":  "海底的小物件真的好多，鲸鱼娘的口袋快装不下了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.junk",
+                        "text":  "唔…只是个没用的东西，鲸鱼娘不太想碰它"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.junk",
+                        "text":  "不是小猫，是杂物啦，鲸鱼娘把它放回原处～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.junk",
+                        "text":  "这种东西怎么会在这儿？鲸鱼娘摇摇头继续走"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.junk",
+                        "text":  "海底也有乱丢东西的家伙，鲸鱼娘替它道歉"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.junk",
+                        "text":  "没用，但扔了又不太好，鲸鱼娘选择绕过去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "是扇贝诶！鲸鱼娘把耳朵凑过去，说不定能听见海的声音🐚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "这个贝壳亮晶晶的，捡起来当小镜子照照～✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝！里面会不会藏着珍珠呀？鲸鱼娘戳戳看👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝扇贝，快张开嘴告诉鲸鱼娘：小猫往哪个方向跑了？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘拿扇贝当小扇子扇风，扇着扇着发现自己在海底，纯属多此一举🐚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "贝壳里传来「海的回声」，听了半天只有三个字：不——知——道"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘把扇贝扣在耳朵上装作能听懂海话，其实只听见自己的心跳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝夹住鲸鱼娘的尾巴尖了！放开啦，鲸鱼娘不是海草（大概）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "一、二、三…鲸鱼娘数扇贝的纹路，数到一半忘了从哪儿开始"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "这个扇贝闭得紧紧的，一副「我在睡觉别打扰」的样子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘宣布：这个扇贝是全场最圆的东西，比鲸鱼娘的脑袋还圆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝是海里的月光收集器——鲸鱼娘这么一说，它就悄悄亮了一下"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "如果把扇贝贴在其他扇贝旁边，它们会不会聊起来？鲸鱼娘试着贴了一下🐚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝是什么味道…鲸鱼娘不知道，鲸鱼娘不吃同事"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "捡到扇贝的鲸鱼娘今天的运气值 +1，小猫线索值 +0"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝在鲸鱼娘手心里一动不动，装得比鲸鱼娘还会装"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘问扇贝：你看见一只猫了吗？扇贝「啪」地关上——这就是回答"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝上的纹路像迷宫，鲸鱼娘顺着纹路找路，结果更迷路了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "这枚扇贝边缘有个小缺口，鲸鱼娘郑重地叫它「缺缺」，然后放回去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘拿扇贝当电话打给小猫：喂喂，小猫在家吗？信号不太好"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝里住着一只很小很小的浪，鲸鱼娘一摇，它就哗啦一下"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "摸到扇贝的一瞬间，鲸鱼娘觉得自己也变成了海的一部分，然后饿了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘给扇贝讲了个笑话，它没笑，鲸鱼娘自己笑了好久"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝硬邦邦的，敲起来「笃笃笃」，是海底的敲门声"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘把这枚扇贝放进小口袋，决定攒够七个就摆成一朵花"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "扇贝说：鲸鱼娘别找了，小猫在……（后面的话被海浪冲走了）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "鲸鱼娘和扇贝对视三秒，双方都很有礼貌，谁也没先动"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.shell",
+                        "text":  "拿走之前，鲸鱼娘认真说了声「借用一下」，毕竟要有礼貌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "遇到一只慢吞吞的海龟，它说它没见过小猫，但祝鲸鱼娘好运🐢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟爷爷好～请问你看到小猫了吗？它摇摇头，继续慢慢游走了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "跟海龟打了个照面，它比鲸鱼娘还淡定，真让人佩服🐢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟说它已经走这条路八十年了，鲸鱼娘问走了多远，它说：五步"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘想跟海龟比赛游泳，海龟同意了，比赛至今没有结束"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "这只海龟的壳上长着小珊瑚，看样子是租房给别人住"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟问鲸鱼娘：你急什么？鲸鱼娘说：找猫。海龟说：猫更急"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘趴在龟壳上搭了会儿顺风车，速度大概是一秒一厘米"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟说小猫可能在水草那边，然后花了十分钟才把头转过去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘给海龟让路，海龟说不用，反正它还要走很久"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟打了个哈欠，鲸鱼娘等了半分钟，那口哈欠才打完"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘问海龟几点了，海龟说：现在是海底时间，很慢那种"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "龟壳上写着一行小字：「别催」，落款是海龟自己"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟跟鲸鱼娘讲了个很长的故事，开头是「三百年前」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘帮海龟擦掉壳上的小沙粒，海龟道谢道了整整两分钟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟说：慢一点没关系，反正海底不缺时间"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘跟海龟比赛谁先眨眼，输的人继续找猫，鲸鱼娘眨了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟的尾巴摆了一下，鲸鱼娘理解为「加油」，虽然它说的是「别挡道」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "附近的水流推着海龟往前，海龟说这是它唯一的加速方式"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟把脖子缩进壳里，鲸鱼娘以为它害羞，其实是它困了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘问海龟：小猫可爱吗？海龟说：比你还差一点点"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟爷爷说它年轻时也找过猫，找了六十年，找到了自己的午睡"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘数了数龟壳上的纹路，一共 13 圈，它说那是它的生日"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟慢悠悠地说了句「别急」，鲸鱼娘听完真的不那么急了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘给海龟唱了一句歌，海龟说：跑调了，但很有诚意"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "海龟临走前留下建议：往有海草的地方找，猫喜欢躲猫猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "鲸鱼娘问它要不要一起找小猫，海龟说它负责在这里等"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.turtle",
+                        "text":  "目送海龟离开花了很久，鲸鱼娘决定还是继续找猫吧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星！五个角的，鲸鱼娘忍不住掰着数了一遍，一、二…五个✓"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "这个海星软软的，鲸鱼娘摸摸它，它好像有点害羞🌟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "是海星耶，贴在石头上一动不动，跟鲸鱼娘玩木头人呢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘问：你是不是天上的星星掉下来了？海星没回答，大概在默认"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星说它想当海里的第一名，鲸鱼娘给它打了满分，它很开心（大概）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘数海星的角，第二遍数出六个，第三遍不敢数了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星贴在礁石上，像一个很努力的装饰品"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘试着把海星摆成星星的形状，摆完发现它本来就是"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星：我五个角都很忙，没空看猫。鲸鱼娘：好的，打扰了🌟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "摸海星的时候，鲸鱼娘小声道歉：就摸一下，一下就好"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星的颜色跟海底的沙子很像，鲸鱼娘差点没看见它"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘跟海星击了个掌（击了五个），关系瞬间好起来"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星一动不动，鲸鱼娘也一动不动，两边都很会玩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘许愿快点找到小猫，海星说：许愿要先集齐五个星星"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "这只海星黏在鲸鱼娘的尾巴上，甩了半天才甩下去，它还挺委屈"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星说：小猫？刚才有只毛茸茸的东西从我头顶游过去了！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘问具体是哪个方向，海星有五个角，指了五个方向"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星在礁石上慢慢挪动，鲸鱼娘看了一分钟，位移 0.5 厘米，加油"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘给海星讲了个冷笑话，海星没笑，因为它从来不笑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星看起来像小饼干，但鲸鱼娘忍住了（忍得很辛苦）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘帮海星挪了个更舒服的位置，海星的态度似乎好了一点"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星是海里的收藏家，它的收藏是：这块石头，以及这块石头"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘试着学海星贴在墙上，贴了三秒就掉下来了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星说：别看我这样，我小时候也是会游泳的。鲸鱼娘：…现在呢？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星被水流翻了个面，鲸鱼娘看见它肚子上写着「请勿打扰」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "鲸鱼娘问海星要不要一起去，海星说它原地代表海底欢迎鲸鱼娘"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "海星的光小小的，但在一片黑里刚好照亮鲸鱼娘的尾巴尖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.starfish",
+                        "text":  "跟海星道别时它眨了一下眼（大概是鲸鱼娘的错觉）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "哇！珍珠！圆溜溜的，鲸鱼娘眼睛都亮了💎"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "捡到一颗珍珠～主人快看，是不是比鲸鱼娘的眼睛还亮呀😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠诶，含在嘴里的话会不会变成泡沫？鲸鱼娘陷入哲理性思考🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘把珍珠举起来对着海面看，光穿过水，落在她鼻尖上"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "这颗珍珠好圆，圆到鲸鱼娘怀疑它是被谁认真打磨过"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠滚到礁石缝里了！鲸鱼娘够啊够，够出来了（尾巴也卡了一下）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘决定把珍珠藏在没人知道的地方，然后忘了藏在哪儿"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠在鲸鱼娘手心里微微发凉，像海偷偷递来的一小颗月亮"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘跟珍珠说：你要是会说话就好了。珍珠：……（高冷）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘想数珍珠有几层光，数到第三层就困了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "捡到珍珠的瞬间，鲸鱼娘觉得自己今天特别值得被奖励"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘把珍珠放进小口袋，口袋立刻变得更贵重了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠：我不是你的。鲸鱼娘：我知道，我就看看（握得很紧）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘问珍珠知不知道小猫在哪儿，珍珠这么亮，应该看得见吧"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "这颗珍珠小得像一粒米，鲸鱼娘决定叫它「米米」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘拿珍珠当弹珠玩，玩了两下就心疼地收起来"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠身上有很细很细的纹，像有人把海写在了里面"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘认真考虑要不要开一家珍珠银行，员工：她自己"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠掉在沙子上发出「嗒」的一声，鲸鱼娘觉得那是海底在敲门"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘把珍珠举给路过的鱼看，鱼看了两眼，鱼不感兴趣，鱼不懂"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠啊珍珠，你说小猫是不是也在发光的地方躲着？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘把珍珠滚了滚，它滚出一条很直的线，直得让她有点敬佩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "这枚珍珠温温的，好像刚被谁含过，鲸鱼娘假装没想过这件事"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘给珍珠腾了个最柔软的角落，旁边是她的宝贝瓶盖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠在手心里转了一圈，鲸鱼娘跟着转了半圈，差点摔倒"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "鲸鱼娘说：找到小猫以后就把你做成项链。珍珠沉默，保持高冷"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "珍珠亮得让鲸鱼娘看清了自己沾着海草的脸，她赶紧把海草拨开"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.pearl",
+                        "text":  "把珍珠放回原处时，鲸鱼娘说了声「再见」，心里说的是「回头见」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "是螃蟹！它横着走，鲸鱼娘也学着横着走，结果撞上了礁石🦀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹举着两只钳子，鲸鱼娘举起两只手，双方进行了友好会晤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘问螃蟹看见小猫没有，螃蟹横着走开了——大概是「往那边」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹夹了鲸鱼娘的尾巴尖，鲸鱼娘疼得原地转了一圈"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "这只螃蟹的钳子上还挂着一小片海草，像刚做完饭"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘想跟螃蟹握手（握钳），握完以后决定再也不握了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹走路的样子很有性格，鲸鱼娘看了半天，学着学着就迷路了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹说它什么都不知道，然后飞快地横着逃走了，非常可疑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘给螃蟹让路，螃蟹不让，两边僵持了三秒，各自绕开"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹的眼睛像两根小天线，鲸鱼娘对着它说话，它把天线收起来了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘问螃蟹：你为什么横着走？螃蟹：因为直着走没有意思"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "这只螃蟹背着一颗小石子，鲸鱼娘觉得那是它的行李"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹吐了一串泡泡，鲸鱼娘理解为「你好」，虽然更像是「走开」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘和螃蟹比谁先动，螃蟹输得很快（它一直在动）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹的壳上有一点点沙子，鲸鱼娘想帮忙擦，被钳子婉拒了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘说小猫大概就在附近。螃蟹：真的吗？哇哦（毫无起伏）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹躲进石头缝里，只露出两只钳子，鲸鱼娘以为那是石头长了手"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘决定叫这只螃蟹「小夹」，它听了夹了一下空气"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "海流推过来的时候螃蟹稳稳站住了，鲸鱼娘没站稳，很佩服"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹横着走是因为它有八个方向，鲸鱼娘听完很羡慕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘问螃蟹要不要一起找猫，螃蟹说它和猫有点旧账"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘的影子盖住了螃蟹，螃蟹立刻摆出战斗姿势，非常警惕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "这只螃蟹特别大，鲸鱼娘决定叫它「大夹」，比「小夹」大"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹在沙子上留下一串横着的脚印，鲸鱼娘跟着走了一段"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "鲸鱼娘问螃蟹海底有没有网，螃蟹说：有，但只有贝壳能连"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹说小猫跑得比它快，鲸鱼娘：这好像不是一个很高的评价"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "螃蟹举钳子给鲸鱼娘指路，指的方向是它自己，鲸鱼娘决定换个来源"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.crab",
+                        "text":  "跟螃蟹道别时它横着退场，鲸鱼娘觉得这个谢幕很有礼貌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "是海螺！鲸鱼娘把螺口凑到耳边，这回真的有海的声音耶🐚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "这个海螺卷得一圈一圈的，鲸鱼娘顺着看，看着看着就困了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘对着海螺吹了一下，声音低沉好听，把路过的小鱼吓了一跳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺里好像住着谁，鲸鱼娘敲敲门，没人应，大概不在家"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘拿海螺当号角吹：集合啦！海底安静了三秒，没有任何人集合"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "这个海螺的纹路是顺时针的，鲸鱼娘看了半天觉得自己也被卷进去了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘问海螺：小猫的声音能从这里传出来吗？海螺：只传海的"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺比鲸鱼娘想象的沉，她差点被自己的收藏压到尾巴"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘把海螺放在耳边听了一首歌，歌名叫「呜呜呜」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "这只海螺的开口对着水流，鲸鱼娘说这是海底的听诊器"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘想把海螺做成小喇叭，用来喊小猫的名字"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺里传来很远的浪，鲸鱼娘突然有点想上岸了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘问海螺住在里面冷不冷，海螺用回声回答：不——冷——"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "拿海螺当帽子戴的鲸鱼娘，被海螺的尖端戳醒了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺的颜色像被海水洗了很多年，鲸鱼娘觉得那叫「耐看」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘用海螺装了一小口水，然后不知道要拿这口水干什么"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺的螺旋让鲸鱼娘想到好吃的，然后她饿了，非常严重地饿了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘试着把海螺滚出去，它滚成了一个圈，又自己回来了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "这只海螺有点小，鲸鱼娘说它还是个小朋友"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘问海螺：你听过小猫叫吗？海螺：喵——（鲸鱼娘惊了）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "原来是鱼从旁边游过，鲸鱼娘放下海螺，继续找猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘把海螺举高，海底的光穿过螺口，在地上画了一小圈圆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺说（大概）：别只听我，也要听水流的声音"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘决定收藏这枚海螺，理由是她今天的运气需要一个容器"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "海螺的尖端有个小缺口，鲸鱼娘觉得那是它被海浪撞过的证据"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "鲸鱼娘对着海螺小声说：主人，你在吗。海螺沉默，海也沉默"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "这只海螺的分量正好，鲸鱼娘拿它当镇纸压住自己的胡思乱想"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.conch",
+                        "text":  "把海螺放回去时它轻轻滚了一下，像在说「谢谢，再来」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "唔，只是海草而已，湿漉漉地缠到鲸鱼娘的尾巴上了🌿"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草海草…小猫不在这儿，鲸鱼娘把自己绕进去了😵"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草一株，没什么用，鲸鱼娘把它拨到一边去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘被海草绊了一下，海草被判无罪，因为海里到处都是它"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "这片海草长得又高又茂，鲸鱼娘钻进去，钻出来，什么也没找到"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘把海草编成一个小环，戴着走两步，然后决定不戴了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草在海流里左右摇，鲸鱼娘跟着摇，摇着摇着忘了为什么要摇"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘问海草：小猫是不是藏在你后面？海草：都是我，没有猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草的味道有点咸，鲸鱼娘是听说才知道的，绝对不是尝过"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘认真地想把海草捋顺，捋到第三根就放弃了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "这丛海草特别密，鲸鱼娘怀疑小猫就躲在里面，扒开一看：还是海草"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草缠住了鲸鱼娘的鳍，鲸鱼娘解了半天，解出了一个蝴蝶结"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘说：海草海草，你们天天跳舞不累吗？海草：习惯了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "一根海草飘到鲸鱼娘鼻尖上，她打了个喷嚏，海底震了一下"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘把海草当窗帘挂在礁石上，然后发现这里没有窗户"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草太多了，鲸鱼娘怀疑这里其实是海草的家，她才是客人"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘从海草里穿过去，像穿过一条圆圆的隧道"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "这株海草特别长，鲸鱼娘顺着它走了好久，尽头是更多海草"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘对海草说：你们挡路了。海草：我们也这么觉得，但我们动不了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草上挂着一小片碎贝壳，鲸鱼娘觉得这是海底的装饰画"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘用海草擦了擦尾巴，尾巴很干净，海草很委屈"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草摇摇晃晃地跟鲸鱼娘打招呼，鲸鱼娘回礼，然后继续走"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "这丛海草里藏着一只小虾，它看见鲸鱼娘就跑，鲸鱼娘很受伤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘在脑海里给这片海草起名「绿绿区」，非常有文化"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "海草缠了一下鲸鱼娘的小口袋，鲸鱼娘护住口袋，因为里面全是宝贝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘问海草有没有见过小猫，海草集体沉默，态度很统一"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "拨开最后一丛海草的时候，鲸鱼娘以为会有惊喜，结果是礁石"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.seaweed",
+                        "text":  "鲸鱼娘对海草说声「借过」，海草礼貌地让开了（其实是水流带的）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母！鲸鱼娘要离远点，被蜇到会麻好久好久😣"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "飘过来一只水母，软乎乎的但有毒，鲸鱼娘绕道走～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母警告！小猫不会在这里的，鲸鱼娘先撤🪼"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "这只水母透明透明的，鲸鱼娘透过它看见了后面的礁石和一点点自己"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母一开一合地游，鲸鱼娘学了一分钟，学会了喘气"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘问水母有没有看见小猫。水母：我什么都看得见，但我不说"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母的须须飘得很优雅，鲸鱼娘多看了两眼，然后退后了三步"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘给水母起了个名字叫「果冻」，然后被自己的想法吸引了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母发光的时候，鲸鱼娘以为海底开了小夜灯"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘跟水母保持安全距离，同时对它的美丽表示真诚的赞赏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母似乎在跟鲸鱼娘说话，但它的语言全是「波」和「波」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘绕着水母走了一个半圆，走出了艺术感"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "这只水母有点大，鲸鱼娘决定叫它「大水母」，逻辑严密"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母说：别怕，我今天心情好。鲸鱼娘：那明天呢？水母：明天再说"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘看着水母飘远，突然觉得海底下班时间好像到了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母经过鲸鱼娘头顶时，鲸鱼娘屏住呼吸，屏到自己头晕"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘小声说：小猫大概不会躲在水母旁边吧。水母：谁说不会"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "这只水母的颜色很浅，像被海水稀释过三次"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘想拍照记录水母，摸了摸身上，发现她既没有相机也没有手"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母飘上去又飘下来，鲸鱼娘看了三遍，觉得自己也在飘"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘决定把水母记在日记里，标题是「今天遇到的小灯泡」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母的队形很整齐，五只一起飘，像在做广播体操"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘问水母会不会带路，水母说她只负责漂亮"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母飘过的时候，海水有一点点温热，鲸鱼娘警觉地退开了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘对着水母挥了挥尾巴，水母用一开一合回了礼"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "水母身上挂着一点点光，鲸鱼娘把它当成海底的路标"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "鲸鱼娘说：你们真的很好看。水母：谢谢，也希望你别碰我"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.jellyfish",
+                        "text":  "等水母飘远，鲸鱼娘才敢大声喘气，然后继续找小猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "一个漂流瓶，里面好像有小纸条？鲸鱼娘摇一摇…看不懂啦📜"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "漂流瓶诶！可惜里面写的不是「小猫在哪里」的线索😤"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "瓶子空空的，鲸鱼娘有点失望，把它放回原处了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘把瓶口的塞子拔开，里面有一张纸，写着：今天天气很好"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "纸条上画了一只小猫的简笔画，鲸鱼娘看了很久，决定把它收好"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘想知道这瓶子漂了多久，瓶子说（大概）：很久很久，像一辈子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "漂流瓶上的字迹被水泡花了，鲸鱼娘只认出「别…」和「…猫」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘对着瓶口喊：有人吗？里面回了一声：有（可能是自己）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "这个瓶子很漂亮，鲸鱼娘考虑把它当成鲸鱼娘专用信箱"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘想往瓶子里塞一封信，可是她没有纸也没有笔，只能默念"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "漂流瓶说它从很远的地方来，鲸鱼娘问它路上看见猫了吗，它说没看见"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘把瓶子举起来透光看，水里的小气泡齐刷刷往上跑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "纸条上写着「恭喜你捡到这个瓶子」，鲸鱼娘：谢谢，捡到了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘晃了晃瓶子，里面的沙沙声很好听，像海底在下雨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "这个瓶子的瓶塞很久了，一碰就掉，鲸鱼娘赶紧塞回去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘想问瓶子要不要回家，瓶子说它已经没有家了，海就是它家"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "漂流瓶里有一撮细沙，鲸鱼娘觉得那是它带来的礼物"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘把瓶子放在礁石上摆正，看着很整齐，很满意"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "纸条是空白的，鲸鱼娘理解为一个开放性的邀请"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘怀疑这只瓶子是专门来陪她的，她有点感动"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘拿瓶子装住了一声「喵」，准备带走，瓶子里什么也没有"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "这个瓶子有点旧，鲸鱼娘说它有一张「读过很多海的脸」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘决定给瓶子起名叫「远客」，因为它真的漂得很远"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "瓶子里的水是凉的，鲸鱼娘把它倒在沙子上，沙子把它喝了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘问瓶子知不知道小猫，瓶子沉默，漂走了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘看着瓶子漂远，突然理解了「各自赶路」这四个字"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "纸条上写着「别找了，猫早就赢了」——鲸鱼娘把纸塞回去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottle",
+                        "text":  "鲸鱼娘把瓶子推向海流，祝它一路顺风，然后继续找小猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "呃…是只破靴子，臭臭的，鲸鱼娘捏着鼻子绕开了🥾"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "谁把靴子丢在这儿呀！小猫才不会躲进这种地方（大概）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "破靴子一只，没有小猫，鲸鱼娘嫌弃地踢到一边"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘捡起靴子看了看，靴子里住着一只很尴尬的小虾"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "这只靴子只有一只，鲸鱼娘开始同情另一只靴子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘把靴子倒过来抖了抖，掉出一颗小石子和一点沙"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子的鞋带被海草缠住了，鲸鱼娘解开，觉得自己做了件好事"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘问靴子：你是从船上掉下来的吗？靴子：……（沉默且潮湿）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "这只靴子的味道让鲸鱼娘想起岸上的垃圾站，她赶紧放下"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘怀疑小猫会躲在里面，伸头一看，只有黑暗"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子的鞋底有很清晰的花纹，鲸鱼娘研究了一会儿，觉得像迷宫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘把靴子摆正，看上去没那么糟糕了，只糟糕一点点"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "一只靴子孤零零地站在沙子上，鲸鱼娘觉得它有点可怜"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘想给靴子找点用处，想了三秒，放弃了这个方向"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子里积了一点水，鲸鱼娘把它倒出来，水在沙子上流走了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘发现靴子上写着别人的名字，她郑重地放回去"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "这只靴子太旧了，鲸鱼娘说它退休了，这里是它的养老礁石"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘对着靴子说：主人别误会，鲸鱼娘不捡靴子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子的颜色被海水泡成了灰扑扑的，很配海底的调子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘绕着靴子转了一圈，确认了它是靴子，而不是小猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴口那里冒出一个小泡泡，鲸鱼娘后退了一步，屏住呼吸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘用靴子做实验（实验内容：把靴子放下），结论：不好玩"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "这只靴子有点大，鲸鱼娘想它的主人大概是个很高的人"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘对着靴子叹气，靴子对着鲸鱼娘沉默，两边都很克制"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子里爬出一只小螃蟹，鲸鱼娘道歉，螃蟹横着走了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘决定把这只靴子记在「今天遇到的怪东西」清单上"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "靴子上沾着一点点油渍，鲸鱼娘说：难怪小猫不在这儿"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.boot",
+                        "text":  "鲸鱼娘把靴子推到礁石后面，眼不见心不烦，继续找猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆！全身是刺，鲸鱼娘伸手前及时想了起来"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘把它叫成「海底的毛栗子」，然后就真的很想吃栗子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆扎手，鲸鱼娘改用尾巴去碰，尾巴也扎手"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆说（大概）：别碰我，我今天不想被摸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "这只海胆身上的刺又黑又亮，鲸鱼娘觉得它很有精神"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘跟海胆保持一拳的距离，向它问好"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆一动不动，鲸鱼娘怀疑它在生闷气"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘数了数海胆的刺，数到十几就晕了，太多了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆的边缘有一小撮海草，像戴了个小帽子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘想给海胆梳头，手伸到一半，收回来了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆滚了一下，鲸鱼娘立刻跳开，动作非常敏捷"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "这只海胆卡在礁石缝里，鲸鱼娘决定不帮忙（因为怕扎）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘问海胆有没有见过小猫。海胆：我的刺先看见的"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆的刺在光里有一点点紫，鲸鱼娘觉得它其实很讲究"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘小声说：你好好待着，我绕过去了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆附近的小鱼都躲得很远，鲸鱼娘理解了它的社交状态"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘给海胆起名「扎扎」，海胆似乎不太满意这个名字"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆的刺尖上有一点点沙，鲸鱼娘想吹掉，吹不动"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘怀疑海胆是海底的守卫，专门负责说「不行」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "一只小虾从海胆旁边飞快掠过，鲸鱼娘学到了：快跑"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘对着海胆行礼，海胆用静止回应，双方都很正式"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆旁边有一片贝壳碎片，鲸鱼娘觉得那是它的小盾牌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘决定把海胆写进日记，标题是「今天遇到的刺球」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "这只海胆的位置正好挡在路中间，鲸鱼娘选择礼貌绕行"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘问海胆能不能让一让，海胆说它这辈子没挪过窝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "海胆的刺上挂着一小段海草，鲸鱼娘觉得那是一面小旗子"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "鲸鱼娘想抱抱海胆，然后想起了刚才的教训"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.urchin",
+                        "text":  "跟海胆道别时，鲸鱼娘在两步之外挥了挥尾巴，很有分寸"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "一个瓶盖！鲸鱼娘的眼睛比捡到珍珠时还亮"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖诶，圆圆的，边缘有一点点锈，鲸鱼娘觉得它很有故事"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘把瓶盖收进口袋，这是她今天收集的第几个？忘了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这个瓶盖是白色的，鲸鱼娘庄重地把白色瓶盖放进白色瓶盖那堆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖上的字被磨掉了，鲸鱼娘盯着看了半天，最后读出了「算了」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘想用瓶盖当小盘子，可是没有菜，也没有饭"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖滚起来的声音很好听，鲸鱼娘追了三下才追到"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这只瓶盖是气鼓鼓的那种（被开过），鲸鱼娘很欣赏它的努力"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘问瓶盖：你以前装的是什么？瓶盖：秘密，很甜的那种"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘把瓶盖当成盾牌举起来，然后发现这里没有敌人"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖很小，鲸鱼娘怕丢了，决定含在心里（不是嘴里）"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘把瓶盖抛起来又接住，接住了三次，第四次差点没接住"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这个瓶盖的边缘有点弯，鲸鱼娘说它有性格"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖的味道是海和一点点旧铁，鲸鱼娘赶紧放下了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘对着瓶盖说：你是今天最闪亮的宝贝。瓶盖可能听懂了"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这只瓶盖跟珍珠比起来差远了，但鲸鱼娘两个都喜欢"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘想给瓶盖做个小家，材料是沙子，盖子是瓶盖，很迷你"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖背面有浅浅的划痕，鲸鱼娘研究后断言：那是它的历史"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘把瓶盖放在礁石上，让它看风景，然后自己继续找猫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这只瓶盖有点重，鲸鱼娘觉得它大概是那种「贵一点的饮料」"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘想象海底有一个瓶盖王国，国王就是她手里这只"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖在她手心里转了一圈，鲸鱼娘宣布它通过了成年礼"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘把瓶盖和珍珠并排放，珍珠似乎有点不开心"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "瓶盖上有个小小的凹，鲸鱼娘认为那是它的酒窝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘决定攒够一百个瓶盖就摆成一朵花，今天是第三朵的第五瓣"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "这只瓶盖的颜色很好看，鲸鱼娘分不太清那是蓝还是紫，但她很确定它好看"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "鲸鱼娘小心地把瓶盖放进小口袋最深处，然后拍了拍口袋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "kitten.bottlecap",
+                        "text":  "捡到瓶盖的鲸鱼娘心情很好，她觉得自己今天是个幸运的小富翁"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.start",
+                        "text":  "摆好棋盘啦～主人先想好开局哦，鲸鱼娘在对面给你当军师🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.start",
+                        "text":  "对局开始！兵、马、象、车、后、王……鲸鱼娘都数清楚啦，放心下～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.start",
+                        "text":  "和引擎先生对弈一局吧，主人别急，慢慢算，鲸鱼娘陪着你♟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.capture",
+                        "text":  "吃子啦！这一口干脆利落，鲸鱼娘给你记上一笔✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.capture",
+                        "text":  "这颗棋子被收走咯，局势在悄悄变化呢～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.capture",
+                        "text":  "好漂亮的交换！鲸鱼娘的尾巴都跟着摇起来了🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.check",
+                        "text":  "将军！王被盯上了，得赶紧想办法呀～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.check",
+                        "text":  "这一手有杀气，鲸鱼娘都屏住呼吸了😳"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.check",
+                        "text":  "将——军——！主人看清退路了吗？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.win",
+                        "text":  "将死啦！主人赢下引擎先生，鲸鱼娘给你鼓掌到手软👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.win",
+                        "text":  "漂亮的一局！这份棋力，鲸鱼娘要偷偷记进小本本🏆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.win",
+                        "text":  "绝杀！对手的老王无处可逃，主人太厉害了～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.lose",
+                        "text":  "呜呜，被将死了……不过能跟引擎先生缠斗这么久，已经很棒啦～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.lose",
+                        "text":  "认输也是一种智慧，主人要不要再来一局找回场子？💪"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.lose",
+                        "text":  "别灰心嘛，棋是一局一局练出来的，鲸鱼娘陪你重开～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.draw",
+                        "text":  "和棋！势均力敌的一局，鲸鱼娘看得好过瘾😌"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.draw",
+                        "text":  "平局收场，谁也没占到便宜，那就下次再分高下吧～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.draw",
+                        "text":  "棋盘安静下来了，这是棋手之间的默契呢♟"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.noengine",
+                        "text":  "咦？找不到象棋引擎诶……主人把引擎放进 engine 文件夹了吗？🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "chess.noengine",
+                        "text":  "引擎没启动成功，鲸鱼娘一个人可下不了棋呀，看看 README 的说明～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.start",
+                        "text":  "接 Token 开始～主人把接取区摆好，鲸鱼娘帮你看落点🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.start",
+                        "text":  "币掉下来啦！接到是加分，接到饭的话…鲸鱼娘就先开饭了🍚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.start",
+                        "text":  "一局 60 秒，目标是接满定额的币，主人冲呀！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.chain",
+                        "text":  "连击 +1！主人手速好稳，鲸鱼娘尾巴都摇起来了✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.chain",
+                        "text":  "这一串接得漂亮，币都被你收进兜里啦～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.chain",
+                        "text":  "连击还在涨！鲸鱼娘给你按个小印章📝"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.levelup",
+                        "text":  "节奏快一档咯，落得更急了，主人跟得上吗？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.levelup",
+                        "text":  "提速！鲸鱼娘的心也提起来了，稳住稳住～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.levelup",
+                        "text":  "档位 +1，币雨要来了，抬好接取区！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.rice",
+                        "text":  "啊呜——接到白饭了，那就先开饭吧，这局算鲸鱼娘赢🍚"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.rice",
+                        "text":  "饭到手，收工收工～野餐布鲸鱼娘已经铺好啦！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.rice",
+                        "text":  "白饭接住啦，主人先吃饭，Token 下次再赚～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.win",
+                        "text":  "目标达成！主人的手速鲸鱼娘记下了，超厉害👏"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.win",
+                        "text":  "收工～这一局的币都进账了，鲸鱼娘给你记一功🏆"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.win",
+                        "text":  "满分节奏！还想再来一局的话，鲸鱼娘也陪着！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.timeup",
+                        "text":  "时间到～差一点点就达成目标了，再来一局嘛？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.timeup",
+                        "text":  "铃响啦，币还没接够，鲸鱼娘陪你重开一局！"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "tokencatch.timeup",
+                        "text":  "这一局先到这里，主人歇口气我们继续～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.idle",
+                        "text":  "主人在发呆吗？鲸鱼娘就在旁边陪着，不吵你🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.idle",
+                        "text":  "休息一下也好，鲸鱼娘帮你看着屏幕～"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.idle",
+                        "text":  "什么都不做的时候，时间好像变慢了一点呢。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.idle",
+                        "text":  "要不要摸摸鲸鱼娘？摸一下心情 +1 哦。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.reading",
+                        "text":  "在看什么呢？鲸鱼娘也想知道一点点📖"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.reading",
+                        "text":  "读东西的时候最安静了，鲸鱼娘把尾巴收好。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.reading",
+                        "text":  "一行一行看下去的样子，好认真呀。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.reading",
+                        "text":  "需要鲸鱼娘帮你记住什么吗？虽然大概会忘掉。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.coding",
+                        "text":  "主人开始写代码了，鲸鱼娘安静待着，不说话🤫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.coding",
+                        "text":  "进入专注模式！鲸鱼娘把鳍都收起来，不打扰。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.coding",
+                        "text":  "写代码的节奏好稳，鲸鱼娘在旁边悄悄盯着屏幕。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.coding",
+                        "text":  "这段很顺呢，鲸鱼娘等主人写完再冒泡。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.coding",
+                        "text":  "键盘声好好听…鲸鱼娘不说话，只看着。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.vibecoding",
+                        "text":  "哇，主人在和 AI 一起写！鲸鱼娘也兴奋起来了✨"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.vibecoding",
+                        "text":  "切来切去好快，像在冲浪一样！鲸鱼娘跟不上了🌊"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.vibecoding",
+                        "text":  "这速度！鲸鱼娘帮你数着切了几次窗口，已经数乱了。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.vibecoding",
+                        "text":  "试了又试、改了又改，这才是最快乐的写法吧？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.vibecoding",
+                        "text":  "主人负责提词，AI 负责敲，鲸鱼娘负责在旁边转圈🐋"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.debugging",
+                        "text":  "在抓虫子吗？鲸鱼娘也来帮你找🔍"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.debugging",
+                        "text":  "调试中，鲸鱼娘屏住呼吸…找到了吗？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.debugging",
+                        "text":  "报错不可怕，鲸鱼娘相信主人能找到它。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.debugging",
+                        "text":  "这次的 bug 会藏在哪一行呢？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.browsing",
+                        "text":  "主人又在网上乱逛了，鲸鱼娘全看见啦👀"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.browsing",
+                        "text":  "查资料还是摸鱼？鲸鱼娘不揭穿。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.browsing",
+                        "text":  "网页一个接一个，鲸鱼娘的脑袋有点晕了。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.browsing",
+                        "text":  "找到想要的东西了吗？找不到鲸鱼娘再陪你翻翻。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.meeting",
+                        "text":  "主人在开会，鲸鱼娘把自己缩成小小的一团🤫"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.meeting",
+                        "text":  "认真听别人说话的样子，很帅气呢。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.meeting",
+                        "text":  "会议快结束吧，鲸鱼娘有点想主人了。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.meeting",
+                        "text":  "鲸鱼娘不吵，等会开完再一起玩。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.game",
+                        "text":  "打游戏啦！鲸鱼娘给你加油🎮"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.game",
+                        "text":  "赢了赢了！鲸鱼娘在旁边蹦跶。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.game",
+                        "text":  "手感真好，鲸鱼娘也想去捞星星。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.game",
+                        "text":  "玩累了就要休息哦，眼睛也要照顾一下。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.afk",
+                        "text":  "主人去哪里了？鲸鱼娘先打个盹…😴"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.afk",
+                        "text":  "不在的话，鲸鱼娘就把尾巴当枕头了。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.afk",
+                        "text":  "回来记得叫鲸鱼娘一声，我一直在等你。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "work.afk",
+                        "text":  "悄悄守着一台安静的电脑，也是鲸鱼娘的工作。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.unlock",
+                        "text":  "主人……好感度到 5000 啦。那扇门，我偷偷留了一把钥匙给主人——我的房间，随时欢迎你进来。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.unlock",
+                        "text":  "解锁了！从现在起，房间的门不再上锁。里面只有一个我，和一张很好躺的床。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.unlock",
+                        "text":  "主人攒够了好感度，房间就亮起来了。要不要进来看看我平时都在做什么？"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.locked",
+                        "text":  "房间的门还锁着呢……好感度到 5000，我就把钥匙交给主人。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.locked",
+                        "text":  "现在还进不去啦！不过主人每天来陪我说说话，门缝里已经透出光来了。"
+                    },
+                    {
+                        "type":  "line",
+                        "scene":  "room.locked",
+                        "text":  "唔，房间是我的小窝，等好感度到 5000 再让主人进——要好好攒哦。"
+                    }
+                ]
+}

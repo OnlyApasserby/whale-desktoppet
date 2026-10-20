@@ -95,6 +95,19 @@ struct SettingsData {
     //                  （见 docs/STUDY.md §5；由学习页写入、宿主按 applySettings 注入）。
     QString studyImported;
 
+    // ---- EX9（界面与交互优化）：交互手感阈值 ----
+    //   edge_snap_px     贴边判定阈值（px）；0 = 关闭贴边（不吸附、不换探头立绘）
+    //   bubble_stream_ms 打字速度：每字间隔（ms，10–500）
+    //   bubble_ttl_ms    气泡默认停留时长（ms，500–60000；仅当台词没有显式 ttl 时使用）
+    int edgeSnapPx = 20;
+    int bubbleStreamMs = 40;
+    int bubbleTtlMs = 4000;
+
+    // ---- EX10：外部语料库 ----
+    //   corpus_external_enabled 是否把外部目录里的 .json 追加进语料（默认**关**：可预期优先）
+    //   corpus_dir              外部语料目录；空 = 数据目录下的 corpus/（不猜测其它位置）
+    bool corpusExternalEnabled = false;
+    QString corpusDir;
 
     // 向后兼容的扩展项：新增设置不建新列，直接写这里（JSON 字符串）。
     // SettingsRepo::save 会把上面三个 P6 键合并进来，并保留这里已有的其它未知键。

@@ -1,5 +1,6 @@
 #include "minigame/minesweeper/MinesweeperView.h"
 
+#include "minigame/MiniGameHints.h" // EX9（B8）：操作提示唯一真源
 #include "model/Database.h"
 #include "model/SettingsData.h"
 #include "model/SettingsRepo.h"
@@ -8,6 +9,9 @@
 #include <QComboBox>
 #include <QDebug>
 #include <QGridLayout>
+#include <QHideEvent>
+#include <QShowEvent>
+
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLayoutItem>
@@ -187,6 +191,7 @@ MinesweeperView::MinesweeperView(const MiniGameContext &ctx, QWidget *parent)
     setWindowTitle(QStringLiteral("鲸鱼娘 · 扫雷"));
 
     m_board = new MineBoardWidget(this);
+    m_board->setToolTip(miniGameControlsHint(QStringLiteral("minesweeper"))); // EX9（B8）
     m_board->setGame(&m_game);
     connect(m_board, &MineBoardWidget::revealRequested, this,
             &MinesweeperView::onRevealRequested);
@@ -199,16 +204,36 @@ MinesweeperView::MinesweeperView(const MiniGameContext &ctx, QWidget *parent)
         updateStatus();
     });
 
-    m_rewardLabel = new QLabel(this);
-    m_rewardLabel->setWordWrap(true);
-
     auto *root = new QVBoxLayout(this);
     root->addWidget(buildConfigBar());
     root->addWidget(m_board, 0, Qt::AlignHCenter);
     root->addWidget(buildStatusBar());
-    root->addWidget(m_rewardLabel);
+    root->addWidget(rewardLabel()); // EX9（B8）：统一结算文案控件（基类提供）
 
     reload();
+}
+
+// EX9（B8）：与接 Token 对齐 —— 窗口被宿主缓存隐藏时暂停计时，恢复时续计，
+// 避免「Esc 隐藏后用时仍在涨」。
+void MinesweeperView::showEvent(QShowEvent *event)
+{
+    MiniGameView::showEvent(event);
+    if (m_timerPaused) {
+        m_timerPaused = false;
+        if (!m_finished) {
+            m_timerRunning = true;
+            m_timer->start();
+        }
+    }
+}
+
+void MinesweeperView::hideEvent(QHideEvent *event)
+{
+    MiniGameView::hideEvent(event);
+    if (m_timer->isActive()) {
+        m_timer->stop();
+        m_timerPaused = true;
+    }
 }
 
 QWidget *MinesweeperView::buildConfigBar()
@@ -400,12 +425,7 @@ void MinesweeperView::startNewGame(const core::MineConfig &cfg)
     announce(QStringLiteral("game-think"), QStringLiteral("game.start"), 5000);
 }
 
-void MinesweeperView::setRewardText(const QString &text)
-{
-    if (m_rewardLabel != nullptr) {
-        m_rewardLabel->setText(text);
-    }
-}
+// EX9（B8）：setRewardText 由基类统一实现（写入 rewardLabel()），此处不再覆写。
 
 // 陪玩自描述（EX4）：把扫雷的私有状态折算为**中立的** GameSnapshot。
 // 仅此一处与陪玩相关；新增小游戏照此实现即可被陪玩侧通用聚合接入，无需改动陪玩代码。

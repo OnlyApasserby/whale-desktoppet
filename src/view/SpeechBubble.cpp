@@ -4,6 +4,7 @@
 
 #include <QApplication>
 #include <QLabel>
+#include <QMouseEvent>
 #include <QPainter>
 #include <QScreen>
 #include <QStyle>
@@ -124,8 +125,7 @@ void SpeechBubble::advanceStream()
 
     // 标点后多停一拍，读起来更自然
     const QChar last = m_fullText.at(m_streamIndex - 1);
-    const int gap = isPausePunct(last) ? (kStreamCharIntervalMs + kStreamPunctPauseMs)
-                                       : kStreamCharIntervalMs;
+    const int gap = isPausePunct(last) ? (m_charIntervalMs + m_punctPauseMs) : m_charIntervalMs;
     m_streamTimer->start(gap);
 }
 
@@ -133,7 +133,49 @@ void SpeechBubble::finishStream()
 {
     m_streamTimer->stop();
     // TTL 从流式**结束**起算（而非从出现起算），长句不会还没打完就消失
-    m_hideTimer->start(m_ttlMs > 0 ? m_ttlMs : kBubbleDefaultTtlMs);
+    m_hideTimer->start(m_ttlMs > 0 ? m_ttlMs : m_defaultTtlMs);
+}
+
+void SpeechBubble::skipToEnd()
+{
+    if (m_fullText.isEmpty()) {
+        return;
+    }
+    m_streamTimer->stop();
+    m_streamIndex = m_fullText.size();
+    m_label->setText(m_fullText);
+    reposition();
+    finishStream(); // TTL 从「补全时刻」起算
+}
+
+void SpeechBubble::setStreamIntervalMs(int ms)
+{
+    // 非法值忽略（保持当前值），避免「0ms → 忙循环」或负值
+    if (ms >= 10 && ms <= 500) {
+        m_charIntervalMs = ms;
+        m_punctPauseMs = ms * 3; // 标点停顿保持 3 倍手感（默认 40 → 120）
+    }
+}
+
+void SpeechBubble::setDefaultTtlMs(int ms)
+{
+    if (ms >= 500 && ms <= 60'000) {
+        m_defaultTtlMs = ms;
+    }
+}
+
+void SpeechBubble::mouseReleaseEvent(QMouseEvent *event)
+{
+    if (event->button() == Qt::LeftButton) {
+        if (streaming()) {
+            skipToEnd();
+        } else {
+            hideLine();
+        }
+        event->accept();
+        return;
+    }
+    QWidget::mouseReleaseEvent(event);
 }
 
 void SpeechBubble::hideLine()

@@ -326,6 +326,21 @@ bool XxxView::companionSnapshot(core::GameSnapshot *out) const;
 
 ## 9. 变更记录
 
+- **P13（语料库外置，2026-10-20）**：小游戏播报台词随全部语料迁移到
+  `assets/corpus/builtin-lines.json`（JSON）；运行期由 `viewmodel::CorpusLoader` 统一加载，
+  外部 `<数据目录>/corpus/*.json` 可追加 `game.*` / `kitten.*` / `chess.*` / `tokencatch.*` 场景。
+  新增小游戏仍只需复用既有场景 key 或新增 key 并写进语料；**结算链路不变**。见 `docs/CORPUS.md`。
+
+- **EX9（界面一致性，2026-10-20）**：
+  - `MiniGameView::setRewardText()` 改为**基类默认实现**（写入 `rewardLabel()`，
+    `objectName = MiniGameReward`），四款视图删除各自 4–6 行复制；纯虚只剩 `reload()`；
+  - 操作提示收敛为 `src/minigame/MiniGameHints.h`（`miniGameControlsHint(pluginId)`），
+    四款棋盘以其作为 tooltip —— **零布局改动**（不新增行、不改窗口尺寸）；
+  - 扫雷 / 找小猫 / 国际象棋补齐 `hideEvent` 暂停计时、`showEvent` 续计，与接 Token 对齐
+    （原先 Esc 隐藏后用时仍继续增长）；
+  - 状态栏版式与字段顺序**未统一**（需重写 4 个 `buildStatusBar` / `updateStatus`，回归面大），
+    见 `ROADMAP-EX9.md` §2。
+
 - **第一版**：将原「戳泡泡」预留玩法**替换为扫雷**；`AchMetric::MiniGameReserved`
   更名为 6 个真实小游戏指标；`minigame_enabled` 默认由「关」调整为「开」。
 - **追加**：补上**养成数值奖励**（通关 +8/+12、及格 +2/+3、失败 −3、刷新纪录 +5，
@@ -577,6 +592,11 @@ b|bottle|漂流瓶|junk||
 ---
 
 ## 11. 第三个插件：国际象棋（`chess`）
+
+> **EX9 键盘走子**：棋盘控件可 Tab 聚焦；方向键移动虚线光标（按**屏幕方向**，随「翻转棋盘」
+> 自动换向）、Enter / 空格选中与落子、ESC 取消选中。与鼠标语义完全等价（同样只允许合法着法），
+> 引擎回合 / 对局结束时忽略键盘输入。光标样式为 `project.qss` 的
+> `#ChessBoard QToolButton[kbdCursor="true"]`。
 
 ### 11.1 交付概览
 

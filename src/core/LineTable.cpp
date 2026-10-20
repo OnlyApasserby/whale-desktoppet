@@ -48,6 +48,13 @@ std::size_t LineTable::loadFromText(const std::string &content)
     return parsed;
 }
 
+void LineTable::clear()
+{
+    m_lines.clear();
+    m_recent.clear();
+    m_total = 0;
+}
+
 void LineTable::addLine(const std::string &key, const std::string &text)
 {
     if (key.empty() || text.empty()) {

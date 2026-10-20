@@ -6,6 +6,8 @@
 
 - 独立非模态 `QDialog`（`SettingsDialog`），由右键菜单 / 托盘打开。
 - 分组折叠或标签页布局，样式遵循工作区 Qt UI 规范。
+- **EX9 页签结构（9 个，顺序固定并由 `test_interaction` 守卫）**：
+  `外观与互动` / `内容与服务` / `智能感知` / `日常` / `成就墙` / `成长日记` / `小游戏` / `外部插件` / `数据与重置`。
 
 ## 2. 设置项清单
 
@@ -20,6 +22,9 @@
 | | 回收站清理提醒（`sweep` 立绘；随机轮询，非空时气泡 + 托盘提醒，见 `README.md`） | `recycle_bin_reminder_enabled` | 开 |
 | | 随机闪现（EX6：每 **2–8 分钟**随机一次瞬时换屏幕位置，见 `PRESENTATION.md` §3.2） | `flicker_enabled` | **关** |
 | | 立绘尺寸 | `pose_size` | 200 |
+| 交互手感（EX9） | 贴边判定阈值（0 = 关闭贴边：不吸附、不换探头立绘） | `edge_snap_px` | 20 |
+| | 打字速度（每字间隔 10–500ms；标点停顿按 3 倍自动联动） | `bubble_stream_ms` | 40 |
+| | 气泡默认停留（500–60000ms；台词自带时长时以台词为准） | `bubble_ttl_ms` | 4000 |
 | 养成与日常 | 每日任务 / 周签到 / 称号（展示 + 领取） | — | — |
 | 成就墙 | 39 项成就展示（高亮/灰显） | — | — |
 | 成长日记 | 最近 12 条，倒序 | — | — |
@@ -37,6 +42,8 @@
 | 预设问答（P8） | 「我可以提问（主人的问题）」低频提醒开关（仅在静息时弹出，见 `DIALOGUE.md` §5） | `dialogue_enabled` | 开 |
 | | 彩云天气 API key（**空 = 完全不联网**） | `weather_key` | 空 |
 | | 天气城市（城市名如「上海」，或经纬度如 `116.23,39.93`；空 = 不联网） | `weather_location` | 空 |
+| 语料库（P13） | 启用外部语料库（JSON 目录，**只追加不覆盖**内置语料；见 `CORPUS.md`） | `corpus_external_enabled` | **关** |
+| | 外部语料目录（空 = `<数据目录>/corpus/`） | `corpus_dir` | 空 |
 | 工作台（P10） | 工作期间「戳一戳」，在**生成的脚本**里插一句注释俏皮话（**每次工作至多一次**） | `work_enabled` | **关** |
 | | 脚本产出目录（**空 = 不能开工**；工作台面板「浏览…」也可改，改后即落库） | `work_output_dir` | 空 |
 | | 工作时长（分钟；设置页与工作台面板共用预设 **5 / 15 / 25 / 45**） | `work_duration_min` | 25 |
@@ -52,8 +59,9 @@
 > （见 `ARCHITECTURE.md` 附录 D.4 与 `STATE-MACHINE.md` §1.2）。
 >
 > **开关入口（EX7，2026-10-11）**：全部开关**只在设置面板**（右键菜单不再有任何开关项）。
-> 面板按功能分页承载：「陪伴表现」页（含「陪伴表现」「预设对话」「工作台」三个分组）、
-> 「小游戏」页与新增的「智能感知」页；「智能感知」页由 `SettingsDialog::buildSensingTab` 构建，
+> 面板按功能分页承载：「外观与互动」页（陪伴表现 8 开关 + 立绘尺寸 + 交互手感）、
+> 「内容与服务」页（预设对话 + 工作台；EX9 从原「陪伴表现」页拆出）、「小游戏」页与「智能感知」页；
+> 「智能感知」页由 `SettingsDialog::buildSensingTab` 构建，
 > 承载 `work_aware_enabled` / `context_api_enabled` / `acp_enabled` 三个开关（运行期门控见 §7）。
 > 右键菜单只保留动作与工具入口：投喂 / 戳一下 / 夸夸 / 回原位 /（插件贡献点）/ 日常 / 设置… /
 > 小游戏… / 热词录入… / 我想问鲸鱼娘… / 退出。
@@ -85,6 +93,10 @@
 | 数据与重置（重置位置 / 打开数据目录 / 重置养成，二次确认） | `SettingsDialog::buildDataTab` + `PetWindow` |
 | 设置持久化（含 `json_ext` 扩展键） | `SettingsRepo::load` / `save` |
 | 设置生效（尺寸 / 粒子 / 惯性 / 气泡 / 深夜静默 / 显隐） | `PetWindow::applySettings` |
+| **P12：智能感知高级项控件** —— Context API 端口（0 = 自动分配）/ 令牌（密码态 + 显示 + 重新生成）/ ACP 信号文件 / dsh 入口 / profile / 工作区（带「浏览…」） | `SettingsDialog::buildSensingTab`（两组 `QGroupBox`）、`PetWindow::applyWorkStateSettings`（ACP 参数变更自动重启子进程） |
+| **EX9：交互手感控件** —— 贴边判定（0 = 关闭）/ 打字速度 / 气泡停留 | `SettingsDialog::buildAppearanceTab`（「交互手感」组）、`PetWindow::applySettings` → `m_edgeAttachPx` 与 `SpeechBubble::setStreamIntervalMs/setDefaultTtlMs` |
+| **EX9：信息架构拆页** —— 原「陪伴表现」拆为「外观与互动」（8 开关 + 尺寸 + 交互手感）与「内容与服务」（预设对话 + 工作台） | `SettingsDialog::buildAppearanceTab` / `buildContentTab` |
+| **P13：语料库页** —— 启用外部语料 / 目录（浏览 / 默认）/ 状态统计 / 重新加载 / 手动新增台词与问答 / 导入 JSON | `SettingsDialog::buildCorpusTab`、`PetWindow::applyCorpusSettings`、`viewmodel::CorpusLoader` |
 | 唤回入口（托盘菜单 + 左下角浮动按钮） | `PetWindow::setupTray` / `setupRecallEntry` |
 | 启动居中（分辨率 / 显示器变化后仍居中） | `PetWindow::defaultPosition` + `PetWindow::showPet` |
 | 位置越界夹回 | `PetWindow::clampToVisibleArea`（启动 + 松手 + 运行期屏幕变化时，见 `PetWindow::watchScreenChanges`） |
@@ -104,7 +116,15 @@
 - P7.5 ACP：`acp_enabled` / `acp_signal_path` → `json_ext`（同样缺省即默认值，**不新建列**）；
 - P7.6 ACP 客户端：`acp_dsh_path` / `acp_profile` / `acp_workspace` → `json_ext`（同上）。
 
-**验证**：`ctest -C Debug` / `-C Release` 均 **9/9 通过**（新增 `test_settings`）；部署与冒烟结论见 `ROADMAP-P6-Fin.md`。
+**验证**：P6 时为 `test_settings` 单目标 9/9；现行全量 **Debug / Release 各 41/41**（含 P12 新增的
+`test_observability` / `test_docs_consistency` 与 EX9 的 `test_interaction`；文档门禁断言
+「设置页键表 / 文档计数 / 测试目标数」不漂移）。
+历史部署与冒烟结论见 `ROADMAP-P6-Fin.md`；性能口径见 [`PERFORMANCE.md`](PERFORMANCE.md)。
+
+> **P12 控件补全范围**：`context_api_port` / `context_api_token` / `acp_signal_path` / `acp_dsh_path` /
+> `acp_profile` / `acp_workspace` 六项已从「有键无控件」补齐。**`study_imported` 与三组小游戏配置
+> （`minigame_*` / `kitten_difficulty` / `chess_*`）仍不设设置页控件**：前者单一真源是学习页，
+> 后者是小游戏窗口，补控件会形成双写源与陈旧值回写（`SettingsDialog::persist()` 整组回写）。
 
 ---
 

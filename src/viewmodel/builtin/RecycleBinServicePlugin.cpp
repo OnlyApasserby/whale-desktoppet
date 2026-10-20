@@ -15,9 +15,11 @@ const char *const kPluginId = "builtin.recycleBin";
 const char *const kCapabilityId = "service.recycleBin";
 } // namespace
 
-RecycleBinServicePlugin::RecycleBinServicePlugin(QObject *host, BuiltinServiceHandles *handles)
+RecycleBinServicePlugin::RecycleBinServicePlugin(QObject *host, BuiltinServiceHandles *handles,
+                                                 const BuiltinServiceHooks *hooks)
     : m_host(host)
     , m_handles(handles)
+    , m_hooks(hooks)
 {
 }
 
@@ -61,6 +63,12 @@ bool RecycleBinServicePlugin::start(plugin::PluginContext &ctx)
     }
 
     m_service = new viewmodel::RecycleBinService(m_host);
+
+    // EX9：周期轮询先过「打扰门槛」（宿主注入；含提醒仲裁与深夜/面板/工作态判定）。
+    // 被挡下时服务不推进边沿状态，下一轮轮询会再试一次，不会丢提醒。
+    if (m_hooks != nullptr && m_hooks->recycleBinAllowed) {
+        m_service->setCanNotify(m_hooks->recycleBinAllowed);
+    }
 
     // 逻辑型接线：提醒经 PetController 呈现 sweep 立绘与台词。
     // 托盘气泡（UI）由宿主另行连接同一信号，见 PetWindow::setupRecycleBin。

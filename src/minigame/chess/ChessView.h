@@ -27,10 +27,13 @@
 
 class QComboBox;
 class QGridLayout;
+class QHideEvent;
 class QLabel;
+class QKeyEvent;
 class QLineEdit;
 class QMouseEvent;
 class QPushButton;
+class QShowEvent;
 class QTimer;
 class QToolButton;
 
@@ -84,9 +87,16 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    // EX9：键盘走子（方向键移动光标 · Enter/空格 选中/落子 · ESC 取消）。
+    // 与鼠标语义等价：光标落在己方棋子上按 Enter = 选中，落在合法目标按 Enter = 走子。
+    void keyPressEvent(QKeyEvent *event) override;
 
 private:
     enum class DragState { Idle, Pressed, Dragging };
+
+    void ensureCursor();
+    void moveCursor(int dx, int dy);
+    void activateCursor();
 
     int cellAt(const QPoint &localPos) const;
     int cellAtGlobal(const QPoint &globalPos) const;
@@ -122,6 +132,9 @@ private:
     int m_pressIndex = -1;  // 按下时命中的格子（-1 = 棋盘外）
     QPoint m_pressGlobal;   // 按下时的全局坐标（拖动阈值判定用）
     bool m_pressOnSelected = false; // 按下时该格已被选中（用于「再次点击取消选中」）
+
+    // EX9 键盘光标（-1 = 尚未出现；首次按键落在 e2 / e7，随朝向取己方底线上方）
+    int m_cursor = -1;
 };
 
 // 国际象棋窗口（宿主经 IMiniGamePlugin::createView 创建）。
@@ -135,10 +148,15 @@ public:
     void reload() override;
 
     // 展示本局结算信息（奖励 / 纪录），由宿主结算后回填
-    void setRewardText(const QString &text) override;
+    // setRewardText 由 MiniGameView 统一实现（EX9 B8），不再覆写
 
     // 陪玩自描述（EX4）：把象棋状态折算为中立快照（危险 = 被将军）
     bool companionSnapshot(core::GameSnapshot *out) const override;
+
+protected:
+    // EX9（B8）：隐藏暂停计时 / 显示续计（与接 Token 行为一致）
+    void showEvent(QShowEvent *event) override;
+    void hideEvent(QHideEvent *event) override;
 
 private:
     QWidget *buildConfigBar();
@@ -181,7 +199,6 @@ private:
     QLabel *m_engineLabel = nullptr;
     ChessBoardWidget *m_board = nullptr;
     QLabel *m_statusLabel = nullptr;
-    QLabel *m_rewardLabel = nullptr;
     QPushButton *m_newGameButton = nullptr;
     QPushButton *m_resignButton = nullptr;
     QPushButton *m_flipButton = nullptr; // 棋盘换向（只上下对调）
@@ -190,6 +207,7 @@ private:
     qint64 m_elapsedMs = 0;
     int m_moveCount = 0;
     bool m_timerRunning = false;
+    bool m_timerPaused = false; // EX9：隐藏期间暂停计时（恢复时续计）
     bool m_finished = false;
     bool m_engineThinking = false;
     bool m_loading = false; // 载入控件期间抑制信号引起的动作

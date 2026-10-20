@@ -6,6 +6,7 @@
 #include "core/PetStateMachine.h"
 #include "core/PoseCatalog.h"
 #include "core/PresetDialogue.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <vector>
 
@@ -17,6 +18,50 @@ constexpr std::int64_t kBase = 2'000'000;
 
 // 保证每次交互都跨过台词节流窗口
 constexpr std::int64_t kStep = kSpeechGapMs + 1000;
+
+// EX10：语料已迁移为 JSON。测试直接读磁盘上的内置语料（与运行时同一套解析器），
+// 避免 qrc 初始化顺序与「测试读 txt、产品读 json」的双真源问题。
+whalepet::viewmodel::CorpusLoadResult loadBuiltinCorpusFromDisk()
+{
+    whalepet::viewmodel::CorpusLoadResult result;
+#ifdef WHALEPET_CORPUS_DIR
+    const QString dir = QString::fromUtf8(WHALEPET_CORPUS_DIR);
+    const char *const names[] = { "builtin-lines.json", "builtin-dialogue.json" };
+    for (const char *name : names) {
+        QFile file(dir + QStringLiteral("/") + QString::fromLatin1(name));
+        if (!file.open(QIODevice::ReadOnly)) {
+            continue;
+        }
+        whalepet::viewmodel::CorpusLoader::parseDocument(file.fileName(), file.readAll(), &result);
+    }
+#else
+    Q_UNUSED(result);
+#endif
+    return result;
+}
+
+void fillLineTable(const whalepet::viewmodel::CorpusLoadResult &corpus, LineTable *table)
+{
+    for (const whalepet::viewmodel::CorpusLine &line : corpus.lines) {
+        table->addLine(line.scene.toStdString(), line.text.toStdString());
+    }
+}
+
+void fillDialogueTable(const whalepet::viewmodel::CorpusLoadResult &corpus, PresetDialogueTable *table)
+{
+    for (const whalepet::viewmodel::CorpusQuestion &question : corpus.questions) {
+        if (!table->addQuestion(question.id.toStdString(), question.category.toStdString(),
+                                question.question.toStdString())) {
+            continue;
+        }
+        for (const whalepet::viewmodel::CorpusAnswer &answer : question.answers) {
+            for (const QString &text : answer.texts) {
+                table->appendAnswer(question.id.toStdString(), answer.slot.toStdString(),
+                                    text.toStdString());
+            }
+        }
+    }
+}
 } // namespace
 
 class LineTableTest : public QObject {
@@ -133,21 +178,16 @@ void LineTableTest::pickWithoutRandomIsStable()
 void LineTableTest::bundledLinesCoverStateMachineScenes()
 {
     LineTable table;
-#ifdef WHALEPET_LINES_DIR
-    // P5 起语料按场景分文件（CHAT.md §1）：一致性检查必须覆盖全部文件，
-    // 否则「把某组场景挪到新文件却忘了加载」会被漏掉（正是本次 meme.* 的情况）。
-    const char *const kFiles[] = { "lines.txt", "greet.txt", "bond.txt", "meme.txt" };
-    std::size_t count = 0;
-    for (const char *name : kFiles) {
-        QFile file(QString::fromUtf8(WHALEPET_LINES_DIR) + QStringLiteral("/")
-                   + QString::fromUtf8(name));
-        QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text),
-                 qPrintable(QStringLiteral("无法打开台词文件: %1").arg(file.fileName())));
-        count += table.loadFromText(file.readAll().toStdString());
-    }
+#ifdef WHALEPET_CORPUS_DIR
+    // EX10：内置语料是单一 JSON 包，覆盖全部场景（不再按文件拆分）。
+    const whalepet::viewmodel::CorpusLoadResult corpus = loadBuiltinCorpusFromDisk();
+    QVERIFY2(!corpus.lines.isEmpty(), "内置语料解析结果为空");
+    QVERIFY2(corpus.filesFailed() == 0, "内置 JSON 语料有文件解析失败");
+    fillLineTable(corpus, &table);
+    const std::size_t count = table.size();
     QVERIFY2(count > 0, "台词资源解析结果为空");
 #else
-    QSKIP("未定义 WHALEPET_LINES_DIR，跳过语料一致性检查");
+    QSKIP("未定义 WHALEPET_CORPUS_DIR，跳过语料一致性检查");
 #endif
 
     // 让状态机真实跑一遍 P2 的全部交互，收集它给出的 lineKey，再要求语料里都有候选。
@@ -199,13 +239,10 @@ void LineTableTest::bundledLinesCoverStateMachineScenes()
 
 void LineTableTest::bundledDialogueCorpusMatchesDocumentedScale()
 {
-#ifdef WHALEPET_LINES_DIR
-    QFile file(QString::fromUtf8(WHALEPET_LINES_DIR) + QStringLiteral("/dialogue.txt"));
-    QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text),
-             qPrintable(QStringLiteral("无法打开预设对话语料: %1").arg(file.fileName())));
-
+#ifdef WHALEPET_CORPUS_DIR
     PresetDialogueTable table;
-    const std::size_t questions = table.loadFromText(file.readAll().toStdString());
+    fillDialogueTable(loadBuiltinCorpusFromDisk(), &table);
+    const std::size_t questions = table.size();
     // 规模口径（docs/DIALOGUE-CORPUS.md）：11 既有 + 115 扩充 = 126 题
     QCOMPARE(questions, std::size_t(126));
     QCOMPARE(table.countOf(DialogueCategory::Normal), std::size_t(106));
@@ -229,19 +266,15 @@ void LineTableTest::bundledDialogueCorpusMatchesDocumentedScale()
     }
     QCOMPARE(answers, std::size_t(390)); // 45 既有 + 345 扩充
 #else
-    QSKIP("未定义 WHALEPET_LINES_DIR，跳过预设对话语料口径检查");
+    QSKIP("未定义 WHALEPET_CORPUS_DIR，跳过预设对话语料口径检查");
 #endif
 }
 
 void LineTableTest::bundledDialogueQuestionsHavePosePools()
 {
-#ifdef WHALEPET_LINES_DIR
-    QFile file(QString::fromUtf8(WHALEPET_LINES_DIR) + QStringLiteral("/dialogue.txt"));
-    QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text),
-             qPrintable(QStringLiteral("无法打开预设对话语料: %1").arg(file.fileName())));
-
+#ifdef WHALEPET_CORPUS_DIR
     PresetDialogueTable table;
-    table.loadFromText(file.readAll().toStdString());
+    fillDialogueTable(loadBuiltinCorpusFromDisk(), &table);
     QVERIFY(!table.empty());
 
     // 正向：每道题的立绘都必须可达 —— 按题池命中则池内 key 必须存在；
@@ -281,7 +314,7 @@ void LineTableTest::bundledDialogueQuestionsHavePosePools()
         QVERIFY2(table.find(rule.id) != nullptr, rule.id);
     }
 #else
-    QSKIP("未定义 WHALEPET_LINES_DIR，跳过按题立绘池一致性检查");
+    QSKIP("未定义 WHALEPET_CORPUS_DIR，跳过按题立绘池一致性检查");
 #endif
 }
 

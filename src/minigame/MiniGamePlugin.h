@@ -16,6 +16,7 @@
 #include "core/MiniGameTypes.h"
 
 #include <QDialog>
+#include <QLabel>
 #include <QList>
 #include <QPair>
 #include <QString>
@@ -55,13 +56,34 @@ public:
 
     // 按持久化配置重开一局（宿主每次打开窗口前调用）
     virtual void reload() = 0;
-    // 回填本局结算文案（奖励 / 纪录），由宿主在结算后调用
-    virtual void setRewardText(const QString &text) = 0;
+    // 回填本局结算文案（奖励 / 纪录），由宿主在结算后调用。
+    // EX9（B8）：默认实现写入 rewardLabel()；四款游戏不再各写一遍同样的 4 行。
+    virtual void setRewardText(const QString &text)
+    {
+        if (!text.isEmpty()) {
+            rewardLabel()->setText(text);
+        }
+    }
+
+protected:
+    // EX9：统一的结算文案控件（惰性创建；wordWrap；objectName 供样式与测试定位）
+    QLabel *rewardLabel()
+    {
+        if (m_rewardLabel == nullptr) {
+            m_rewardLabel = new QLabel(this);
+            m_rewardLabel->setObjectName(QStringLiteral("MiniGameReward"));
+            m_rewardLabel->setWordWrap(true);
+        }
+        return m_rewardLabel;
+    }
 
 signals:
     // 一局结算（宿主据此发放养成奖励 + 上报成就 + 回填文案）。
     // 注意：不能命名为 finished——QDialog 已有 finished(int) 信号。
     void gameFinished(const whalepet::core::MiniGameResult &result);
+
+private:
+    QLabel *m_rewardLabel = nullptr; // setRewardText 的统一落点（非拥有：parent = this）
 };
 
 // 小游戏插件：元数据 + 视图工厂。实现应无状态（进程内单例），

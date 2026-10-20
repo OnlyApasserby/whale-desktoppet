@@ -33,6 +33,7 @@ struct PoseResult {
 enum class EventType {
     Tick,        // 定时推进
     Click,       // 单击分区
+    DoubleClick, // 双击（EX9：专属一次性表现，不计入养成，见 PetController::handleDoubleClick）
     TripleClick, // 三连击
     DragStart,   // 开始拖拽
     DragEnd,     // 结束拖拽

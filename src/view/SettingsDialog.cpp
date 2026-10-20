@@ -1,16 +1,24 @@
 #include "view/SettingsDialog.h"
 
+#include "contextapi/ContextApiService.h" // P12：令牌重新生成
 #include "minigame/MiniGameRegistry.h"
 #include "model/Database.h"
 #include "model/SettingsRepo.h"
 #include "view/ContentPanel.h"
 #include "view/PoseView.h"
+#include "viewmodel/CorpusLoader.h" // EX10：语料库统计 / 追加 / 导入
 #include "viewmodel/WorkService.h" // P10：工作台时长预设（设置项与工作台面板共用同一真源）
 
 #include <QCheckBox>
 #include <QComboBox>
+#include <QDateTime>
 #include <QDebug>
+#include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QStandardPaths>
 #include <QFormLayout>
 #include <QGroupBox>
 #include <QHBoxLayout>
@@ -43,7 +51,12 @@ SettingsDialog::SettingsDialog(model::Database *db, viewmodel::AchievementServic
     setMinimumSize(460, 520);
 
     auto *tabs = new QTabWidget(this);
-    tabs->addTab(buildAppearanceTab(), QStringLiteral("陪伴表现"));
+    // EX9（B7）：原「陪伴表现」页过载（8 开关 + 尺寸 + 手感 + 预设对话 + 工作台），
+    // 按「外观互动 / 内容服务」拆成两页；控件与落库逻辑不变，只调整信息架构。
+    tabs->addTab(buildAppearanceTab(), QStringLiteral("外观与互动"));
+    tabs->addTab(buildContentTab(), QStringLiteral("内容与服务"));
+    // EX10：语料库（外部 JSON 目录 + 手动新增 + 导入）
+    tabs->addTab(buildCorpusTab(), QStringLiteral("语料库"));
     // EX7：智能感知与外部接入（工作状态感知 / 本地 Context API / ACP / IDE 信号；
     // 由右键菜单开关迁入，按功能独立成页）
     tabs->addTab(buildSensingTab(), QStringLiteral("智能感知"));
@@ -102,6 +115,54 @@ QWidget *SettingsDialog::buildAppearanceTab()
     form->addRow(QStringLiteral("立绘尺寸"), m_poseSize);
 
     outer->addWidget(box);
+
+    // ---- EX9：交互手感（贴边阈值 / 打字速度 / 气泡停留）----
+    auto *feelBox = new QGroupBox(QStringLiteral("交互手感"), page);
+    auto *feelForm = new QFormLayout(feelBox);
+
+    m_edgeSnapPx = new QSpinBox(feelBox);
+    m_edgeSnapPx->setRange(0, 100);
+    m_edgeSnapPx->setSingleStep(5);
+    m_edgeSnapPx->setSuffix(QStringLiteral(" px"));
+    m_edgeSnapPx->setSpecialValueText(QStringLiteral("关闭贴边"));
+    m_edgeSnapPx->setToolTip(
+        QStringLiteral("窗口距屏幕边框多少像素内判定为贴合（0 = 关闭贴边，不吸附、不换探头立绘）"));
+    connect(m_edgeSnapPx, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    feelForm->addRow(QStringLiteral("贴边判定"), m_edgeSnapPx);
+
+    m_bubbleStreamMs = new QSpinBox(feelBox);
+    m_bubbleStreamMs->setRange(10, 500);
+    m_bubbleStreamMs->setSingleStep(5);
+    m_bubbleStreamMs->setSuffix(QStringLiteral(" ms/字"));
+    m_bubbleStreamMs->setToolTip(QStringLiteral("台词打字速度（每字间隔，越小越快）"));
+    connect(m_bubbleStreamMs, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    feelForm->addRow(QStringLiteral("打字速度"), m_bubbleStreamMs);
+
+    m_bubbleTtlMs = new QSpinBox(feelBox);
+    m_bubbleTtlMs->setRange(500, 60000);
+    m_bubbleTtlMs->setSingleStep(500);
+    m_bubbleTtlMs->setSuffix(QStringLiteral(" ms"));
+    m_bubbleTtlMs->setToolTip(QStringLiteral("台词打完后的默认停留时长（台词自带时长时以台词为准）"));
+    connect(m_bubbleTtlMs, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    feelForm->addRow(QStringLiteral("气泡停留"), m_bubbleTtlMs);
+
+    outer->addWidget(feelBox);
+
+    auto *hint = new QLabel(
+        QStringLiteral("关键词感知默认关闭；开启后仅在你主动录入热词 / 复制文本时匹配梗词。\n"
+                       "「显示桌宠」关闭后窗口隐藏，可通过托盘或左下角入口唤回。\n"
+                       "交互手感：贴边判定设为 0 即完全关闭贴边；打字速度与气泡停留即时生效。"),
+        page);
+    hint->setWordWrap(true);
+    outer->addWidget(hint);
+    outer->addStretch();
+    return page;
+}
+
+QWidget *SettingsDialog::buildContentTab()
+{
+    auto *page = new QWidget;
+    auto *outer = new QVBoxLayout(page);
 
     // ---- P8：预设对话 + 彩云天气 ----
     auto *talkBox = new QGroupBox(QStringLiteral("预设对话"), page);
@@ -163,12 +224,10 @@ QWidget *SettingsDialog::buildAppearanceTab()
     outer->addWidget(workBox);
 
     auto *hint = new QLabel(
-        QStringLiteral("关键词感知默认关闭；开启后仅在你主动录入热词 / 复制文本时匹配梗词。\n"
-                       "「显示桌宠」关闭后窗口隐藏，可通过托盘或左下角入口唤回。\n"
-                       "预设对话：只在静息（非工作 / 非深夜 / 气泡空闲）时低频提问，回答后自动刷新问题池；"
-                       "天气问题按彩云天气类型作答，**key 与城市都填写后才会联网**。\n"
+        QStringLiteral("预设对话：只在静息（非工作 / 非深夜 / 气泡空闲）时低频提问，回答后自动刷新问题池；"
+                       "天气问题按彩云天气类型作答，key 与城市都填写后才会联网。\n"
                        "工作台：勾选预制 Python 功能块后，鲸鱼娘会「工作」一段时间（时长见上），"
-                       "到时把脚本写到「产出目录」；脚本**不会被自动运行**，请自行检查后再用。\n"
+                       "到时把脚本写到「产出目录」；脚本不会被自动运行，请自行检查后再用。\n"
                        "工作期间「戳一戳」至多一次，会在生成的脚本里插一句注释俏皮话（开关见上）；"
                        "产出目录留空则不能开工。"),
         page);
@@ -176,6 +235,268 @@ QWidget *SettingsDialog::buildAppearanceTab()
     outer->addWidget(hint);
     outer->addStretch();
     return page;
+}
+
+QWidget *SettingsDialog::buildCorpusTab()
+{
+    auto *page = new QWidget;
+    auto *outer = new QVBoxLayout(page);
+
+    auto *intro = new QLabel(
+        QStringLiteral("语料分两层：内置语料随程序打包（只读）；外部语料放在下面指定的目录里，"
+                       "启用后按文件名顺序**追加**到内置语料之后。\n"
+                       "文件格式见 docs/CORPUS.md：format = whalepet-corpus，version = 1，"
+                       "entries 中放 line（场景台词）或 dialogue（预设问答）条目。"),
+        page);
+    intro->setWordWrap(true);
+    outer->addWidget(intro);
+
+    auto *box = new QGroupBox(QStringLiteral("外部语料库"), page);
+    auto *form = new QFormLayout(box);
+
+    m_corpusEnabled = new QCheckBox(QStringLiteral("启用外部语料库（只追加，不覆盖内置语料）"), box);
+    connect(m_corpusEnabled, &QCheckBox::toggled, this, [this](bool) {
+        persist();
+        refreshCorpusStatus();
+        emit corpusReloadRequested();
+    });
+    form->addRow(m_corpusEnabled);
+
+    auto *dirRow = new QWidget(box);
+    auto *dirLayout = new QHBoxLayout(dirRow);
+    dirLayout->setContentsMargins(0, 0, 0, 0);
+    dirLayout->setSpacing(6);
+    m_corpusDir = new QLineEdit(dirRow);
+    m_corpusDir->setPlaceholderText(QStringLiteral("留空 = 数据目录下的 corpus/"));
+    connect(m_corpusDir, &QLineEdit::editingFinished, this, [this] {
+        persist();
+        refreshCorpusStatus();
+        emit corpusReloadRequested();
+    });
+    dirLayout->addWidget(m_corpusDir);
+    auto *browse = new QPushButton(QStringLiteral("浏览…"), dirRow);
+    connect(browse, &QPushButton::clicked, this, [this] {
+        const QString dir = QFileDialog::getExistingDirectory(
+            this, QStringLiteral("选择语料库目录"), effectiveCorpusDir());
+        if (!dir.isEmpty()) {
+            m_corpusDir->setText(dir);
+            persist();
+            refreshCorpusStatus();
+            emit corpusReloadRequested();
+        }
+    });
+    dirLayout->addWidget(browse);
+    auto *resetDir = new QPushButton(QStringLiteral("默认目录"), dirRow);
+    connect(resetDir, &QPushButton::clicked, this, [this] {
+        m_corpusDir->clear();
+        persist();
+        refreshCorpusStatus();
+        emit corpusReloadRequested();
+    });
+    dirLayout->addWidget(resetDir);
+    form->addRow(QStringLiteral("目录"), dirRow);
+
+    m_corpusStatus = new QLabel(box);
+    m_corpusStatus->setWordWrap(true);
+    form->addRow(m_corpusStatus);
+
+    auto *reload = new QPushButton(QStringLiteral("重新加载"), box);
+    connect(reload, &QPushButton::clicked, this, [this] {
+        persist();
+        refreshCorpusStatus();
+        emit corpusReloadRequested();
+        m_corpusFeedback->setText(QStringLiteral("已请求重新加载"));
+    });
+    form->addRow(reload);
+
+    outer->addWidget(box);
+
+    // ---- 手动新增（写入 custom-corpus.json，保留既有条目）----
+    auto *manual = new QGroupBox(QStringLiteral("手动新增（写入 custom-corpus.json）"), page);
+    auto *manualForm = new QFormLayout(manual);
+
+    m_corpusScene = new QLineEdit(manual);
+    m_corpusScene->setPlaceholderText(QStringLiteral("场景 key，如 click.head / greet.morning"));
+    manualForm->addRow(QStringLiteral("台词 · 场景"), m_corpusScene);
+    m_corpusLineText = new QLineEdit(manual);
+    m_corpusLineText->setPlaceholderText(QStringLiteral("台词文本（单行）"));
+    manualForm->addRow(QStringLiteral("台词 · 文本"), m_corpusLineText);
+
+    auto *addLine = new QPushButton(QStringLiteral("追加一条台词"), manual);
+    connect(addLine, &QPushButton::clicked, this, [this] {
+        const QString scene = m_corpusScene->text().trimmed();
+        const QString text = m_corpusLineText->text().trimmed();
+        if (scene.isEmpty() || text.isEmpty()) {
+            m_corpusFeedback->setText(QStringLiteral("场景 key 与台词都不能为空"));
+            return;
+        }
+        appendCorpusEntry(QJsonObject{ { QStringLiteral("type"), QStringLiteral("line") },
+                                       { QStringLiteral("scene"), scene },
+                                       { QStringLiteral("text"), text } });
+        m_corpusScene->clear();
+        m_corpusLineText->clear();
+    });
+    manualForm->addRow(addLine);
+
+    m_corpusQuestion = new QLineEdit(manual);
+    m_corpusQuestion->setPlaceholderText(QStringLiteral("主人会问的问题，如「今天想吃什么？」"));
+    manualForm->addRow(QStringLiteral("问答 · 问题"), m_corpusQuestion);
+
+    m_corpusCategory = new QComboBox(manual);
+    m_corpusCategory->addItem(QStringLiteral("日常（normal）"), QStringLiteral("normal"));
+    m_corpusCategory->addItem(QStringLiteral("选择（choice）"), QStringLiteral("choice"));
+    m_corpusCategory->addItem(QStringLiteral("私密（sensitive）"), QStringLiteral("sensitive"));
+    m_corpusCategory->addItem(QStringLiteral("天气（weather）"), QStringLiteral("weather"));
+    manualForm->addRow(QStringLiteral("问答 · 类别"), m_corpusCategory);
+
+    m_corpusAnswer0 = new QLineEdit(manual);
+    m_corpusAnswer0->setPlaceholderText(QStringLiteral("回答 1（建议三条）"));
+    manualForm->addRow(QStringLiteral("问答 · 回答"), m_corpusAnswer0);
+    m_corpusAnswer1 = new QLineEdit(manual);
+    m_corpusAnswer1->setPlaceholderText(QStringLiteral("回答 2（可留空）"));
+    manualForm->addRow(QString(), m_corpusAnswer1);
+    m_corpusAnswer2 = new QLineEdit(manual);
+    m_corpusAnswer2->setPlaceholderText(QStringLiteral("回答 3（可留空）"));
+    manualForm->addRow(QString(), m_corpusAnswer2);
+
+    auto *addQuestion = new QPushButton(QStringLiteral("追加一道问答"), manual);
+    connect(addQuestion, &QPushButton::clicked, this, [this] {
+        const QString question = m_corpusQuestion->text().trimmed();
+        if (question.isEmpty()) {
+            m_corpusFeedback->setText(QStringLiteral("问题不能为空"));
+            return;
+        }
+        QJsonObject answers;
+        const QLineEdit *edits[] = { m_corpusAnswer0, m_corpusAnswer1, m_corpusAnswer2 };
+        int slot = 0;
+        for (const QLineEdit *edit : edits) {
+            const QString text = edit->text().trimmed();
+            if (text.isEmpty()) {
+                continue;
+            }
+            answers.insert(QString::number(slot++), QJsonArray{ text });
+        }
+        if (answers.isEmpty()) {
+            m_corpusFeedback->setText(QStringLiteral("至少填写一条回答"));
+            return;
+        }
+        const QString id =
+            QStringLiteral("q-custom-%1").arg(QDateTime::currentMSecsSinceEpoch());
+        appendCorpusEntry(QJsonObject{ { QStringLiteral("type"), QStringLiteral("dialogue") },
+                                       { QStringLiteral("id"), id },
+                                       { QStringLiteral("category"),
+                                         m_corpusCategory->currentData().toString() },
+                                       { QStringLiteral("question"), question },
+                                       { QStringLiteral("answers"), answers } });
+        m_corpusQuestion->clear();
+        m_corpusAnswer0->clear();
+        m_corpusAnswer1->clear();
+        m_corpusAnswer2->clear();
+    });
+    manualForm->addRow(addQuestion);
+
+    outer->addWidget(manual);
+
+    // ---- 导入 ----
+    auto *importBox = new QGroupBox(QStringLiteral("导入"), page);
+    auto *importForm = new QFormLayout(importBox);
+    auto *importButton = new QPushButton(QStringLiteral("从 JSON 文件导入…"), importBox);
+    connect(importButton, &QPushButton::clicked, this, [this] {
+        const QString source = QFileDialog::getOpenFileName(
+            this, QStringLiteral("导入语料 JSON"), QString(), QStringLiteral("JSON (*.json)"));
+        if (source.isEmpty()) {
+            return;
+        }
+        QString saved;
+        QString error;
+        if (!viewmodel::CorpusLoader::importFile(effectiveCorpusDir(), source, &saved, &error)) {
+            m_corpusFeedback->setText(QStringLiteral("导入失败：%1").arg(error));
+            return;
+        }
+        if (!m_corpusEnabled->isChecked()) {
+            m_corpusEnabled->setChecked(true); // 导入即启用（用户动作为明确意图）
+        }
+        persist();
+        refreshCorpusStatus();
+        emit corpusReloadRequested();
+        m_corpusFeedback->setText(
+            QStringLiteral("已导入 %1 并启用外部语料").arg(QFileInfo(saved).fileName()));
+    });
+    importForm->addRow(importButton);
+
+    m_corpusFeedback = new QLabel(importBox);
+    m_corpusFeedback->setWordWrap(true);
+    importForm->addRow(m_corpusFeedback);
+    outer->addWidget(importBox);
+
+    outer->addStretch();
+    return page;
+}
+
+QString SettingsDialog::defaultCorpusDir() const
+{
+    if (m_db != nullptr && m_db->mode() != model::StorageMode::Memory) {
+        const QString dir = QFileInfo(m_db->location()).absolutePath();
+        if (!dir.isEmpty() && dir != QStringLiteral(".")) {
+            return dir + QStringLiteral("/corpus");
+        }
+    }
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+        + QStringLiteral("/corpus");
+}
+
+QString SettingsDialog::effectiveCorpusDir() const
+{
+    const QString configured = (m_corpusDir != nullptr) ? m_corpusDir->text().trimmed() : QString();
+    return configured.isEmpty() ? defaultCorpusDir() : configured;
+}
+
+void SettingsDialog::refreshCorpusStatus()
+{
+    if (m_corpusStatus == nullptr) {
+        return;
+    }
+    const viewmodel::CorpusLoadResult builtin = viewmodel::CorpusLoader::loadBuiltin();
+    int warnings = builtin.warnings.size();
+    QString text = QStringLiteral("内置：%1 个文件 / %2 条台词 / %3 道问答")
+                       .arg(builtin.filesOk())
+                       .arg(builtin.lineCount())
+                       .arg(builtin.questionCount());
+
+    if (m_corpusEnabled != nullptr && m_corpusEnabled->isChecked()) {
+        const viewmodel::CorpusLoadResult external =
+            viewmodel::CorpusLoader::loadDirectory(effectiveCorpusDir());
+        warnings += external.warnings.size();
+        text += QStringLiteral("；外部：%1 个文件 / %2 条台词 / %3 道问答")
+                    .arg(external.filesOk())
+                    .arg(external.lineCount())
+                    .arg(external.questionCount());
+        if (!external.warnings.isEmpty()) {
+            text += QStringLiteral("\n首个告警：%1").arg(external.warnings.first());
+        }
+    } else {
+        text += QStringLiteral("；外部：未启用");
+    }
+    if (warnings > 0) {
+        text += QStringLiteral("\n共 %1 条告警（详见应用输出）").arg(warnings);
+    }
+    m_corpusStatus->setText(text);
+}
+
+void SettingsDialog::appendCorpusEntry(const QJsonObject &entry)
+{
+    const QString dir = effectiveCorpusDir();
+    QString error;
+    if (!viewmodel::CorpusLoader::appendEntry(dir, entry, &error)) {
+        m_corpusFeedback->setText(QStringLiteral("写入失败：%1").arg(error));
+        return;
+    }
+    // 写进默认目录时也要落库提示（corpus_dir 仍为空 = 用默认目录，语义不变）
+    persist();
+    refreshCorpusStatus();
+    emit corpusReloadRequested();
+    m_corpusFeedback->setText(
+        QStringLiteral("已写入 %1（重新加载后生效）").arg(viewmodel::CorpusLoader::customFileName()));
 }
 
 QWidget *SettingsDialog::buildSensingTab()
@@ -202,12 +523,96 @@ QWidget *SettingsDialog::buildSensingTab()
 
     outer->addWidget(box);
 
+    // ---- P12：本地 Context API 高级项（此前只有总开关，端口 / 令牌无控件）----
+    auto *apiBox = new QGroupBox(QStringLiteral("本地 Context API · 高级"), page);
+    auto *apiForm = new QFormLayout(apiBox);
+
+    m_contextApiPort = new QSpinBox(apiBox);
+    m_contextApiPort->setRange(0, 65535);
+    m_contextApiPort->setSpecialValueText(QStringLiteral("自动分配"));
+    m_contextApiPort->setToolTip(
+        QStringLiteral("0 = 由系统分配端口；始终只绑定 127.0.0.1。修改后需重新开关上方总开关才生效。"));
+    connect(m_contextApiPort, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    apiForm->addRow(QStringLiteral("监听端口"), m_contextApiPort);
+
+    auto *tokenRow = new QWidget(apiBox);
+    auto *tokenLayout = new QHBoxLayout(tokenRow);
+    tokenLayout->setContentsMargins(0, 0, 0, 0);
+    tokenLayout->setSpacing(6);
+    m_contextApiToken = new QLineEdit(tokenRow);
+    m_contextApiToken->setEchoMode(QLineEdit::Password);
+    m_contextApiToken->setPlaceholderText(QStringLiteral("访问令牌（留空 = 开启时自动生成）"));
+    connect(m_contextApiToken, &QLineEdit::editingFinished, this, [this]() { persist(); });
+    tokenLayout->addWidget(m_contextApiToken);
+    m_contextApiTokenVisible = new QCheckBox(QStringLiteral("显示"), tokenRow);
+    connect(m_contextApiTokenVisible, &QCheckBox::toggled, this, [this](bool on) {
+        m_contextApiToken->setEchoMode(on ? QLineEdit::Normal : QLineEdit::Password);
+    });
+    tokenLayout->addWidget(m_contextApiTokenVisible);
+    auto *tokenRegenerate = new QPushButton(QStringLiteral("重新生成"), tokenRow);
+    connect(tokenRegenerate, &QPushButton::clicked, this, [this] {
+        m_contextApiToken->setText(contextapi::ContextApiService::generateToken());
+        persist();
+    });
+    tokenLayout->addWidget(tokenRegenerate);
+    apiForm->addRow(QStringLiteral("访问令牌"), tokenRow);
+
+    outer->addWidget(apiBox);
+
+    // ---- P12：ACP / IDE 集成高级项（dsh 路径 / profile / 工作区 / 信号文件）----
+    auto *acpBox = new QGroupBox(QStringLiteral("ACP / IDE 集成 · 高级"), page);
+    auto *acpForm = new QFormLayout(acpBox);
+
+    const auto addPathRow = [this, acpBox](QFormLayout *form, const QString &label, QLineEdit *&slot,
+                                           const QString &placeholder, const QString &dialogTitle,
+                                           bool directory) {
+        auto *row = new QWidget(acpBox);
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        rowLayout->setSpacing(6);
+        auto *edit = new QLineEdit(row);
+        edit->setPlaceholderText(placeholder);
+        connect(edit, &QLineEdit::editingFinished, this, [this]() { persist(); });
+        rowLayout->addWidget(edit);
+        // dialogTitle 为空表示该项不需要文件选择器（如 profile 名）
+        if (!dialogTitle.isEmpty()) {
+            auto *browse = new QPushButton(QStringLiteral("浏览…"), row);
+            connect(browse, &QPushButton::clicked, this, [this, edit, dialogTitle, directory] {
+                const QString picked =
+                    directory ? QFileDialog::getExistingDirectory(this, dialogTitle, edit->text())
+                              : QFileDialog::getOpenFileName(this, dialogTitle, edit->text(),
+                                                             QStringLiteral("所有文件 (*)"));
+                if (!picked.isEmpty()) {
+                    edit->setText(picked);
+                    persist();
+                }
+            });
+            rowLayout->addWidget(browse);
+        }
+        form->addRow(label, row);
+        slot = edit;
+    };
+
+    addPathRow(acpForm, QStringLiteral("信号文件"), m_acpSignalPath,
+               QStringLiteral("留空 = 数据目录下的 acp-signals.jsonl"),
+               QStringLiteral("选择 ACP 信号文件"), false);
+    addPathRow(acpForm, QStringLiteral("dsh 入口"), m_acpDshPath,
+               QStringLiteral("留空 = 不启动 ACP 子进程（如 …/dsh/lib/bin.js）"),
+               QStringLiteral("选择 dsh 入口文件"), false);
+    addPathRow(acpForm, QStringLiteral("profile"), m_acpProfile,
+               QStringLiteral("留空 = acp"), QString(), false);
+    addPathRow(acpForm, QStringLiteral("工作区"), m_acpWorkspace,
+               QStringLiteral("留空 = 数据目录"), QStringLiteral("选择 ACP 会话工作目录"), true);
+
+    outer->addWidget(acpBox);
+
     auto *hint = new QLabel(
         QStringLiteral("以上开关默认全部关闭：\n"
                        "「工作状态感知」开启后才会采样，只统计前台应用与输入活跃度，不读取输入内容；\n"
                        "「本地 Context API」开启后监听本机回环端口（始终绑定 127.0.0.1）并注册上下文能力，"
-                       "首次开启会自动生成访问令牌；\n"
-                       "「ACP / IDE 信号」开启后轮询信号文件，把 IDE / Agent 的显式工作状态作为覆盖性输入。"),
+                       "首次开启会自动生成访问令牌；端口 / 令牌修改后需重新开关总开关生效。\n"
+                       "「ACP / IDE 信号」开启后轮询信号文件，把 IDE / Agent 的显式工作状态作为覆盖性输入；"
+                       "dsh 路径 / profile / 工作区修改后会自动重启 ACP 子进程。"),
         page);
     hint->setWordWrap(true);
     outer->addWidget(hint);
@@ -390,15 +795,30 @@ void SettingsDialog::reload()
     m_recycleBinReminder->setChecked(data.recycleBinReminderEnabled);
     m_flickerEnabled->setChecked(data.flickerEnabled);
     m_poseSize->setValue(data.poseSize);
+    // EX9：交互手感
+    m_edgeSnapPx->setValue(data.edgeSnapPx);
+    m_bubbleStreamMs->setValue(data.bubbleStreamMs);
+    m_bubbleTtlMs->setValue(data.bubbleTtlMs);
     // EX7：智能感知与外部接入（由右键菜单开关迁入）
     m_workAware->setChecked(data.workAwareEnabled);
     m_contextApiEnabled->setChecked(data.contextApiEnabled);
     m_acpEnabled->setChecked(data.acpEnabled);
+    // P12：接入参数（此前只有存储、没有控件）
+    m_contextApiPort->setValue(data.contextApiPort);
+    m_contextApiToken->setText(data.contextApiToken);
+    m_acpSignalPath->setText(data.acpSignalPath);
+    m_acpDshPath->setText(data.acpDshPath);
+    m_acpProfile->setText(data.acpProfile);
+    m_acpWorkspace->setText(data.acpWorkspace);
     m_minigameEnabled->setChecked(data.minigameEnabled);
     // P8：预设对话 + 彩云天气
     m_dialogueEnabled->setChecked(data.dialogueEnabled);
     m_weatherKey->setText(data.weatherKey);
     m_weatherLocation->setText(data.weatherLocation);
+    // EX10：语料库
+    m_corpusEnabled->setChecked(data.corpusExternalEnabled);
+    m_corpusDir->setText(data.corpusDir);
+    refreshCorpusStatus();
     // P10 工作台
     m_workEnabled->setChecked(data.workEnabled);
     m_workOutputDir->setText(data.workOutputDir);
@@ -444,15 +864,29 @@ void SettingsDialog::persist()
     data.recycleBinReminderEnabled = m_recycleBinReminder->isChecked();
     data.flickerEnabled = m_flickerEnabled->isChecked();
     data.poseSize = m_poseSize->value();
+    // EX9：交互手感
+    data.edgeSnapPx = m_edgeSnapPx->value();
+    data.bubbleStreamMs = m_bubbleStreamMs->value();
+    data.bubbleTtlMs = m_bubbleTtlMs->value();
     // EX7：智能感知与外部接入（由右键菜单开关迁入）
     data.workAwareEnabled = m_workAware->isChecked();
     data.contextApiEnabled = m_contextApiEnabled->isChecked();
     data.acpEnabled = m_acpEnabled->isChecked();
+    // P12：接入参数（令牌留空 = 开启时由 PetWindow 生成并落盘）
+    data.contextApiPort = m_contextApiPort->value();
+    data.contextApiToken = m_contextApiToken->text().trimmed();
+    data.acpSignalPath = m_acpSignalPath->text().trimmed();
+    data.acpDshPath = m_acpDshPath->text().trimmed();
+    data.acpProfile = m_acpProfile->text().trimmed();
+    data.acpWorkspace = m_acpWorkspace->text().trimmed();
     data.minigameEnabled = m_minigameEnabled->isChecked();
     // P8：预设对话 + 彩云天气（key / 城市都为空的组合即「不联网」）
     data.dialogueEnabled = m_dialogueEnabled->isChecked();
     data.weatherKey = m_weatherKey->text().trimmed();
     data.weatherLocation = m_weatherLocation->text().trimmed();
+    // EX10：语料库（目录留空 = 数据目录下 corpus/）
+    data.corpusExternalEnabled = m_corpusEnabled->isChecked();
+    data.corpusDir = m_corpusDir->text().trimmed();
     // P10 工作台（产出目录为空 = 不能开工；旧 code_egg_* 键已退役，不再写入）
     data.workEnabled = m_workEnabled->isChecked();
     data.workOutputDir = m_workOutputDir->text().trimmed();

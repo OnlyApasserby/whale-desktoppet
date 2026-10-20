@@ -60,6 +60,10 @@ struct BuiltinServiceHooks {
     // 无可见小游戏 / 自主行为门槛链）。为空时 FlickerService 视为「始终允许」。
     std::function<bool()> flickerAllowed;
 
+    // EX9 回收站提醒的打扰门槛（与主动提问共用门槛链 + 提醒仲裁）。
+    // 为空 = 始终允许（与既有行为一致）；**只作用于周期轮询**，手动检查不受限。
+    std::function<bool()> recycleBinAllowed;
+
     // P10 工作台：面板里改选产出目录时回传宿主**持久化**（写 `work_output_dir`）。
     // 为空 = 不持久化（只在本次运行期生效）。
     std::function<void(const QString &)> workOutputDirChosen;

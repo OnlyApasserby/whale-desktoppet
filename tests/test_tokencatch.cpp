@@ -10,6 +10,7 @@
 #include "core/LineTable.h"
 #include "core/PoseNames.h"
 #include "core/TokenCatch.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QtTest>
 
@@ -486,12 +487,22 @@ void TokenCatchTest::bundledLinesAndPoseAreConsistent()
     }
     QVERIFY2(poseFound, "结束立绘 key 未在 core::kPoses 中登记");
 
-#ifdef WHALEPET_LINES_DIR
-    QFile file(QString::fromLatin1(WHALEPET_LINES_DIR) + QStringLiteral("/tokencatch.txt"));
-    QVERIFY2(file.open(QIODevice::ReadOnly | QIODevice::Text),
-             qPrintable(QStringLiteral("无法打开台词文件: %1").arg(file.fileName())));
+#ifdef WHALEPET_CORPUS_DIR
+    // EX10：台词来自 assets/corpus/builtin-lines.json
+    whalepet::viewmodel::CorpusLoadResult corpus;
+    const QString dir = QString::fromUtf8(WHALEPET_CORPUS_DIR);
+    const char *const files[] = { "builtin-lines.json", "builtin-dialogue.json" };
+    for (const char *name : files) {
+        QFile file(dir + QStringLiteral("/") + QString::fromLatin1(name));
+        if (file.open(QIODevice::ReadOnly)) {
+            whalepet::viewmodel::CorpusLoader::parseDocument(file.fileName(), file.readAll(), &corpus);
+        }
+    }
     LineTable lines;
-    QVERIFY(lines.loadFromText(file.readAll().toStdString()) > 0);
+    for (const whalepet::viewmodel::CorpusLine &entry : corpus.lines) {
+        lines.addLine(entry.scene.toStdString(), entry.text.toStdString());
+    }
+    QVERIFY(lines.size() > 0);
 
     const char *const kScenes[] = {
         kTokenCatchSceneStart, kTokenCatchSceneChain, kTokenCatchSceneLevelUp,
@@ -504,7 +515,7 @@ void TokenCatchTest::bundledLinesAndPoseAreConsistent()
                  qPrintable(QString::fromLatin1("场景无候选台词: ") + QString::fromLatin1(scene)));
     }
 #else
-    QSKIP("未定义 WHALEPET_LINES_DIR，跳过台词一致性检查");
+    QSKIP("未定义 WHALEPET_CORPUS_DIR，跳过台词一致性检查");
 #endif
 }
 

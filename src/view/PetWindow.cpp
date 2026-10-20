@@ -1,5 +1,6 @@
 #include "view/PetWindow.h"
 
+#include "common/StartupTrace.h"
 #include "contextapi/ContextApiService.h"
 #include "contextapi/acp/AcpClient.h"
 #include "contextapi/acp/AcpSignalSource.h"
@@ -36,6 +37,7 @@
 #include "view/SpeechBubble.h"
 #include "view/StatusPanel.h"
 #include "view/ui/DrawingUiPlugin.h"
+#include "view/ui/RoomUiPlugin.h"
 #include "view/ui/StatusPanelUiPlugin.h"
 #include "view/ui/StudyUiPlugin.h"
 #include "view/ui/UiContributionHost.h"
@@ -362,8 +364,16 @@ void PetWindow::setupBuiltinServices()
     // P9-A：把宿主服务经 builtin 层注册化（docs/ROADMAP-P9-Fin.md §P9-A；P10 起含工作台）。
     // 宿主只提供两类输入：服务对象的 QObject parent（this）与窄回调（门槛判断 / 回写）；
     // 服务的创建 / 载入 / 注入 controller / 能力注册全部由插件完成。
-    m_serviceHooks.dialogueCanAsk = [this]() { return dialogueCanAsk(); };
-    m_serviceHooks.flickerAllowed = [this]() { return flickerCanStart(); };
+    // EX9：主动打扰统一过仲裁（优先级 / 同类间隔 / 占用窗口），UI 门槛保持不变，两者取 AND。
+    // 说明：仲裁在**真正要打扰的那一刻**调用（服务的 canAsk / canFlicker 回调），
+    // 因此不会因为「面板打开期间反复判定」而误占额度。
+    m_serviceHooks.dialogueCanAsk = [this]() {
+        return dialogueCanAsk() && requestReminder(core::ReminderKind::DialogueAsk);
+    };
+    m_serviceHooks.flickerAllowed = [this]() {
+        return flickerCanStart() && requestReminder(core::ReminderKind::Flicker);
+    };
+    m_serviceHooks.recycleBinAllowed = [this]() { return recycleBinCanNotify(); };
     // P11：工作台页签 —— 把插件声明的 WorkbenchPage 贡献点挂进工作台面板。
     // 面板懒建（首次点「工作台…」才创建），届时 m_uiHost 与全部插件都已就绪；
     // 分发本身是通用的（按 kind 过滤），宿主不为任何具体页面写分支。
@@ -417,6 +427,31 @@ void PetWindow::setupGrowth()
     }
     connect(m_growth, &viewmodel::GrowthService::stateChanged, this,
             &PetWindow::syncStatusPanel);
+    // EX11：好感跨过私密对话门槛时，一次性播报「房间已解锁」
+    // （与私密对话**同条件不同通道**：不共享每日 3 次配额、不联动问答）
+    connect(m_growth, &viewmodel::GrowthService::stateChanged, this,
+            &PetWindow::announceRoomUnlock);
+}
+
+void PetWindow::announceRoomUnlock()
+{
+    if (m_growth == nullptr || m_db == nullptr || !m_db->isOpen()) {
+        return;
+    }
+    if (m_growth->state().affinity < core::kSensitiveUnlockAffinity) {
+        return;
+    }
+    // 只播一次：meta 标记跨启动保留（与成就「已解锁」同口径）
+    const QString key = QStringLiteral("room.unlock_announced");
+    if (m_db->meta(key) == QStringLiteral("1")) {
+        return;
+    }
+    if (!m_db->setMeta(key, QStringLiteral("1"))) {
+        return; // 落库失败则不播，避免每次启动重复提示
+    }
+    if (m_controller != nullptr) {
+        m_controller->presentGame(QStringLiteral("meme-heart"), QStringLiteral("room.unlock"));
+    }
 }
 
 void PetWindow::setupContent()
@@ -940,6 +975,9 @@ void PetWindow::setupSettings()
     // 设置面板内的「开始××」与右键 / 托盘菜单同一入口（按插件 id 统一分发）
     connect(m_settingsDialog, &SettingsDialog::openMiniGameRequested, this,
             &PetWindow::showMiniGame);
+    // EX10：语料库页「重新加载 / 追加 / 导入」→ 立即重建语料
+    connect(m_settingsDialog, &SettingsDialog::corpusReloadRequested, this,
+            &PetWindow::reloadCorpusNow);
 }
 
 void PetWindow::setupRecallEntry()
@@ -976,10 +1014,14 @@ void PetWindow::applySettings(const model::SettingsData &data)
         m_pose->setParticlesEnabled(data.particlesEnabled);
         m_pose->setDragInertiaEnabled(data.dragInertia);
     }
-    // 台词气泡
+    // 台词气泡（EX9：打字速度 / 默认停留时长可调；越界值由 SpeechBubble 内部忽略）
     if (m_bubble != nullptr) {
         m_bubble->setSuppressed(!data.bubbleEnabled);
+        m_bubble->setStreamIntervalMs(data.bubbleStreamMs);
+        m_bubble->setDefaultTtlMs(data.bubbleTtlMs);
     }
+    // EX9：贴边阈值（0 = 关闭贴边）；夹到 0–100，避免误填导致整屏误判
+    m_edgeAttachPx = qBound(0, data.edgeSnapPx, 100);
     // 深夜静默
     if (m_controller != nullptr) {
         m_controller->stateMachine().setNightQuiet(data.nightQuiet);
@@ -1017,6 +1059,9 @@ void PetWindow::applySettings(const model::SettingsData &data)
 
     // EX8 工作台「学习」栏（已导入清单；空串 = 尚未导入过任何条目）
     applyStudySettings(data);
+
+    // EX10：外部语料库（配置变化时才重建台词表与题库）
+    applyCorpusSettings(data);
 
     // 立绘激活 18：回收站清理提醒（默认开；纯读取，无副作用）
     applyRecycleBinSettings(data);
@@ -1262,14 +1307,30 @@ void PetWindow::applyWorkStateSettings(const model::SettingsData &data)
     // EX7：开关已迁入设置面板，这里按落库值逐项应用（各开关函数内部幂等）
     setWorkAware(data.workAwareEnabled);
 
-    // ACP 信号文件路径可由设置覆盖（空 = 保持默认路径）
-    if (m_acpSource != nullptr && !data.acpSignalPath.isEmpty()
-        && m_acpSource->filePath() != data.acpSignalPath) {
-        m_acpSource->setFilePath(data.acpSignalPath);
+    // ACP 信号文件路径可由设置覆盖（P12 起空值 = 回落到默认路径，不再「保持旧值」）
+    if (m_acpSource != nullptr) {
+        const QString signalPath =
+            data.acpSignalPath.isEmpty() ? defaultAcpSignalPath() : data.acpSignalPath;
+        if (m_acpSource->filePath() != signalPath) {
+            m_acpSource->setFilePath(signalPath);
+        }
     }
+
+    // P12：ACP 子进程参数（dsh 路径 / profile / 工作区）变更后必须重启才生效
+    // —— startAcpClient() 对运行中的客户端直接返回，不重启等于改了没效果。
+    const bool acpRunning = (m_acpClient != nullptr && m_acpClient->running());
+    const bool acpConfigChanged = (m_acpDshPath != data.acpDshPath)
+        || (m_acpProfile != data.acpProfile) || (m_acpWorkspace != data.acpWorkspace);
+
     applyAcpClientConfig(data);
     setContextApiEnabled(data.contextApiEnabled);
     setAcpEnabled(data.acpEnabled);
+
+    if (acpRunning && acpConfigChanged && data.acpEnabled) {
+        qInfo() << "[PetWindow] ACP 配置变更，重启子进程";
+        stopAcpClient();
+        startAcpClient();
+    }
 }
 
 void PetWindow::setWorkAware(bool on)
@@ -1495,6 +1556,18 @@ void PetWindow::setupDialogue()
     qInfo() << "[PetWindow] 问答链路已装配（用户提问 / 五选一；天气与敏感题按条件禁用）";
 }
 
+bool PetWindow::requestReminder(core::ReminderKind kind)
+{
+    return m_reminders.request(kind, QDateTime::currentMSecsSinceEpoch());
+}
+
+bool PetWindow::recycleBinCanNotify()
+{
+    // 与主动提问共用同一条「不打扰」链：桌宠可见 / 无面板占用 / 气泡空闲 /
+    // 非工作 busy / 非深夜；再叠加提醒仲裁（回收站优先级最高，占用 6s）。
+    return dialogueCanAsk() && requestReminder(core::ReminderKind::RecycleBin);
+}
+
 bool PetWindow::dialogueCanAsk() const
 {
     if (m_controller == nullptr) {
@@ -1584,6 +1657,47 @@ void PetWindow::applyStudySettings(const model::SettingsData &data)
     // EX8：已导入清单（`study_imported`）交给学习页；空串 = 尚未导入过任何条目。
     // 面板尚未创建时也注入（插件持有清单，页签懒建时自然带上）。
     m_studyUiPlugin->setImportedJson(data.studyImported);
+}
+
+QString PetWindow::defaultCorpusDir() const
+{
+    if (m_db != nullptr && m_db->mode() != model::StorageMode::Memory) {
+        const QString dir = QFileInfo(m_db->location()).absolutePath();
+        if (!dir.isEmpty() && dir != QStringLiteral(".")) {
+            return dir + QStringLiteral("/corpus");
+        }
+    }
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation)
+        + QStringLiteral("/corpus");
+}
+
+void PetWindow::applyCorpusSettings(const model::SettingsData &data)
+{
+    const QString configured = data.corpusDir.trimmed();
+    const QString dir = configured.isEmpty() ? defaultCorpusDir() : configured;
+    const bool enabled = data.corpusExternalEnabled;
+
+    // 设置面板每次保存都会走 applySettings：只有语料配置真的变了才重建（766 条台词也不算贵，
+    // 但没必要每次拨开关都重载）。首次应用（启动）必定执行一次。
+    if (m_corpusApplied && dir == m_corpusDir && enabled == m_corpusEnabled) {
+        return;
+    }
+    m_corpusDir = dir;
+    m_corpusEnabled = enabled;
+    m_corpusApplied = true;
+
+    if (m_controller != nullptr) {
+        m_controller->reloadCorpus(dir, enabled);
+    }
+}
+
+void PetWindow::reloadCorpusNow()
+{
+    if (m_controller == nullptr) {
+        return;
+    }
+    const QString dir = m_corpusDir.isEmpty() ? defaultCorpusDir() : m_corpusDir;
+    m_controller->reloadCorpus(dir, m_corpusEnabled);
 }
 
 void PetWindow::persistStudyImported(const QString &json)
@@ -1688,9 +1802,13 @@ core::DesktopEdge PetWindow::currentDesktopEdge() const
     }
     const QRect area = screen->availableGeometry();
     const QPoint p = pos();
+    // EX9：贴边阈值为设置项（edge_snap_px）；0 = 关闭贴边（不吸附、不换探头立绘）
+    if (m_edgeAttachPx <= 0) {
+        return core::DesktopEdge::None;
+    }
     return core::detectDesktopEdge(p.x(), p.y(), width(), height(),
                                    area.x(), area.y(), area.width(), area.height(),
-                                   kEdgeAttachPx);
+                                   m_edgeAttachPx);
 }
 
 core::DesktopEdge PetWindow::desktopEdge() const
@@ -2025,6 +2143,26 @@ void PetWindow::setupUiPlugins()
             ++added;
         }
 
+        // EX11：鲸鱼娘的房间——纯 UI 贡献点（右键 / 托盘各一个入口），仅观赏、不产生收益。
+        // 解锁条件与私密对话**同源常量**（好感 ≥ kSensitiveUnlockAffinity），经窄回调注入；
+        // 未解锁时插件不创建窗口，只回调宿主播报一句（不消耗任何每日配额）。
+        ui::RoomUiPlugin::Hooks roomHooks;
+        roomHooks.canEnter = [this]() -> bool {
+            return m_growth != nullptr
+                   && m_growth->state().affinity >= core::kSensitiveUnlockAffinity;
+        };
+        roomHooks.onLocked = [this] {
+            if (m_controller != nullptr) {
+                m_controller->presentGame(QStringLiteral("meme-heart"),
+                                          QStringLiteral("room.locked"));
+            }
+        };
+        auto room = std::make_unique<ui::RoomUiPlugin>(std::move(roomHooks));
+        m_roomUiPlugin = room.get(); // 非拥有：所有权随后移交 registry
+        if (registry.add(std::move(room))) {
+            ++added;
+        }
+
         return added;
     });
     const int registered = loader.load(m_plugins);
@@ -2188,7 +2326,8 @@ void PetWindow::setupTray()
 
 void PetWindow::showPet()
 {
-    m_library->startPreload();
+    m_library->startPreload(); // core 14 张同步解码
+    startupMark("preload-done");
 
     // 启动位置：**不**恢复上次保存的坐标，而是按「当前」屏幕配置把桌宠放到主屏正中央。
     // 分辨率调整 / 监视器增删后旧坐标可能落在可视区域之外，表现为「立绘无法显示」；
@@ -2196,6 +2335,7 @@ void PetWindow::showPet()
     resetToDefaultPosition();
     clampToVisibleArea(); // 位置越界防护（SETTINGS.md §5）
     show();
+    startupMark("window-shown");
 
 #ifdef Q_OS_WIN
     // 拖拽投喂可用性（见 docs/pitfalls/）：提权（High IL）运行时，资源管理器
@@ -2209,6 +2349,7 @@ void PetWindow::showPet()
 #endif
 
     m_controller->start();
+    startupMark("controller-started");
 
     // P7：启动已注册插件（生命周期钩子；内置层当前无 start 逻辑，此处保证钩子被调用）
     {
@@ -2246,6 +2387,10 @@ void PetWindow::showPet()
 
     // 运行期分辨率 / 显示器变化：保持桌宠可见（避免「改完分辨率立绘就看不见」）。
     watchScreenChanges();
+
+    // 服务装配完成（外部进程插件 / 养成 tick / 胃袋 / 设置应用全部就绪）
+    startupMark("services-ready");
+    qInfo().noquote() << "[Startup] 分点汇总:" << StartupTrace::instance().summary();
 }
 
 QPoint PetWindow::defaultPosition() const
@@ -2410,6 +2555,26 @@ void PetWindow::mouseReleaseEvent(QMouseEvent *event)
         }
     }
 
+    event->accept();
+}
+
+void PetWindow::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    // EX9：双击专属表现。Qt 的双击序列（press → release → doubleclick → release）里
+    // 第一次 release 已经走过单击分支，因此这里**不重复计养成**，只覆盖表现形式。
+    if (event->button() != Qt::LeftButton || m_controller == nullptr || m_pose == nullptr) {
+        QWidget::mouseDoubleClickEvent(event);
+        return;
+    }
+    const QPoint pos = event->position().toPoint();
+    if (!m_pose->containsContent(pos)) {
+        event->accept();
+        return; // 透明留白上的双击不响应
+    }
+    // 双击会中断拖拽判定的中间态，避免「双击后仍记着按下」
+    m_pressed = false;
+    m_dragging = false;
+    m_controller->handleDoubleClick(m_pose->zoneAt(pos));
     event->accept();
 }
 

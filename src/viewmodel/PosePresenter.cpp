@@ -17,35 +17,35 @@ PosePresenter::PosePresenter(PoseView *view, SpeechBubble *bubble, QObject *pare
 
 std::size_t PosePresenter::loadBundledLines(core::LineTable &table)
 {
-    // P5：语料按场景分文件（CHAT.md §1）。逐个加载，**单份缺失只降级不影响其余**：
-    // 任一份打不开/为空只记日志（docs/TESTING.md §7 要求写明原因），不静默失败。
-    static const char *const kLineFiles[] = {
-        ":/lines/lines.txt", // 状态机全部交互场景（click.* / menu.* / evt.* / idle.* / drag.*）
-        ":/lines/greet.txt", // 分时问候（greet.*）
-        ":/lines/bond.txt",  // 心情分层 / 羁绊专属（bond.*）
-        ":/lines/meme.txt",  // 关键词梗（meme.*）
-        ":/lines/game.txt",  // 小游戏（扫雷）播报（game.*）
-        ":/lines/kitten.txt", // 小游戏（鲸鱼娘找小猫）播报（kitten.*）
-        ":/lines/chess.txt",  // 小游戏（国际象棋）播报（chess.*）
-        ":/lines/tokencatch.txt", // 小游戏（接 Token）播报（tokencatch.*）
-        ":/lines/work.txt",  // P7 工作状态播报（work.*）
-    };
-
+    // EX10：语料已迁移为 JSON（assets/corpus/builtin-lines.json，qrc 内嵌）。
+    // 解析与校验统一交给 CorpusLoader（docs/CORPUS.md），此处只负责「追加进 LineTable」。
+    // 失败仍逐份隔离并告警，不静默。
+    const viewmodel::CorpusLoadResult bundled = viewmodel::CorpusLoader::loadBuiltin();
     std::size_t total = 0;
-    for (const char *path : kLineFiles) {
-        QFile file(QString::fromLatin1(path));
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-            qWarning() << "[PosePresenter] 台词资源缺失，该组降级为不说话:" << file.fileName();
-            continue;
-        }
-        const std::size_t count = table.loadFromText(file.readAll().toStdString());
-        if (count == 0) {
-            qWarning() << "[PosePresenter] 台词资源为空或格式不合法:" << file.fileName();
-        }
-        total += count;
+    for (const viewmodel::CorpusLine &line : bundled.lines) {
+        table.addLine(line.scene.toStdString(), line.text.toStdString());
+        ++total;
+    }
+
+    for (const QString &warning : bundled.warnings) {
+        qWarning() << "[PosePresenter] 内置语料告警:" << warning;
+    }
+    if (bundled.filesFailed() > 0) {
+        qWarning() << "[PosePresenter] 有" << bundled.filesFailed() << "份内置语料不可用";
     }
     if (total == 0) {
         qWarning() << "[PosePresenter] 全部台词资源不可用，降级为不说话（立绘与动效不受影响）";
+    }
+    return total;
+}
+
+std::size_t PosePresenter::applyExternalLines(core::LineTable &table,
+                                              const viewmodel::CorpusLoadResult &corpus)
+{
+    std::size_t total = 0;
+    for (const viewmodel::CorpusLine &line : corpus.lines) {
+        table.addLine(line.scene.toStdString(), line.text.toStdString());
+        ++total;
     }
     return total;
 }

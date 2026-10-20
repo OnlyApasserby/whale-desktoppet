@@ -3,14 +3,15 @@
 //
 // 覆盖两类断言：
 //   1) ChatService（场景决策 + 关键词门控）—— 用程序内构造的小语料，边界可控；
-//   2) 真实语料一致性 —— 直读 assets/lines/*.txt，保证「代码里引用的场景 key
-//      在语料里真有候选」，避免出现「切了场景但一句话都说不出来」。
+//   2) 真实语料一致性 —— 直读 assets/corpus/*.json（EX10 起语料为 JSON），保证
+//      「代码里引用的场景 key 在语料里真有候选」，避免出现「切了场景但一句话都说不出来」。
 
 #include "core/ChatRules.h"
 #include "core/LineTable.h"
 #include "core/PetStateMachine.h"
 #include "core/PoseCatalog.h"
 #include "viewmodel/ChatService.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QFile>
 #include <QString>
@@ -26,20 +27,27 @@ QString qs(const std::string &s)
     return QString::fromStdString(s);
 }
 
-// 加载 assets/lines/ 下全部语料；返回是否至少加载到一条
+// EX10：加载内置 JSON 语料（磁盘上的 assets/corpus，与运行时同一套解析器）
 bool loadCorpus(LineTable &table)
 {
-    const char *const kFiles[] = { "lines.txt", "greet.txt", "bond.txt", "meme.txt" };
-    std::size_t total = 0;
-    for (const char *name : kFiles) {
-        QFile file(QString::fromLatin1(WHALEPET_LINES_DIR) + QStringLiteral("/")
-                   + QString::fromLatin1(name));
-        if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+    whalepet::viewmodel::CorpusLoadResult result;
+#ifdef WHALEPET_CORPUS_DIR
+    const QString dir = QString::fromUtf8(WHALEPET_CORPUS_DIR);
+    const char *const names[] = { "builtin-lines.json", "builtin-dialogue.json" };
+    for (const char *name : names) {
+        QFile file(dir + QStringLiteral("/") + QString::fromLatin1(name));
+        if (!file.open(QIODevice::ReadOnly)) {
             continue;
         }
-        total += table.loadFromText(file.readAll().toStdString());
+        whalepet::viewmodel::CorpusLoader::parseDocument(file.fileName(), file.readAll(), &result);
     }
-    return total > 0;
+#else
+    Q_UNUSED(result);
+#endif
+    for (const whalepet::viewmodel::CorpusLine &line : result.lines) {
+        table.addLine(line.scene.toStdString(), line.text.toStdString());
+    }
+    return table.size() > 0;
 }
 
 } // namespace
@@ -240,7 +248,7 @@ void TestChat::bundledCorpusCoversAllScenes()
 {
     LineTable lines;
     if (!loadCorpus(lines)) {
-        QSKIP("assets/lines/ 语料不可用");
+        QSKIP("assets/corpus/ 语料不可用");
     }
 
     // 分时问候 5 个时段全部有候选（Night 无场景，深夜静默）

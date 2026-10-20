@@ -1,11 +1,13 @@
 #include "view/PoseView.h"
 
+#include "common/StartupTrace.h"
 #include "common/UiPalette.h"
 #include "view/AssetsResource.h"
 #include "view/PoseImageLoader.h"
 #include "view/PoseLibrary.h"
 
 #include <QDebug>
+#include <QEnterEvent>
 #include <QImage>
 #include <QPainter>
 #include <QPainterPath>
@@ -494,6 +496,44 @@ void PoseView::clickFeedback()
     updateTimerInterval();
 }
 
+void PoseView::setHovered(bool hovered)
+{
+    const qreal target = hovered ? kHoverLift : 0.0;
+    if (qFuzzyCompare(m_hoverTargetLift + 1.0, target + 1.0)) {
+        return; // 目标未变：不重启动画（重复 Enter 不应把抬起动画打回起点）
+    }
+    // 从**当前实际抬升量**起步，避免快速进出时跳变
+    m_hoverFromLift = hoverScaleFactor() - 1.0;
+    m_hoverTargetLift = target;
+    m_hoverStartMs = m_clock.elapsed();
+    updateTimerInterval();
+}
+
+qreal PoseView::hoverScaleFactor() const
+{
+    if (m_hoverStartMs < 0) {
+        return 1.0;
+    }
+    const qreal p = qBound(
+        0.0, static_cast<qreal>(m_clock.elapsed() - m_hoverStartMs) / kHoverRampMs, 1.0);
+    return 1.0 + m_hoverFromLift + (m_hoverTargetLift - m_hoverFromLift) * p;
+}
+
+void PoseView::enterEvent(QEnterEvent *event)
+{
+    QWidget::enterEvent(event);
+    // 透明留白不触发微反应（窗口未 setMask，整块矩形都可命中）
+    if (event != nullptr && containsContent(event->position().toPoint())) {
+        setHovered(true);
+    }
+}
+
+void PoseView::leaveEvent(QEvent *event)
+{
+    QWidget::leaveEvent(event);
+    setHovered(false);
+}
+
 void PoseView::startFlash()
 {
     m_flashStartMs = m_clock.elapsed();
@@ -698,6 +738,10 @@ bool PoseView::dynamicsActive() const
     if (m_transitionStartMs >= 0 || m_clickStartMs >= 0 || m_flashStartMs >= 0) {
         return true;
     }
+    // 悬停抬起 / 回落过渡期间升到 16ms 档；过渡结束后回到 40ms 空闲档（静态抬起不需要高帧率）
+    if (m_hoverStartMs >= 0 && m_clock.elapsed() < m_hoverStartMs + kHoverRampMs) {
+        return true;
+    }
     if (m_dragging || m_glideAmpPx > 0.0) {
         return true;
     }
@@ -744,6 +788,12 @@ qreal PoseView::frameScale(qint64 nowMs) const
     if (m_clickStartMs >= 0) {
         const qreal p = qBound(0.0, static_cast<qreal>(nowMs - m_clickStartMs) / kClickFeedbackMs, 1.0);
         scale *= 1.0 + kClickSquash * std::sin(kPi * p);
+    }
+
+    // EX9 悬停：轻微抬起 / 平滑回落（透明留白不触发，见 enterEvent）
+    if (m_hoverStartMs >= 0) {
+        const qreal p = qBound(0.0, static_cast<qreal>(nowMs - m_hoverStartMs) / kHoverRampMs, 1.0);
+        scale *= 1.0 + m_hoverFromLift + (m_hoverTargetLift - m_hoverFromLift) * p;
     }
 
     // 随机闪现：中点缩到最小（与 alpha 同相位 → 「收一下 → 换个地方弹出」）
@@ -856,6 +906,10 @@ void PoseView::paintShape(QPainter &painter, const Particle &p) const
 
 void PoseView::paintEvent(QPaintEvent * /*event*/)
 {
+    // P12：首帧分点（M12）。构造函数中的 setPoseImmediate 也会触发重绘，
+    // 因此这里得到的并非必然是「屏幕上可见的第一帧」；口径见 docs/PERFORMANCE.md。
+    startupMark("first-frame");
+
     QPainter painter(this);
     painter.setRenderHint(QPainter::SmoothPixmapTransform, true);
     painter.setRenderHint(QPainter::Antialiasing, true);

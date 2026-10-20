@@ -35,7 +35,7 @@ inline bool menuInteractionUsesWorkPool(MenuInteraction kind)
     return kind == MenuInteraction::Work;
 }
 
-// 该互动的台词场景 key（`menu.*`，语料见 assets/lines/lines.txt）；
+// 该互动的台词场景 key（`menu.*`，语料见 assets/corpus/builtin-lines.json）；
 // None 返回 nullptr（不播报）
 inline const char *menuInteractionScene(MenuInteraction kind)
 {

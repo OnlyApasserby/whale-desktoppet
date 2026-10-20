@@ -5,24 +5,28 @@
 ## 1. 台词库组织
 
 - **不硬编码进 C++**，以外部资源承载（便于个人替换）。
-- 位置：`assets/lines/`，**按场景分文件**（P5 落地）：
-  | 文件 | 覆盖场景 key | 说明 |
+- 位置（P13 起）：**JSON 语料库**
+  - 内置：`assets/corpus/builtin-lines.json`（场景台词，**766 条**）+ `builtin-dialogue.json`
+    （预设问答 126 题 / 390 答）；
+  - 外部：`<数据目录>/corpus/*.json`（可配置目录），按 [`CORPUS.md`](CORPUS.md) §3 的规则遍历并**追加**；
+  - 旧的 `assets/lines/*.txt` 已于 P13 删除（内容 1:1 迁移）。
+- 覆盖场景 key：
+  | 来源（迁移前文件） | 覆盖场景 key | 说明 |
   |---|---|---|
-  | `lines.txt` | `click.*` / `drag.*` / `menu.*` / `evt.*` / `idle.*` / `proactive.*` | 状态机全部交互场景（P2 起） |
-  | `greet.txt` | `greet.*` | 分时问候 |
-  | `bond.txt` | `bond.low-mood` / `bond.high-mood` / `bond.l3` / `bond.l5` / `bond.l7` | 心情分层 + 羁绊专属 |
-  | `meme.txt` | `meme.*` | 关键词梗台词 |
-  | `game.txt` | `game.*` | 小游戏（扫雷）播报 |
-  | `kitten.txt` | `kitten.*` | 小游戏（鲸鱼娘找小猫）播报 |
-  | `chess.txt` | `chess.*` | 小游戏（国际象棋）播报 |
-  | `work.txt` | `work.*` | 工作状态播报（P7） |
-  | `dialogue.txt` | `dialogue.<id>.<slot>` | 预设对话的问题与回答（P8，**格式见 `DIALOGUE.md` §2**，非 `sceneKey\|文本` 单行格式） |
-- 单行格式：`sceneKey|台词文本`（只取**第一个** `|`；`#` 与空行忽略；首尾 trim）。
+  | lines | `click.*` / `drag.*` / `menu.*` / `evt.*` / `idle.*` / `proactive.*` | 状态机全部交互场景（P2 起） |
+  | greet | `greet.*` | 分时问候 |
+  | bond | `bond.low-mood` / `bond.high-mood` / `bond.l3` / `bond.l5` / `bond.l7` | 心情分层 + 羁绊专属 |
+  | meme | `meme.*` | 关键词梗台词 |
+  | game | `game.*` | 小游戏（扫雷）播报 |
+  | kitten | `kitten.*` | 小游戏（鲸鱼娘找小猫）播报 |
+  | chess | `chess.*` | 小游戏（国际象棋）播报 |
+  | tokencatch | `tokencatch.*` | 小游戏（接 Token）播报 |
+  | work | `work.*` | 工作状态播报（P7） |
+  | dialogue | `dialogue.<id>.<slot>` | 预设对话（**格式见 [`CORPUS.md`](CORPUS.md) §2.3** 与 `DIALOGUE.md` §2） |
+- JSON 条目格式：`{"type":"line","scene":"...","text":"..."}`；同一 scene 可多条（随机取一条）。
 - 每条台词标注所属**场景 key**（与 `STATE-MACHINE.md` 的 pose/场景对应）。
-- 规模：取材自 whale 原库 **530+ 条**；本项目当前实际收录 **368 条**（8 个文件，
-  以「含 `|` 的非注释行」计：`lines` 116 / `meme` 81 / `kitten` 48 / `work` 38 /
-  `bond` 25 / `greet` 25 / `chess` 20 / `game` 15）。语料可裁剪/精简，个人使用可自定。
-- 来源：`references/dsh-whale-musume/assets/whale-moe-core.js` 的 `LINES` 常量，迁移为独立文本资源。
+- 规模：内置 JSON 共 **766 条场景台词** + **390 条问答回答**；外部语料可继续追加。
+- 来源：`references/dsh-whale-musume/assets/whale-moe-core.js` 的 `LINES` 常量，迁移为独立资源。
 
 ## 2. 分时问候
 

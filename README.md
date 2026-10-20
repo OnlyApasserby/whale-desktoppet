@@ -301,6 +301,7 @@ references/      参考项目资料
 - 架构与分层、状态机、立绘表现、数据模型、玩法、聊天、设置、测试策略；
 - 分阶段路线图 `ROADMAP-Pn(-Fin).md` 与各阶段真实踩坑记录 `docs/pitfalls/`；
 - 构建基线 `docs/BUILD.md`（含 WebP / SQLite 插件确认与常见失败排查）；
+- **C++/Qt6 学习规划 `docs/Learn/`**：以本项目为教材的分阶段学习路线（L1 构建 → L11 发布）；
 - 插件化架构与本地 Context API：`PLUGIN-ARCHITECTURE.md`、`CONTEXT-API.md`、`ACP-EVAL.md`；
 - **P7.2（命名管道 / 桥接 exe）与 P7.3（DLL 插件）的逐项交付核查**：
   `docs/P7-REMAINING-INTERFACES-AUDIT.md`。

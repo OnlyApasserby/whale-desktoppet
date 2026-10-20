@@ -5,14 +5,16 @@
 // 职责边界：
 //   - 只消费 core::PoseResult（pose / lineKey / fx / ttlMs / 序号），不感知状态机内部；
 //   - 不决定「什么时候切」——那是 controller 的事；
-//   - 台词文本来自外部语料（assets/lines/lines.txt → core::LineTable），不硬编码。
+//   - 台词文本来自语料库（assets/corpus/builtin-lines.json → core::LineTable），不硬编码。
 
 #include "core/LineTable.h"
 #include "core/PetTypes.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QObject>
 #include <QString>
 
+#include <cstddef>
 #include <cstdint>
 
 namespace whalepet {
@@ -34,8 +36,12 @@ public:
 
     void hideBubble();
 
-    // 加载内建台词资源；缺失时降级为空表并告警（不静默）
+    // 加载内置台词资源（qrc JSON）；缺失时降级为空表并告警（不静默）
     static std::size_t loadBundledLines(core::LineTable &table);
+
+    // EX10：把外部语料里的场景台词追加进台词表（问答由 DialogueService 负责）
+    static std::size_t applyExternalLines(core::LineTable &table,
+                                          const viewmodel::CorpusLoadResult &corpus);
 
 private:
     PoseView *m_view = nullptr;

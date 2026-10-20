@@ -1,5 +1,6 @@
 #include "minigame/kitten/KittenView.h"
 
+#include "minigame/MiniGameHints.h" // EX9（B8）：操作提示唯一真源
 #include "model/Database.h"
 #include "model/SettingsData.h"
 #include "model/SettingsRepo.h"
@@ -11,6 +12,7 @@
 #include <QFile>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QHideEvent>
 #include <QKeyEvent>
 #include <QLabel>
 #include <QLayoutItem>
@@ -242,6 +244,7 @@ KittenView::KittenView(const MiniGameContext &ctx, QWidget *parent)
     setFocusPolicy(Qt::StrongFocus);
 
     m_map = new KittenMapWidget(this);
+    m_map->setToolTip(miniGameControlsHint(QStringLiteral("kitten"))); // EX9（B8）
     m_map->setWorld(&m_world);
     connect(m_map, &KittenMapWidget::moveRequested, this, &KittenView::onMoveRequested);
 
@@ -252,17 +255,24 @@ KittenView::KittenView(const MiniGameContext &ctx, QWidget *parent)
         updateStatus();
     });
 
-    m_rewardLabel = new QLabel(this);
-    m_rewardLabel->setWordWrap(true);
-
     auto *root = new QVBoxLayout(this);
     root->addWidget(buildConfigBar());
     root->addWidget(m_map, 0, Qt::AlignHCenter);
     root->addWidget(buildDirectionPad(), 0, Qt::AlignHCenter);
     root->addWidget(buildStatusBar());
-    root->addWidget(m_rewardLabel);
+    root->addWidget(rewardLabel()); // EX9（B8）：统一结算文案控件（基类提供）
 
     reload();
+}
+
+// EX9（B8）：与接 Token 对齐 —— 隐藏暂停计时、显示续计。
+void KittenView::hideEvent(QHideEvent *event)
+{
+    MiniGameView::hideEvent(event);
+    if (m_timer->isActive()) {
+        m_timer->stop();
+        m_timerPaused = true;
+    }
 }
 
 QWidget *KittenView::buildConfigBar()
@@ -370,12 +380,7 @@ void KittenView::reload()
     startNewGame(core::rfkDifficultyOfIndex(index));
 }
 
-void KittenView::setRewardText(const QString &text)
-{
-    if (m_rewardLabel != nullptr) {
-        m_rewardLabel->setText(text);
-    }
-}
+// EX9（B8）：setRewardText 由基类统一实现（写入 rewardLabel()），此处不再覆写。
 
 // 陪玩自描述（EX4）：把找小猫的私有状态折算为**中立的** GameSnapshot。
 bool KittenView::companionSnapshot(core::GameSnapshot *out) const
@@ -411,6 +416,14 @@ void KittenView::showEvent(QShowEvent *event)
     MiniGameView::showEvent(event);
     // 打开窗口即把焦点放在窗口本体，方向键立刻可用（与 eventFilter 形成双保险）
     setFocus(Qt::ActiveWindowFocusReason);
+    // EX9（B8）：从隐藏恢复 → 续上局中被暂停的计时
+    if (m_timerPaused) {
+        m_timerPaused = false;
+        if (!m_finished) {
+            m_timerRunning = true;
+            m_timer->start();
+        }
+    }
 }
 
 bool KittenView::eventFilter(QObject *watched, QEvent *event)

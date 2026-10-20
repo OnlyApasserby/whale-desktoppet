@@ -18,6 +18,7 @@
 #include "core/DialogueOptions.h"
 #include "core/PresetDialogue.h"
 #include "core/WeatherRules.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QObject>
 #include <QString>
@@ -52,10 +53,14 @@ public:
     explicit DialogueService(core::LineTable *lines = nullptr, QObject *parent = nullptr);
     ~DialogueService() override;
 
-    // 读取内置语料（:/lines/dialogue.txt）。返回解析出的问题数；缺失只降级为不可用。
+    // 读取内置语料（:/corpus/builtin-dialogue.json）。返回解析出的问题数；缺失只降级为不可用。
     std::size_t loadBundled();
-    // 直接喂文本（单测 / 外部语料）
+    // 直接喂文本（单测 / 旧格式兼容，EX10 起运行时不再使用）
     std::size_t loadFromText(const std::string &content);
+
+    // EX10：追加外部语料里的问答（重复 id 跳过；回答会登记进 LineTable）。
+    // 返回新增的问题数；warnings 非空时回填跳过原因（供设置页展示）。
+    std::size_t applyCorpus(const CorpusLoadResult &corpus, QStringList *warnings = nullptr);
 
     bool available() const { return !m_table.empty(); }
     std::size_t questionCount() const { return m_table.size(); }
@@ -107,6 +112,8 @@ signals:
     void quotaChanged(int usedToday, int limit);
 
 private:
+    // 把结构化问答追加进题库并登记台词；返回新增问题数
+    std::size_t applyQuestions(const QVector<CorpusQuestion> &questions, QStringList *warnings);
     void scheduleNext();
     void onTimer();
     void refreshDay();

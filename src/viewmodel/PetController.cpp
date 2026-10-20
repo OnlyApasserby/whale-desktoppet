@@ -11,6 +11,7 @@
 
 #include <QDateTime>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QTime>
 #include <QTimer>
 
@@ -43,6 +44,10 @@ PetController::PetController(PoseView *view, SpeechBubble *bubble, QObject *pare
     m_dialogue = new viewmodel::DialogueService(&m_lines, this);
     m_dialogue->setWeatherService(m_weather);
     m_dialogue->loadBundled(); // 语料缺失只降级为空池（不提问），不影响既有表现
+
+    // EX10：启动时把语料规模打进日志（便于确认 JSON 迁移结果与外部语料是否生效）
+    qInfo() << "[PetController] 语料加载完成: 台词" << m_lines.size() << "条 / 问答"
+            << m_dialogue->questionCount() << "道";
 
     // 用户选择回答 → 立绘 + 台词走既有 speak 管线（用户主动交互，不受节流/深夜静默限制）。
     // ttl 用好奇窗口：回答后保持一小会儿，到期自动回落到上下文常驻立绘。
@@ -185,6 +190,9 @@ void PetController::start()
     m_lastHour = -1;
     m_lastClickMs = -1;
     m_clickStreak = 0;
+    // P12：每次启动重新累计 tick 统计（maxUs / overBudget 不跨会话复用）
+    m_tickStats = TickStats{};
+    m_lastTickWarnMs = 0;
 
     onClockTick();   // 启动即以当前时段初始化（深夜 → sleep）
     presentCurrent();
@@ -211,8 +219,36 @@ void PetController::presentCurrent()
 
 void PetController::onTick()
 {
+    QElapsedTimer tickClock;
+    tickClock.start();
+
     presentCurrent();
     m_presenter->present(m_sm.handle(core::Event::tick(nowMs())));
+
+    const qint64 micros = tickClock.nsecsElapsed() / 1000;
+    ++m_tickStats.count;
+    m_tickStats.lastUs = micros;
+    if (micros > m_tickStats.maxUs) {
+        m_tickStats.maxUs = micros;
+    }
+    if (micros > kTickBudgetUs) {
+        ++m_tickStats.overBudget;
+        // 节流告警：最多每 30s 一条（200ms 周期下不得每 tick 刷屏）
+        const qint64 now = QDateTime::currentMSecsSinceEpoch();
+        if (now - m_lastTickWarnMs >= 30'000) {
+            m_lastTickWarnMs = now;
+            qWarning() << "[PetController] tick 超过预算:" << micros << "us /"
+                       << kTickBudgetUs << "us，累计" << m_tickStats.overBudget << "次";
+        }
+    }
+    // 每次会话只输出一行汇总（第 50 次 tick ≈ 启动后 10s），用于在没有调试器的情况下
+    // 采集 M13 基线；不要改成按周期输出，否则 200ms 周期会刷屏。
+    if (m_tickStats.count == 50) {
+        qInfo() << "[PetController] tick 统计（前 50 次）: max =" << m_tickStats.maxUs
+                << "us, last =" << m_tickStats.lastUs << "us, 超预算 =" << m_tickStats.overBudget
+                << "次 / 预算" << kTickBudgetUs << "us";
+    }
+    emit tickMeasured(micros);
 }
 
 void PetController::onClockTick()
@@ -268,6 +304,53 @@ bool PetController::handleClick(core::Zone zone)
             m_sm.handle(core::Event::simple(core::EventType::TripleClick, now)));
         applyGrowthForEvent(core::EventType::TripleClick);
     }
+    return true;
+}
+
+viewmodel::CorpusLoadResult PetController::reloadCorpus(const QString &directory, bool useExternal)
+{
+    // 1) 台词表整体重建：先内置，再外部（外部只追加，不覆盖内置）
+    m_lines.clear();
+    PosePresenter::loadBundledLines(m_lines);
+
+    viewmodel::CorpusLoadResult external;
+    if (useExternal) {
+        external = viewmodel::CorpusLoader::loadDirectory(directory);
+        PosePresenter::applyExternalLines(m_lines, external);
+        for (const QString &warning : external.warnings) {
+            qWarning() << "[PetController] 外部语料告警:" << warning;
+        }
+    }
+
+    // 2) 问答重建：内置题库重新登记（loadBundled 会清表），外部问答随后追加
+    if (m_dialogue != nullptr) {
+        m_dialogue->loadBundled();
+        if (useExternal) {
+            QStringList warnings;
+            const std::size_t added = m_dialogue->applyCorpus(external, &warnings);
+            for (const QString &warning : warnings) {
+                qWarning() << "[PetController] 外部问答跳过:" << warning;
+            }
+            qInfo() << "[PetController] 外部语料:" << external.filesOk() << "个文件 /"
+                    << external.lineCount() << "条台词 /" << added << "道新增问答";
+        }
+    }
+
+    // 说明：状态机侧按行序列（lineSerial）去重，无需手动失效；下一次 present 即用新语料。
+    return external;
+}
+
+bool PetController::handleDoubleClick(core::Zone zone)
+{
+    Q_UNUSED(zone);
+    if (lateNightWeak()) {
+        return false; // 深夜虚弱：与单击一致，装死不响应
+    }
+    // 双击自带一次单击，养成已计过一次；这里只重置三连击，避免「双击 ×2」误触发三连击
+    m_clickStreak = 0;
+    m_lastClickMs = -1;
+    m_presenter->present(
+        m_sm.handle(core::Event::simple(core::EventType::DoubleClick, nowMs())));
     return true;
 }
 
@@ -401,7 +484,7 @@ void PetController::handleMenuInteraction(core::MenuInteraction kind)
 void PetController::presentRecycleBinReminder(int itemCount)
 {
     Q_UNUSED(itemCount); // 数量仅用于日志 / 托盘文案，立绘与台词不区分数量
-    // 立绘激活 18：展示 sweep 立绘 + sweep.remind 清理提醒（台词见 assets/lines/lines.txt）
+    // 立绘激活 18：展示 sweep 立绘 + sweep.remind 清理提醒（台词见 assets/corpus，docs/CORPUS.md）
     presentGame(QStringLiteral("sweep"), QStringLiteral("sweep.remind"),
                 static_cast<int>(core::kCuriousWindowMs));
 }

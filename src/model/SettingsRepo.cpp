@@ -82,6 +82,13 @@ const char *const kKeyRecycleBinReminderEnabled = "recycle_bin_reminder_enabled"
 const char *const kKeyFlickerEnabled = "flicker_enabled";
 // EX8 工作台「学习」栏：已导入的学习条目（JSON 数组文本，见 docs/STUDY.md §5）
 const char *const kKeyStudyImported = "study_imported";
+// EX9 界面与交互：贴边阈值 / 打字速度 / 气泡停留（docs/PRESENTATION.md、SETTINGS.md）
+const char *const kKeyEdgeSnapPx = "edge_snap_px";
+const char *const kKeyBubbleStreamMs = "bubble_stream_ms";
+const char *const kKeyBubbleTtlMs = "bubble_ttl_ms";
+// EX10：外部语料库（JSON 目录）
+const char *const kKeyCorpusExternalEnabled = "corpus_external_enabled";
+const char *const kKeyCorpusDir = "corpus_dir";
 
 } // namespace
 
@@ -156,6 +163,13 @@ bool SettingsRepo::load(SettingsData &out) const
     s.flickerEnabled = ext.value(QLatin1String(kKeyFlickerEnabled)).toBool(false);
     // EX8 学习页（缺省即默认：空清单；非法 / 空文本由 StudyService 自行容错）
     s.studyImported = ext.value(QLatin1String(kKeyStudyImported)).toString();
+    // EX9 交互手感（缺省即默认；越界值在应用侧被夹取 / 忽略）
+    s.edgeSnapPx = ext.value(QLatin1String(kKeyEdgeSnapPx)).toInt(20);
+    s.bubbleStreamMs = ext.value(QLatin1String(kKeyBubbleStreamMs)).toInt(40);
+    s.bubbleTtlMs = ext.value(QLatin1String(kKeyBubbleTtlMs)).toInt(4000);
+    // EX10：外部语料库（缺省即默认：关 / 空目录）
+    s.corpusExternalEnabled = ext.value(QLatin1String(kKeyCorpusExternalEnabled)).toBool(false);
+    s.corpusDir = ext.value(QLatin1String(kKeyCorpusDir)).toString();
 
     out = s;
     return true;
@@ -201,6 +215,11 @@ bool SettingsRepo::save(const SettingsData &in)
     ext.insert(QLatin1String(kKeyRecycleBinReminderEnabled), in.recycleBinReminderEnabled);
     ext.insert(QLatin1String(kKeyFlickerEnabled), in.flickerEnabled);
     ext.insert(QLatin1String(kKeyStudyImported), in.studyImported);
+    ext.insert(QLatin1String(kKeyEdgeSnapPx), in.edgeSnapPx);
+    ext.insert(QLatin1String(kKeyBubbleStreamMs), in.bubbleStreamMs);
+    ext.insert(QLatin1String(kKeyBubbleTtlMs), in.bubbleTtlMs);
+    ext.insert(QLatin1String(kKeyCorpusExternalEnabled), in.corpusExternalEnabled);
+    ext.insert(QLatin1String(kKeyCorpusDir), in.corpusDir);
     const QString extText = QString::fromUtf8(QJsonDocument(ext).toJson(QJsonDocument::Compact));
 
     QSqlQuery q(m_db->db());

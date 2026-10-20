@@ -16,7 +16,8 @@ class RecycleBinService;
 
 class RecycleBinServicePlugin : public plugin::IPlugin {
 public:
-    RecycleBinServicePlugin(QObject *host, BuiltinServiceHandles *handles);
+    explicit RecycleBinServicePlugin(QObject *host, BuiltinServiceHandles *handles,
+                                    const BuiltinServiceHooks *hooks = nullptr);
 
     plugin::PluginInfo info() const override;
     void registerCapabilities(plugin::CapabilityRegistry &registry) override;
@@ -28,6 +29,7 @@ public:
 private:
     QObject *m_host = nullptr;                        // 非拥有：服务的 QObject parent
     BuiltinServiceHandles *m_handles = nullptr;       // 非拥有
+    const BuiltinServiceHooks *m_hooks = nullptr;     // 非拥有（EX9 打扰门槛）
     viewmodel::RecycleBinService *m_service = nullptr; // 非拥有（parent = m_host）
 };
 

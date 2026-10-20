@@ -25,8 +25,10 @@
 
 class QComboBox;
 class QGridLayout;
+class QHideEvent;
 class QLabel;
 class QPushButton;
+class QShowEvent;
 class QTimer;
 class QToolButton;
 
@@ -69,14 +71,15 @@ public:
     void reload() override;
 
     // 展示本局结算信息（奖励 / 纪录），由宿主结算后回填
-    void setRewardText(const QString &text) override;
+    // setRewardText 由 MiniGameView 统一实现（EX9 B8），不再覆写
 
     // 陪玩自描述（EX4）：把找小猫状态折算为中立快照
     bool companionSnapshot(core::GameSnapshot *out) const override;
 
 protected:
     void keyPressEvent(QKeyEvent *event) override; // 方向键 / WASD
-    void showEvent(QShowEvent *event) override;    // 打开即把焦点交给窗口本体
+    void showEvent(QShowEvent *event) override;    // 打开即把焦点交给窗口本体 + 续计
+    void hideEvent(QHideEvent *event) override;    // EX9：隐藏暂停计时
     // 拦截难度下拉框对方向键的消费（上下 = 切换选项 = 换地图），转发给移动逻辑
     bool eventFilter(QObject *watched, QEvent *event) override;
 
@@ -111,11 +114,11 @@ private:
     QLabel *m_statusLabel = nullptr;
     QPushButton *m_restartButton = nullptr;
     QPushButton *m_endButton = nullptr;
-    QLabel *m_rewardLabel = nullptr;
 
     QTimer *m_timer = nullptr; // 用时
     qint64 m_elapsedMs = 0;
     bool m_timerRunning = false;
+    bool m_timerPaused = false; // EX9：隐藏期间暂停计时（恢复时续计）
     bool m_finished = false;
     bool m_loading = false; // 载入控件期间抑制「切换难度即开新局」
 };

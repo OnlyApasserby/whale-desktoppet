@@ -7,8 +7,15 @@
 #include <QStyleFactory>
 #include <QStyleHints>
 
+#include "common/StartupTrace.h"
 #include "view/AssetsResource.h"
 #include "view/PetWindow.h"
+
+// 应用版本号的唯一真源是顶层 CMakeLists.txt 的 project(VERSION)（由 cmake/Executables.cmake
+// 注入）。此前此处硬编码 "0.2.0"，与已发布的 0.3.0 不一致（P12 文档一致性收口）。
+#ifndef WHALEPET_APP_VERSION
+#define WHALEPET_APP_VERSION "0.0.0"
+#endif
 
 // qt-ui 资源同样内嵌在静态库 whalepet_view 中，静态库资源不会自动注册，
 // 需在使用前显式初始化。Q_INIT_RESOURCE 宏**不能出现在命名空间内**（见 docs/pitfalls/）。
@@ -55,7 +62,10 @@ int main(int argc, char *argv[])
     QApplication app(argc, argv);
     QApplication::setApplicationName(QStringLiteral("WhalePet"));
     QApplication::setOrganizationName(QStringLiteral("WhalePet"));
-    QApplication::setApplicationVersion(QStringLiteral("0.2.0"));
+    QApplication::setApplicationVersion(QString::fromLatin1(WHALEPET_APP_VERSION));
+    // P12 冷启动分点（docs/PERFORMANCE.md M12）：秒表在静态初始化期启动，
+    // 因此本点包含 Qt 应用对象与平台插件初始化耗时。
+    whalepet::startupMark("app-created");
 
     // 托盘常驻：关闭窗口不应退出进程，退出统一走菜单/托盘。
     QApplication::setQuitOnLastWindowClosed(false);
@@ -71,14 +81,18 @@ int main(int argc, char *argv[])
 #endif
 
     app.setStyleSheet(loadGlobalStyleSheet());
+    whalepet::startupMark("qss-loaded");
 
     // 应用图标（assets/icon/whalepet.ico，随 assets.qrc 内嵌）：
     // 在创建任何窗口之前设置，对话框 / 面板都会继承。
     whalepetInitAssetsResource();
     app.setWindowIcon(QIcon(QStringLiteral(":/icon/whalepet.ico")));
+    whalepet::startupMark("assets-ready");
 
     whalepet::PetWindow window;
+    whalepet::startupMark("window-built");
     window.showPet();
+    whalepet::startupMark("pet-shown");
 
     return app.exec();
 }

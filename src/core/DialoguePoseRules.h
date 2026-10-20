@@ -43,7 +43,7 @@ inline constexpr const char *kDialogueNormalPose = "curious";
 
 // ---------------------------------------------------------------------------
 // **按题立绘池**（DIALOGUE-CORPUS 扩充，2026-10-10）：对扩充语料（普通 100 题 /
-// 私密 15 题，assets/lines/dialogue.txt）逐题登记建议表情，最多 3 张；取用时随机
+// 私密 15 题，assets/corpus/builtin-dialogue.json）逐题登记建议表情，最多 3 张；取用时随机
 // 且避免与上一张连号（与类别池共用 `pickDialoguePose` 机制）。
 //
 // 未登记的题目（8 道操作指引 / 事实说明题：q-engine / q-hotkey / q-contextapi /

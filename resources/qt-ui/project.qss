@@ -170,6 +170,12 @@
     color: #000000;
 }
 
+/* EX9：键盘光标（Tab 进入棋盘后方向键移动）——虚线框，与选中 / 落点提示叠加显示。
+   取值仍只用调色板（#FFFFFF）；放在 moveHint 规则之后，同特异性下覆盖边框。 */
+#ChessBoard QToolButton[kbdCursor="true"] {
+    border: 2px dotted #FFFFFF;
+}
+
 /* 拖动中的棋子浮影（ChessBoardWidget 拖动时跟随光标的临时 QLabel）：
    只新增项目控件规则，取值全部取自 default.qss 调色板。 */
 #ChessDragGhost {
@@ -219,4 +225,45 @@
 #MiniGameMenu,
 #TrayMiniGameMenu {
     min-width: 140px;
+}
+
+/* ==========================================================================
+   P12：键盘焦点态（docs/PERFORMANCE.md / manual/UX-HANDBOOK.md §2.3）
+   --------------------------------------------------------------------------
+   约束：
+     - default.qss 必须保持原样：本段只**新增** default.qss 中不存在的选择器，
+       不重定义 QLineEdit:focus / QComboBox:focus 等既有焦点规则；
+     - 取值全部来自 default.qss 调色板（#FFFFFF / #B0B0B0），无彩色、无渐变；
+     - 焦点视觉只用 1px 实线 / 点线边框，不改变控件尺寸与布局（边框取代原边框位置）。
+   ========================================================================== */
+
+/* 按钮类：default.qss 只有 :hover / :pressed / :disabled / :default / :checked */
+QPushButton:focus,
+QToolButton:focus {
+    border: 1px solid #FFFFFF;
+}
+
+/* 勾选 / 单选：焦点落在文字区域，用点线框标出，避免与方块指示器混淆 */
+QCheckBox:focus,
+QRadioButton:focus {
+    border: 1px dotted #B0B0B0;
+    border-radius: 3px;
+}
+
+/* 页签条：焦点头由 QTabBar 持有，用底边强调当前可获得键盘操作的页签组 */
+QTabBar:focus {
+    border-bottom: 1px solid #FFFFFF;
+}
+
+/* 列表 / 表格 / 树：default.qss 显式关闭了 outline，这里改为可见边框。
+   注意 default.qss 的 `QAbstractItemView { outline: 0 }` 仍在，属预期（未改动原文件）。 */
+QAbstractItemView:focus {
+    border: 1px solid #FFFFFF;
+}
+
+/* 对话面板的回答按钮（#DialoguePanel QPushButton 只定义了左对齐与内边距，
+   不涉及边框，因此上面的 QPushButton:focus 仍然生效；此处仅补充内边距侧的
+   视觉一致性，不新增颜色）。 */
+#DialoguePanel QPushButton:focus {
+    border: 1px solid #FFFFFF;
 }

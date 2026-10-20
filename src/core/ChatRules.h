@@ -253,7 +253,7 @@ inline const char *keywordPose(const std::string &id)
     return nullptr;
 }
 
-// 关键词对应台词场景 key：meme.<id>（语料见 assets/lines/meme.txt）
+// 关键词对应台词场景 key：meme.<id>（语料见 assets/corpus/builtin-lines.json）
 inline std::string keywordSceneKey(const std::string &id)
 {
     return "meme." + id;

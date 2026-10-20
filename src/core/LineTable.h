@@ -36,6 +36,9 @@ public:
     // 清空「最近」去重窗口
     void clearRecent() { m_recent.clear(); }
 
+    // EX10：清空全部场景与计数（语料热重载前调用，避免候选无限累积）
+    void clear();
+
 private:
     static constexpr std::size_t kRecentWindow = 8;
 

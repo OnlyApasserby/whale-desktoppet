@@ -27,6 +27,7 @@ bool isMouseInteractionEvent(EventType type)
 {
     switch (type) {
     case EventType::Click:
+    case EventType::DoubleClick:
     case EventType::TripleClick:
     case EventType::DragStart:
     case EventType::DragEnd:
@@ -529,6 +530,14 @@ PoseResult PetStateMachine::handle(const Event &event)
         applyOneShot(pose, scene, Fx::None, static_cast<int>(kCuriousWindowMs), event, false);
         return m_current;
     }
+
+    case EventType::DoubleClick:
+        // EX9：双击是独立的「亲昵」表现（wink + 台词），与三连击（star + 粒子）区分。
+        // 只做表现，不参与养成计数——双击在 Qt 事件序列里已经先产生过一次 Click。
+        touchInput(event.nowMs);
+        applyOneShot("wink", "click.double", Fx::Heart,
+                     static_cast<int>(kCuriousWindowMs), event, false);
+        return m_current;
 
     case EventType::TripleClick:
         touchInput(event.nowMs);

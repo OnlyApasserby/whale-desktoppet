@@ -1,6 +1,7 @@
 # 预设问答（DIALOGUE）
 
-> 阶段：P8（见 `ROADMAP-P8.md`）。语料：`assets/lines/dialogue.txt`。
+> 阶段：P8（见 `ROADMAP-P8.md`）。语料（P13 起）：`assets/corpus/builtin-dialogue.json`
+> （旧 `dialogue.txt` 已迁移删除，格式与加载规则见 [`CORPUS.md`](CORPUS.md) §2.3）。
 > 规则（零 Qt 纯逻辑）：`src/core/PresetDialogue.*`、`src/core/DialogueOptions.*`、
 > `src/core/DialoguePoseRules.h`、`src/core/WeatherRules.*`。
 > 编排：`src/viewmodel/DialogueService.*`、`src/viewmodel/WeatherService.*`。
@@ -31,23 +32,30 @@
 > 槽位**恒定存在**：即使语料里缺某一类题目、或该槽位不可用，界面仍然是五个位置
 > （不可用项禁用 + tooltip 说明原因），保证「五选一」的形状稳定。
 
-## 2. 语料格式（`assets/lines/dialogue.txt`）
+## 2. 语料格式（P13 起为 JSON）
 
-```
-q|<id>|<category>|<问题文本>     ← 主人可以问的问题
-a|<id>|<slot>|<回答文本>         ← 鲸鱼娘的回答；同一 slot 可写多条候选
+```json
+{
+  "type": "dialogue",
+  "id": "q-mood",
+  "category": "normal",
+  "question": "今天心情怎么样呀？",
+  "answers": { "0": ["还不错！"], "1": ["有一点点累"], "2": ["好得想转三圈"] }
+}
 ```
 
+- 字段与限制见 [`CORPUS.md`](CORPUS.md) §2.3（`format` / `version` / `entries` 为文件级字段）。
 - `category`：`normal` / `sensitive` / `choice` / `weather`。
-- `slot`：前三类为 `0` / `1` / `2` —— **每个问题三个预设回答**；
+- `answers` 的键即旧 `slot`：前三类为 `"0"` / `"1"` / `"2"` —— **每个问题三个预设回答**；
   `weather` 为天气类型 id（`sunny` / `cloudy` / `overcast` / `rain` / `snow` / `fog` /
   `thunder` / `hail` / `unknown`），由彩云天气 API 判定后取该类型下的回答。
-- **同一 `(id, slot)` 可写多条**：它们登记进**同一个**台词场景 key
+- **同一 `(id, slot)` 可写多条**（数组多元素）：它们登记进**同一个**台词场景 key
   `dialogue.<id>.<slot>`，由 `LineTable::pick` 随机取一条（带最近 N 条去重）。
   天气题即用这一点保证「每个类型也有三个候选」。
-- 解析口径（`core::PresetDialogueTable::loadFromText`）：
-  - 空行与 `#` 注释忽略；同一 `id` 只认首次 `q|` 声明；
-  - 孤儿 `a|`（无对应 `q|`）、非法 category、空 id / 空文本一律**丢弃**。
+- 解析口径（`viewmodel::CorpusLoader` + `core::PresetDialogueTable::addQuestion/appendAnswer`）：
+  - 文件头 `format` / `version` 不符 → 整包跳过；
+  - 同一 `id` 只认首次（内置优先，其次按文件加载顺序）；非法 category、空 id / 空文本一律**丢弃**。
+- 旧 `q|` / `a|` 文本格式仅 `PresetDialogueTable::loadFromText` 保留（单测用），运行时不再读取。
 - **当前规模（2026-10-10 语料扩充后）**：**126 题 / 390 条回答** —— 原有 11 题（45 条）
   + DIALOGUE-CORPUS 扩充 115 题（345 条）；口径断言见 `tests/test_line_table.cpp`
   （`bundledDialogueCorpusMatchesDocumentedScale`）。

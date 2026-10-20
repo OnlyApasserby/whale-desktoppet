@@ -16,6 +16,10 @@ qt_add_executable(WhalePet WIN32
 )
 target_link_libraries(WhalePet PRIVATE whalepet_view)
 
+# P12：应用版本号的唯一真源 = 顶层 project(VERSION)，避免 main.cpp 硬编码再次漂移
+# （此前写死 "0.2.0"，而 0.3.0 已发布；由 test_docs_consistency 兜住）。
+target_compile_definitions(WhalePet PRIVATE "WHALEPET_APP_VERSION=\"${PROJECT_VERSION}\"")
+
 # Windows 可执行文件图标（资源管理器 / 任务栏 / 开始菜单快捷方式）。
 # 用 CMake 生成 .rc 并写入图标的**绝对路径**：rc.exe 对 .rc 内相对路径的解析
 # 取决于调用时的工作目录，绝对路径可避免「静默用了默认图标」这类问题。

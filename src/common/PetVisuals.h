@@ -34,6 +34,12 @@ inline constexpr int kClickFeedbackMs = 220;
 inline constexpr qreal kClickSquash = 0.07;
 inline constexpr qreal kClickNudgePx = 6.0;
 
+// ---- 悬停微反应（EX9：光标进入立绘**内容区**）----
+// 只做「轻微抬起」（+1.5%）与平滑回落，不换立绘、不发声、不产生交互计数。
+// 落点：PoseView::setHovered()；透明留白不触发（由 enterEvent 用 containsContent() 过滤）。
+inline constexpr int kHoverRampMs = 160;    // 抬起 / 回落过渡时长
+inline constexpr qreal kHoverLift = 0.015;  // 悬停缩放增幅
+
 // ---- 拖拽摇摆 / 惯性滑行 ----
 inline constexpr qreal kMaxSwayDeg = 8.0;           // 摇摆角上限
 inline constexpr int kSwayTauMs = 110;              // 摇摆一阶插值时间常数

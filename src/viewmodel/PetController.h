@@ -11,6 +11,7 @@
 #include "core/LineTable.h"
 #include "core/PetStateMachine.h"
 #include "core/PetTypes.h"
+#include "viewmodel/CorpusLoader.h"
 
 #include <QObject>
 
@@ -44,10 +45,18 @@ public:
     void stop();
     bool running() const;
 
+    // EX10：重载语料（内置 JSON + 可选外部目录），供设置页「语料库」页调用。
+    // 会**清空并重建**台词表（含问答回答），避免候选累积；返回外部语料的加载结果。
+    viewmodel::CorpusLoadResult reloadCorpus(const QString &directory, bool useExternal);
+
     // ---- 输入 ----
     // 返回值 = 本次交互**是否被角色接受**。false 表示「深夜虚弱」期间被忽略：
     // 不换立绘、不播台词、不涨养成、不广播 interactionOccurred；View 据此跳过点击反馈动画。
     bool handleClick(core::Zone zone);        // 分区单击（内部含三连击判定）
+    // EX9：双击（wink + `click.double` 台词）。
+    // 说明：Qt 的双击序列是 press → release(**已产生一次 Click**) → doubleclick → release，
+    // 因此这里**不重复计养成**，只覆盖一次专属表现，并把三连击计数清零。
+    bool handleDoubleClick(core::Zone zone);
     bool handleDragBegin();
     bool handleDragEnd();
     bool handleMenuAction(core::EventType type); // Feed / Tease / Praise
@@ -124,7 +133,23 @@ public:
     const core::LineTable &lineTable() const { return m_lines; }
     viewmodel::ChatService *chatService() const { return m_chat; }
 
+    // ---- P12：状态机 tick 耗时埋点（docs/PERFORMANCE.md M13）----
+    // 只统计 200ms tick 单次总耗时（presentCurrent + 状态机 handle + 表现下发）；
+    // 时间基准必须是 QElapsedTimer 进程内单调时钟，**不得**复用 nowMs()（墙钟，
+    // 曾因 elapsed 值泄漏到内容层产生 1970 时间戳，见 docs/pitfalls/p4/P-026）。
+    // count 在每次 start() 归零；maxUs / overBudget 供测试断言与运行期告警使用。
+    struct TickStats {
+        quint64 count = 0;
+        qint64 lastUs = 0;
+        qint64 maxUs = 0;
+        quint64 overBudget = 0; // 单次耗时超过 kTickBudgetUs 的次数
+    };
+    static constexpr qint64 kTickBudgetUs = 2'000; // 200ms 周期下的单次预算
+    const TickStats &tickStats() const { return m_tickStats; }
+
 signals:
+    // 每次 tick 完成后广播实测耗时（微秒）。仅供观测，不参与业务判定。
+    void tickMeasured(qint64 micros);
     // 一次语义交互（摸头/摸肚子/尾巴/戳/投喂/夸夸/三连击/签到）发生后广播。
     // P4 内容层（成就计数 / 每日任务进度）据此上报；与是否注入养成服务无关，
     // 因此既便未接入 GrowthService 也能被单测/内容层观察到。
@@ -166,6 +191,10 @@ private:
     int m_clickStreak = 0;
     qint64 m_lastClickMs = -1;
     int m_lastHour = -1;
+
+    // P12 tick 埋点：统计值 + 超预算告警节流（避免 200ms 周期刷屏）
+    TickStats m_tickStats;
+    qint64 m_lastTickWarnMs = 0;
 };
 
 } // namespace whalepet

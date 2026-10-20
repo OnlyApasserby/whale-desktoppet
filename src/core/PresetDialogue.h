@@ -2,7 +2,9 @@
 
 // 预设对话（P8）：**用户提问 → 鲸鱼娘回答** 的语料解析（docs/DIALOGUE.md）。
 //
-// 语料（assets/lines/dialogue.txt）按行声明，不硬编码进 C++：
+// EX10 起运行时语料为 JSON（assets/corpus/builtin-dialogue.json，见 docs/CORPUS.md）；
+// 下面的文本格式仅保留给单测与历史兼容（`loadFromText`），不再被运行时读取：
+//
 //
 //   q|<id>|<category>|<问题文本>        ← 用户可选的「问题选项」
 //   a|<id>|<slot>|<回答文本>            ← 鲸鱼娘的回答（同一 slot 可写多条候选）
@@ -82,6 +84,14 @@ public:
     std::size_t loadFromText(const std::string &content);
     // 追加问题内的一条回答（供程序内构造 / 测试）
     void addAnswer(const std::string &id, const std::string &slot, const std::string &text);
+
+    // EX10：从结构化语料（JSON）追加一个问题。
+    // id 已存在 / category 非法 / id 或文本为空 → 返回 false（保留首次，不覆盖）。
+    bool addQuestion(const std::string &id, const std::string &categoryId, const std::string &text);
+
+    // EX10：追加一条候选回答（同一 slot 允许多条，**不覆盖**已有候选）。
+    // 题目不存在时忽略（JSON 侧先 addQuestion 再逐条 appendAnswer）。
+    void appendAnswer(const std::string &id, const std::string &slot, const std::string &text);
 
     void clear();
     bool empty() const { return m_questions.empty(); }

@@ -45,7 +45,7 @@ int registerBuiltinServicePlugins(plugin::PluginRegistry &registry, QObject *hos
     if (registry.add(std::make_unique<StomachServicePlugin>(host, handles))) {
         ++registered;
     }
-    if (registry.add(std::make_unique<RecycleBinServicePlugin>(host, handles))) {
+    if (registry.add(std::make_unique<RecycleBinServicePlugin>(host, handles, &hooks))) {
         ++registered;
     }
     // P10：工作台（服务 + 面板一体；菜单 / 托盘贡献点由 setupUiContributions 统一挂载）

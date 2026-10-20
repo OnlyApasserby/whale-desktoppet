@@ -82,6 +82,11 @@ bool RecycleBinService::running() const
     return m_timer != nullptr && m_timer->isActive();
 }
 
+void RecycleBinService::setCanNotify(std::function<bool()> canNotify)
+{
+    m_canNotify = std::move(canNotify);
+}
+
 void RecycleBinService::scheduleNext()
 {
     if (m_timer == nullptr) {
@@ -108,6 +113,11 @@ void RecycleBinService::poll()
     }
 
     if (m_state != kStateNonEmpty) {
+        // EX9：被「此刻不适合打扰」的门槛挡下时，**不推进边沿状态**，
+        // 下一轮轮询（5–10 分钟后）会重新判定 —— 免得一次挡下就永久丢失提醒。
+        if (m_canNotify && !m_canNotify()) {
+            return;
+        }
         m_state = kStateNonEmpty;
         emit recycleBinNotEmpty(m_last.itemCount, m_last.sizeBytes);
     }

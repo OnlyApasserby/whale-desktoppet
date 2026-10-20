@@ -94,6 +94,9 @@ qt_add_library(whalepet_core STATIC
     src/core/LineArt.cpp
     src/core/CanvasBoard.h
     src/core/CanvasBoard.cpp
+    # EX11：房间舞台几何（可行走梯形夹取 / 纵深缩放）与逐帧动画帧索引 —— 零 Qt，可脱 UI 单测
+    src/core/RoomStage.h
+    src/core/SpriteClip.h
 )
 target_include_directories(whalepet_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
@@ -256,6 +259,12 @@ target_link_libraries(whalepet_contextapi
 qt_add_library(whalepet_view STATIC
     src/common/PetVisuals.h
     src/common/UiPalette.h
+    # P12：冷启动分点计时（M12；WhalePet 与 UI 测试共用）
+    src/common/StartupTrace.h
+    src/common/StartupTrace.cpp
+    # EX10：语料库加载器（内置 JSON + 外部目录；设置页「语料库」页共用）
+    src/viewmodel/CorpusLoader.h
+    src/viewmodel/CorpusLoader.cpp
     src/view/AssetsResource.h
     src/view/AssetsResource.cpp
     src/view/PoseImageLoader.h
@@ -300,6 +309,11 @@ qt_add_library(whalepet_view STATIC
     src/view/ui/StudyPanel.cpp
     src/view/ui/StudyUiPlugin.h
     src/view/ui/StudyUiPlugin.cpp
+    # EX11：鲸鱼娘的房间（唯一背景 + 可拖拽角色；观赏型，不结算、不产生收益）
+    src/view/WhaleRoomWindow.h
+    src/view/WhaleRoomWindow.cpp
+    src/view/ui/RoomUiPlugin.h
+    src/view/ui/RoomUiPlugin.cpp
     src/view/ContentPanel.h
     src/view/ContentPanel.cpp
     src/view/SettingsDialog.h

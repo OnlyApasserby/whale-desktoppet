@@ -94,16 +94,9 @@
         <file alias="poses/dsh-whale-state-work-slack-phone.webp">poses/dsh-whale-state-work-slack-phone.webp</file>
         <file alias="poses/dsh-whale-state-work-sleep.webp">poses/dsh-whale-state-work-sleep.webp</file>
         <file alias="poses/dsh-whale-workbench-peek.webp">poses/dsh-whale-workbench-peek.webp</file>
-        <file alias="lines/lines.txt">lines/lines.txt</file>
-        <file alias="lines/greet.txt">lines/greet.txt</file>
-        <file alias="lines/bond.txt">lines/bond.txt</file>
-        <file alias="lines/meme.txt">lines/meme.txt</file>
-        <file alias="lines/game.txt">lines/game.txt</file>
-        <file alias="lines/kitten.txt">lines/kitten.txt</file>
-        <file alias="lines/chess.txt">lines/chess.txt</file>
-        <file alias="lines/tokencatch.txt">lines/tokencatch.txt</file>
-        <file alias="lines/work.txt">lines/work.txt</file>
-        <file alias="lines/dialogue.txt">lines/dialogue.txt</file>
+        <!-- EX10：语料已迁移为 JSON（docs/CORPUS.md）；旧 assets/lines/*.txt 不再随包 -->
+        <file alias="corpus/builtin-lines.json">corpus/builtin-lines.json</file>
+        <file alias="corpus/builtin-dialogue.json">corpus/builtin-dialogue.json</file>
         <file alias="python/blocks/index.txt">python/blocks/index.txt</file>
         <file alias="python/blocks/hello-world.txt">python/blocks/hello-world.txt</file>
         <file alias="python/blocks/read-csv.txt">python/blocks/read-csv.txt</file>
@@ -122,5 +115,8 @@
         <file alias="maps/kitten_expert_2.txt">maps/kitten_expert_2.txt</file>
         <file alias="maps/kitten_expert_3.txt">maps/kitten_expert_3.txt</file>
         <file alias="icon/whalepet.ico">icon/whalepet.ico</file>
+        <!-- EX11 房间：唯一背景（已裁掉生成水印）+ 角色图集（1536x2288，单格 192x208，透明 PNG） -->
+        <file alias="room/bedroom.webp">room/bedroom.webp</file>
+        <file alias="room/jinglan-spritesheet.png">room/jinglan-spritesheet.png</file>
     </qresource>
 </RCC>

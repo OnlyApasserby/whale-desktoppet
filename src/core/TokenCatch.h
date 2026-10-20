@@ -46,7 +46,7 @@ inline constexpr int kTokenCatchDangerRows = 4;    // 白饭进入最后 N 行 �
 // 加进去会挤掉常驻预算），走按需加载 —— 局末一次性切换，延迟不可感知。
 inline constexpr const char *kTokenCatchRicePose = "daily-picnic";
 
-// 台词场景 key（assets/lines/tokencatch.txt；测试校验每个 key 都有候选，避免静默降级）
+// 台词场景 key（内置 JSON 语料；测试校验每个 key 都有候选，避免静默降级）
 inline constexpr const char *kTokenCatchSceneStart = "tokencatch.start";
 inline constexpr const char *kTokenCatchSceneChain = "tokencatch.chain";
 inline constexpr const char *kTokenCatchSceneLevelUp = "tokencatch.levelup";

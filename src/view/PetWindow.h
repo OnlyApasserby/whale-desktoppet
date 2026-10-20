@@ -15,6 +15,7 @@
 #include "common/PetVisuals.h"
 #include "core/DesktopEdge.h"
 #include "core/IRandom.h" // EX6：随机闪现的落点抽样源（core::SystemRandom 值成员）
+#include "core/ReminderCoordinator.h" // EX9：主动打扰优先级仲裁（值成员）
 #include "minigame/MiniGameRegistry.h"
 #include "plugin/PluginRegistry.h" // P7：通用能力总线（值成员，需要完整类型）
 #include "viewmodel/builtin/BuiltinServicePlugins.h" // P9-A：宿主服务插件句柄 / 宿主回调
@@ -56,6 +57,7 @@ class DllPluginLoader; // P7.3：动态插件（DLL）
 namespace ui {
 class DrawingUiPlugin;     // P11：绘画模块（工作台页贡献点）
 class StatusPanelUiPlugin; // P9-C：UI 面板型插件（试点）
+class RoomUiPlugin;        // EX11：鲸鱼娘的房间（右键 / 托盘入口）
 class StudyUiPlugin;       // EX8：学习页（工作台页贡献点）
 class UiContributionHost;  // P9-C：UI 宿主上下文 + 贡献点分发
 } // namespace ui
@@ -168,6 +170,8 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;
+    // EX9：双击专属交互（wink + 台词）。双击前的那一次单击照旧生效，这里只覆盖表现。
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
     void contextMenuEvent(QContextMenuEvent *event) override;
     void moveEvent(QMoveEvent *event) override;
     void closeEvent(QCloseEvent *event) override;
@@ -224,6 +228,10 @@ private:
     // EX8 工作台「学习」栏（页面由 UI 插件提供）：注入已导入清单 / 变化时持久化
     void applyStudySettings(const model::SettingsData &data);
     void persistStudyImported(const QString &json);
+    // EX10：外部语料库（目录为空 → 数据目录下 corpus/；仅在配置变化时重载）
+    void applyCorpusSettings(const model::SettingsData &data);
+    QString defaultCorpusDir() const;
+    void reloadCorpusNow(); // 设置页「重新加载 / 追加 / 导入」触发
     // 立绘激活 18：回收站清理提醒（设置生效 / 启停）
     void applyRecycleBinSettings(const model::SettingsData &data);
     void setRecycleBinReminder(bool on);
@@ -236,6 +244,10 @@ private:
     void applyFlickerMove();                   // 闪现中点 → 移动窗口 + 收尾（夹回 / 贴边 / 面板 / 粒子）
     void setDialogueEnabled(bool on); // 启停低频提问（并落库由 SettingsDialog 负责）
     bool dialogueCanAsk() const;      // 主动提问门槛：静息 / 非深夜 / 气泡空闲 / 桌宠可见
+    // EX9：主动打扰仲裁（优先级 + 同类间隔 + 占用窗口）；true = 放行
+    bool requestReminder(core::ReminderKind kind);
+    // EX9：回收站提醒门槛 = 与主动提问共用「不打扰」链 + 仲裁放行
+    bool recycleBinCanNotify();
     void askDialogueNow();            // 「现在就聊一句」：跳过静息门槛（用户主动要求）
     // P7.6：ACP 客户端（子进程）——配置 dsh 路径后启动，并建立 / 接管会话
     void startAcpClient();
@@ -276,6 +288,8 @@ private:
 
     void syncStatusPanel();
     void fillStatusPanel(StatusPanel *panel); // P9-C：把最新养成数据写入指定面板
+    // EX11：好感跨过私密对话门槛时一次性播报「房间已解锁」（meta 去重，跨启动只播一次）
+    void announceRoomUnlock();
     void syncContentPanel();
     bool keywordAware() const;          // 关键词感知当前是否开启
     void setKeywordAware(bool on);      // 应用 + 持久化 keyword_aware
@@ -288,6 +302,16 @@ private:
 
     static constexpr int kDragThreshold = 4;   // 移动超过 4px 才进入拖拽
     static constexpr int kVelocityResetMs = 120; // 停顿超过该时长则松手速度视为 0
+
+    // EX9：贴边判定阈值（设置项 edge_snap_px；0 = 关闭贴边）
+    int m_edgeAttachPx = kEdgeAttachPx;
+    // EX9：主动打扰仲裁（闪现 / 回收站 / 主动提问），纯逻辑、无 UI 依赖
+    core::ReminderCoordinator m_reminders;
+
+    // EX10：外部语料库（已应用的配置；用于避免每次保存都重建语料）
+    QString m_corpusDir;
+    bool m_corpusEnabled = false;
+    bool m_corpusApplied = false;
 
     PoseLibrary *m_library = nullptr;
     PoseView *m_pose = nullptr;
@@ -327,6 +351,8 @@ private:
     ui::DrawingUiPlugin *m_drawingUiPlugin = nullptr;
     // EX8：学习页（UI 面板型插件：一个工作台页贡献点；非拥有，由 m_plugins 持有）
     ui::StudyUiPlugin *m_studyUiPlugin = nullptr;
+    // EX11：鲸鱼娘的房间（UI 面板型插件：右键 / 托盘入口；非拥有，由 m_plugins 持有）
+    ui::RoomUiPlugin *m_roomUiPlugin = nullptr;
     QAction *m_contextQuitAction = nullptr; // 右键菜单「退出」项（贡献点插在其前）
     QAction *m_trayQuitAction = nullptr;    // 托盘菜单「退出」项
     std::unique_ptr<platform::IEnvironmentObserver> m_observer; // Win32：真实采集；其它平台：空实现

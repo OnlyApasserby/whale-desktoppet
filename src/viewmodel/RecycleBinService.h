@@ -15,6 +15,7 @@
 #include <QObject>
 
 #include <cstdint>
+#include <functional>
 
 class QTimer;
 
@@ -49,6 +50,10 @@ public:
     // 非空时**无条件**发出 recycleBinNotEmpty（手动检查即用户明确意图）。
     bool checkNow();
 
+    // EX9：周期轮询的打扰门槛（桌宠可见 / 无面板占用 / 非深夜 / 提醒仲裁放行）。
+    // 为空 = 始终允许（与既有行为一致）。**只作用于 poll()**，checkNow() 不受影响。
+    void setCanNotify(std::function<bool()> canNotify);
+
     // 只读查询（不触发任何信号）
     RecycleBinInfo query() const;
 
@@ -71,6 +76,7 @@ private:
     RecycleBinInfo m_last;
     // 0 = 未知 / 1 = 已知空 / 2 = 已知非空（用于边沿判定）
     int m_state = 0;
+    std::function<bool()> m_canNotify; // EX9：打扰门槛（空 = 始终允许）
 };
 
 } // namespace whalepet::viewmodel

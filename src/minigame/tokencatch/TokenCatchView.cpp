@@ -1,5 +1,6 @@
 #include "minigame/tokencatch/TokenCatchView.h"
 
+#include "minigame/MiniGameHints.h" // EX9（B8）：操作提示唯一真源
 #include "viewmodel/PetController.h"
 
 #include <QComboBox>
@@ -180,6 +181,7 @@ TokenCatchView::TokenCatchView(const MiniGameContext &ctx, QWidget *parent)
     setFocusPolicy(Qt::StrongFocus); // 方向键 / 空格需要落到窗口本体
 
     m_board = new TokenCatchBoardWidget(this);
+    m_board->setToolTip(miniGameControlsHint(QStringLiteral("tokencatch"))); // EX9（B8）
     m_board->setGame(&m_game);
     connect(m_board, &TokenCatchBoardWidget::columnClicked, this, &TokenCatchView::onColumnClicked);
 
@@ -187,14 +189,11 @@ TokenCatchView::TokenCatchView(const MiniGameContext &ctx, QWidget *parent)
     m_loop->setInterval(core::kTokenCatchTickMs);
     connect(m_loop, &QTimer::timeout, this, &TokenCatchView::onTick);
 
-    m_rewardLabel = new QLabel(this);
-    m_rewardLabel->setWordWrap(true);
-
     auto *root = new QVBoxLayout(this);
     root->addWidget(buildConfigBar());
     root->addWidget(m_board, 0, Qt::AlignHCenter);
     root->addWidget(buildStatusBar());
-    root->addWidget(m_rewardLabel);
+    root->addWidget(rewardLabel()); // EX9（B8）：统一结算文案控件（基类提供）
 
     reload();
 }
@@ -261,12 +260,7 @@ void TokenCatchView::reload()
     startNewGame(m_game.preset());
 }
 
-void TokenCatchView::setRewardText(const QString &text)
-{
-    if (m_rewardLabel != nullptr) {
-        m_rewardLabel->setText(text);
-    }
-}
+// EX9（B8）：setRewardText 由基类统一实现（写入 rewardLabel()），此处不再覆写。
 
 // 陪玩自描述（EX4）：把「接 Token」的私有状态折算为**中立的** GameSnapshot。
 // 仅此一处与陪玩相关；陪玩侧通用聚合与宿主一行不改即可接入（本插件的立项目的）。

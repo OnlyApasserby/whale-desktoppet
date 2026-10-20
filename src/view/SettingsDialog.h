@@ -1,9 +1,10 @@
 #pragma once
 
 // P6 设置面板（docs/SETTINGS.md）：
-//   陪伴表现 / 智能感知 / 日常·成就·日记（复用 ContentPanel）/ 小游戏（插件化）/ 数据与重置。
+//   EX9 起按功能拆页：外观与互动 / 内容与服务 / 智能感知 / 日常·成就·日记（复用 ContentPanel）/
+//   小游戏（插件化）/ 外部插件 / 数据与重置，共 9 个页签（顺序由 test_interaction 守卫）。
 //   EX7：原右键菜单的全部开关项统一收敛到本面板——关键词感知 / 回收站清理提醒 / 随机闪现 /
-//   陪我聊聊（已在「陪伴表现」），工作状态感知 / 本地 Context API / ACP / IDE 信号（「智能感知」页）。
+//   陪我聊聊（「内容与服务」页），工作状态感知 / 本地 Context API / ACP / IDE 信号（「智能感知」页）。
 //
 // 边界：
 //   - 本类负责「控件 ↔ settings 表」的读写与**即时落库**；
@@ -23,6 +24,7 @@
 class QCheckBox;
 class QComboBox;
 class QHideEvent;
+class QJsonObject;
 class QLabel;
 class QLineEdit;
 class QShowEvent;
@@ -73,20 +75,30 @@ signals:
     void resetGrowthRequested();
     void openDataDirRequested();
     void openMiniGameRequested(const QString &pluginId); // 「开始××」→ PetWindow 打开对应插件窗口
+    // EX10：语料库内容变化（手动追加 / 导入 / 点「重新加载」）→ PetWindow 重载语料
+    void corpusReloadRequested();
 
 protected:
     void showEvent(QShowEvent *event) override;
     void hideEvent(QHideEvent *event) override;
 
 private:
-    QWidget *buildAppearanceTab();
+    QWidget *buildAppearanceTab(); // EX9：外观与互动（陪伴表现 + 交互手感）
+    QWidget *buildContentTab();    // EX9：内容与服务（预设对话 + 工作台）
     QWidget *buildSensingTab(); // EX7：智能感知与外部接入（由右键菜单开关迁入）
     QWidget *buildMiniGameTab();
     QWidget *buildProcessPluginTab(); // P9-B：外部插件（只读状态展示）
     QWidget *buildDataTab();
+    QWidget *buildCorpusTab(); // EX10：语料库（外部目录 + 手动新增 + 导入）
 
     // 从控件读回并落库；m_loading 期间为空操作
     void persist();
+
+    // EX10：语料库页的辅助
+    QString effectiveCorpusDir() const; // 控件为空时回落到默认目录
+    QString defaultCorpusDir() const;   // 数据目录下的 corpus/
+    void refreshCorpusStatus();         // 重新统计内置 / 外部条目数
+    void appendCorpusEntry(const QJsonObject &entry); // 写文件 + 状态反馈 + 触发重载
 
     model::Database *m_db = nullptr;
     ContentPanel *m_content = nullptr;
@@ -107,6 +119,35 @@ private:
     QCheckBox *m_workAware = nullptr;         // 工作状态感知（只计数不含内容）
     QCheckBox *m_contextApiEnabled = nullptr; // 本地 Context API
     QCheckBox *m_acpEnabled = nullptr;        // ACP / IDE 显式信号
+
+    // P12：把「有键无控件」的接入参数补齐（docs/SETTINGS.md §2 的差集收口）
+    //   context_api_port / context_api_token / acp_signal_path / acp_dsh_path /
+    //   acp_profile / acp_workspace
+    QSpinBox *m_contextApiPort = nullptr;   // 0 = 由系统分配（仍只绑 127.0.0.1）
+    QLineEdit *m_contextApiToken = nullptr; // 留空 = 开启时自动生成
+    QCheckBox *m_contextApiTokenVisible = nullptr;
+    QLineEdit *m_acpSignalPath = nullptr; // 留空 = 数据目录下 acp-signals.jsonl
+    QLineEdit *m_acpDshPath = nullptr;    // 留空 = 不启动 ACP 子进程
+    QLineEdit *m_acpProfile = nullptr;    // 留空 = acp
+    QLineEdit *m_acpWorkspace = nullptr;  // 留空 = 数据目录
+
+    // EX9 交互手感：贴边阈值 / 打字速度 / 气泡停留
+    QSpinBox *m_edgeSnapPx = nullptr;
+    QSpinBox *m_bubbleStreamMs = nullptr;
+    QSpinBox *m_bubbleTtlMs = nullptr;
+
+    // EX10 语料库
+    QCheckBox *m_corpusEnabled = nullptr;
+    QLineEdit *m_corpusDir = nullptr;
+    QLabel *m_corpusStatus = nullptr;
+    QLabel *m_corpusFeedback = nullptr;
+    QLineEdit *m_corpusScene = nullptr;
+    QLineEdit *m_corpusLineText = nullptr;
+    QLineEdit *m_corpusQuestion = nullptr;
+    QComboBox *m_corpusCategory = nullptr;
+    QLineEdit *m_corpusAnswer0 = nullptr;
+    QLineEdit *m_corpusAnswer1 = nullptr;
+    QLineEdit *m_corpusAnswer2 = nullptr;
 
     // P8：预设对话 + 彩云天气（docs/DIALOGUE.md §4）
     QCheckBox *m_dialogueEnabled = nullptr;

@@ -128,13 +128,56 @@ std::size_t DialogueService::loadFromText(const std::string &content)
 
 std::size_t DialogueService::loadBundled()
 {
-    QFile file(QStringLiteral(":/lines/dialogue.txt"));
-    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qWarning() << "[DialogueService] 预设对话语料缺失，问答功能降级为不可用:"
-                   << file.fileName();
-        return 0;
+    // EX10：内置语料改为 JSON（qrc），解析与校验统一由 CorpusLoader 负责。
+    const CorpusLoadResult bundled = CorpusLoader::loadBuiltin();
+    for (const QString &warning : bundled.warnings) {
+        qWarning() << "[DialogueService] 内置语料告警:" << warning;
     }
-    return loadFromText(file.readAll().toStdString());
+
+    m_table.clear();
+    m_options.clear();
+    m_recentRandomIds.clear();
+
+    const std::size_t count = applyQuestions(bundled.questions, nullptr);
+    if (count == 0) {
+        qWarning() << "[DialogueService] 预设对话语料为空或格式不合法，问答功能降级为不可用";
+    }
+    return count;
+}
+
+std::size_t DialogueService::applyCorpus(const CorpusLoadResult &corpus, QStringList *warnings)
+{
+    return applyQuestions(corpus.questions, warnings);
+}
+
+std::size_t DialogueService::applyQuestions(const QVector<CorpusQuestion> &questions,
+                                            QStringList *warnings)
+{
+    std::size_t added = 0;
+    for (const CorpusQuestion &question : questions) {
+        const std::string id = question.id.toStdString();
+        if (!m_table.addQuestion(id, question.category.toStdString(),
+                                 question.question.toStdString())) {
+            if (warnings != nullptr) {
+                warnings->append(QStringLiteral("问答 id 重复或类别非法，已跳过：%1")
+                                     .arg(question.id));
+            }
+            continue;
+        }
+        ++added;
+
+        for (const CorpusAnswer &answer : question.answers) {
+            const std::string slot = answer.slot.toStdString();
+            for (const QString &text : answer.texts) {
+                m_table.appendAnswer(id, slot, text.toStdString());
+                // 回答经 LineTable 输出文字：dialogue.<id>.<slot>
+                if (m_lines != nullptr) {
+                    m_lines->addLine(core::dialogueSceneKey(id, slot), text.toStdString());
+                }
+            }
+        }
+    }
+    return added;
 }
 
 void DialogueService::start()

@@ -29,9 +29,10 @@ set_tests_properties(test_state_machine PROPERTIES TIMEOUT 60)
 
 # 台词表：解析 + 取用 + 「真实语料覆盖状态机输出场景」的一致性校验
 qt_add_executable(test_line_table tests/test_line_table.cpp)
-target_link_libraries(test_line_table PRIVATE whalepet_core Qt6::Test)
+# EX10：语料迁移为 JSON 后，测试改用 CorpusLoader（whalepet_view），路径宏改为 CORPUS_DIR
+target_link_libraries(test_line_table PRIVATE whalepet_view Qt6::Test)
 target_compile_definitions(test_line_table PRIVATE
-    "WHALEPET_LINES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/lines\"")
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
 add_test(NAME test_line_table COMMAND test_line_table -o -,txt)
 set_tests_properties(test_line_table PROPERTIES TIMEOUT 60)
 
@@ -57,7 +58,7 @@ set_tests_properties(test_content PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
 qt_add_executable(test_chat tests/test_chat.cpp)
 target_link_libraries(test_chat PRIVATE whalepet_view Qt6::Test)
 target_compile_definitions(test_chat PRIVATE
-    "WHALEPET_LINES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/lines\"")
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
 add_test(NAME test_chat COMMAND test_chat -o -,txt)
 set_tests_properties(test_chat PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
 
@@ -84,11 +85,11 @@ set_tests_properties(test_minesweeper PROPERTIES TIMEOUT 60)
 # 小游戏：鲸鱼娘找小猫纯逻辑（物体表与地图解析 / 移动与撞墙 / 物体交互与消费 / 场景切换 /
 # 通关判定与结算折算）
 qt_add_executable(test_kitten tests/test_kitten.cpp)
-target_link_libraries(test_kitten PRIVATE whalepet_core Qt6::Test)
+target_link_libraries(test_kitten PRIVATE whalepet_view Qt6::Test)
 # 随包资源目录：校验真实地图可达性与台词覆盖（与运行期 qrc 同源文件）
 target_compile_definitions(test_kitten PRIVATE
     "WHALEPET_MAPS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/maps\""
-    "WHALEPET_LINES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/lines\"")
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
 add_test(NAME test_kitten COMMAND test_kitten -o -,txt)
 set_tests_properties(test_kitten PROPERTIES TIMEOUT 60)
 
@@ -103,12 +104,18 @@ set_tests_properties(test_chess PROPERTIES TIMEOUT 60)
 # 漏接与连击 / 漏接白饭无害 / 接白饭立即结束与危险态 / 达成目标通关与 perfect /
 # 时限三档判定 / 接取区移动夹取 / 结算折算 / 随包台词与结束立绘自洽）
 qt_add_executable(test_tokencatch tests/test_tokencatch.cpp)
-target_link_libraries(test_tokencatch PRIVATE whalepet_core Qt6::Test)
-# 随包语料目录：校验 assets/lines/tokencatch.txt 覆盖视图用到的全部场景 key
+target_link_libraries(test_tokencatch PRIVATE whalepet_view Qt6::Test)
+# 随包语料目录：校验 tokencatch.* 场景在 JSON 语料中都有候选
 target_compile_definitions(test_tokencatch PRIVATE
-    "WHALEPET_LINES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/lines\"")
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
 add_test(NAME test_tokencatch COMMAND test_tokencatch -o -,txt)
 set_tests_properties(test_tokencatch PROPERTIES TIMEOUT 60)
+
+# EX11：房间舞台纯逻辑（可行走梯形夹取 / 纵深缩放 / 角色矩形 / 逐帧动画帧索引）+ 真实窗口拖拽守卫
+qt_add_executable(test_room tests/test_room.cpp)
+target_link_libraries(test_room PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_room COMMAND test_room -o -,txt)
+set_tests_properties(test_room PROPERTIES TIMEOUT 60)
 
 # 立绘资源与加载策略（路径 A）：93 张全部通过「格式白名单 + 尺寸必须 256x256」/
 # 闸门拒绝用例（尺寸 / 格式 / 缺失 / 损坏）/ 预载分档一致性 / LRU 容量与逐出 /
@@ -363,3 +370,53 @@ target_compile_definitions(test_study PRIVATE
     "WHALEPET_BLOCKS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/python/blocks\"")
 add_test(NAME test_study COMMAND test_study -o -,txt)
 set_tests_properties(test_study PROPERTIES TIMEOUT 60)
+
+# ---------------------------------------------------------------------------
+# P12：运行期可观测性 + 文档一致性门禁（docs/PERFORMANCE.md）
+# ---------------------------------------------------------------------------
+#   * test_observability：StartupTrace 分点单调 / 只保留首次；PetController tick
+#     统计累计与 start() 归零；tickMeasured 信号；全部走进程内单调时钟。
+#   * test_docs_consistency：把文档里的计数（立绘 / 成就 / 小游戏 / 语料 / 立绘池 /
+#     测试目标数 / 版本号 / qss 焦点态）与代码与 cmake 的唯一真源绑成可失败断言。
+#     路径经编译期宏注入（与 WHALEPET_CORPUS_DIR 等既有范式一致），未定义时跳过。
+qt_add_executable(test_observability tests/test_observability.cpp)
+target_link_libraries(test_observability PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_observability COMMAND test_observability -o -,txt)
+set_tests_properties(test_observability PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+qt_add_executable(test_docs_consistency tests/test_docs_consistency.cpp)
+target_link_libraries(test_docs_consistency PRIVATE whalepet_view Qt6::Test)
+target_compile_definitions(test_docs_consistency PRIVATE
+    "WHALEPET_DOCS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/docs\""
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\""
+    "WHALEPET_CMAKE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/cmake\""
+    "WHALEPET_SOURCE_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
+add_test(NAME test_docs_consistency COMMAND test_docs_consistency -o -,txt)
+set_tests_properties(test_docs_consistency PROPERTIES TIMEOUT 60)
+
+# ---------------------------------------------------------------------------
+# EX9：界面与交互优化（悬停 / 双击 / 气泡点击 / 提醒仲裁）
+# ---------------------------------------------------------------------------
+#   * PoseView 悬停微反应（抬起与回落）；
+#   * 状态机 DoubleClick → wink + click.double（纯逻辑）；
+#   * SpeechBubble 跳过打字、非法设置值忽略；
+#   * ReminderCoordinator：优先级让位 / 占用到期 / 同类间隔 / 不排队 / pending 过期。
+qt_add_executable(test_interaction tests/test_interaction.cpp)
+target_link_libraries(test_interaction PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_interaction COMMAND test_interaction -o -,txt)
+set_tests_properties(test_interaction PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# ---------------------------------------------------------------------------
+# EX10：外部语料库（JSON 格式 / 目录遍历规则 / 合并语义 / 容错 / 图形化输入）
+# ---------------------------------------------------------------------------
+#   * parseDocument：format/version/entries 校验，line 与 dialogue 的字段规范；
+#   * loadDirectory：根目录 + 2 层子目录、隐藏目录跳过、按相对路径排序、
+#     坏文件隔离（单个失败不影响其它）、重复问答 id 保留首次；
+#   * appendEntry / importFile：图形化输入的落盘语义（追加、绝不覆盖）；
+#   * 与内置语料合并：外部只追加，不删除内置条目。
+qt_add_executable(test_corpus tests/test_corpus.cpp)
+target_link_libraries(test_corpus PRIVATE whalepet_view Qt6::Test)
+target_compile_definitions(test_corpus PRIVATE
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
+add_test(NAME test_corpus COMMAND test_corpus -o -,txt)
+set_tests_properties(test_corpus PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)

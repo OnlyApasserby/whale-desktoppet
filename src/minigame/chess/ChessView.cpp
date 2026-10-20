@@ -1,5 +1,6 @@
 #include "minigame/chess/ChessView.h"
 
+#include "minigame/MiniGameHints.h" // EX9（B8）：操作提示唯一真源
 #include "minigame/chess/UciEngine.h"
 #include "model/Database.h"
 #include "model/SettingsData.h"
@@ -13,7 +14,9 @@
 #include <QFileInfo>
 #include <QGridLayout>
 #include <QHBoxLayout>
+#include <QHideEvent>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLayoutItem>
 #include <QLineEdit>
@@ -76,6 +79,8 @@ ChessBoardWidget::ChessBoardWidget(QWidget *parent)
 {
     setObjectName(QStringLiteral("ChessBoard")); // 供全局样式表定位棋盘
     setMouseTracking(true);                      // 拖动 / 悬停都需要 move 事件
+    // EX9：棋盘可接受键盘焦点（Tab）——方向键移动光标、Enter 选中 / 落子
+    setFocusPolicy(Qt::StrongFocus);
     m_grid = new QGridLayout(this);
     m_grid->setContentsMargins(0, 0, 0, 0);
     m_grid->setSpacing(2);
@@ -175,6 +180,103 @@ void ChessBoardWidget::clearSelectionInternal()
 {
     m_selected = -1;
     m_targets.clear();
+}
+
+// ---------------------------------------------------------------------------
+// EX9：键盘走子（与鼠标语义等价，不改变鼠标路径）
+// ---------------------------------------------------------------------------
+
+void ChessBoardWidget::ensureCursor()
+{
+    if (m_cursor >= 0) {
+        return;
+    }
+    // 首次按键落在己方兵线：白方 e2（12）/ 黑方 e7（52）；朝向只影响屏幕方向
+    m_cursor = m_flipped ? 52 : 12;
+    refresh();
+}
+
+void ChessBoardWidget::moveCursor(int dx, int dy)
+{
+    ensureCursor();
+    const int file = qBound(0, (m_cursor % 8) + dx, 7);
+    // 方向键按**屏幕方向**：Up = 朝对手底线（未翻转时 rank 递增，翻转后递减）
+    const int rankStep = m_flipped ? -dy : dy;
+    const int rank = qBound(0, (m_cursor / 8) + rankStep, 7);
+    const int next = rank * 8 + file;
+    if (next == m_cursor) {
+        return;
+    }
+    const int previous = m_cursor;
+    m_cursor = next;
+    applyCell(previous); // 只重绘两格，避免每次移动全盘 repolish
+    applyCell(next);
+}
+
+void ChessBoardWidget::activateCursor()
+{
+    ensureCursor();
+    if (m_selected < 0) {
+        if (isMovablePiece(m_cursor)) {
+            select(m_cursor);
+        }
+        return;
+    }
+    if (m_cursor == m_selected) {
+        clearSelectionInternal(); // 再按一次 = 取消选中（与鼠标「再点已选棋子」一致）
+        refresh();
+        return;
+    }
+    if (m_targets.contains(m_cursor)) {
+        const int from = m_selected;
+        const int to = m_cursor;
+        clearSelectionInternal();
+        refresh();
+        emit moveRequested(from, to);
+        return;
+    }
+    if (isMovablePiece(m_cursor)) {
+        select(m_cursor); // 改选另一颗己方棋子
+        return;
+    }
+    clearSelectionInternal();
+    refresh();
+}
+
+void ChessBoardWidget::keyPressEvent(QKeyEvent *event)
+{
+    if (!m_interactive || m_game == nullptr) {
+        QWidget::keyPressEvent(event);
+        return;
+    }
+    switch (event->key()) {
+    case Qt::Key_Left:
+        moveCursor(-1, 0);
+        break;
+    case Qt::Key_Right:
+        moveCursor(1, 0);
+        break;
+    case Qt::Key_Up:
+        moveCursor(0, 1);
+        break;
+    case Qt::Key_Down:
+        moveCursor(0, -1);
+        break;
+    case Qt::Key_Return:
+    case Qt::Key_Enter:
+    case Qt::Key_Space:
+        activateCursor();
+        break;
+    case Qt::Key_Escape:
+        m_cursor = -1;
+        clearSelectionInternal();
+        refresh();
+        break;
+    default:
+        QWidget::keyPressEvent(event);
+        return;
+    }
+    event->accept();
 }
 
 QRect ChessBoardWidget::cellGeometry(int index) const
@@ -453,6 +555,11 @@ void ChessBoardWidget::applyCell(int index)
         btn->setProperty("moveHint", hint);
         changed = true;
     }
+    // EX9：键盘光标（虚线框；与选中 / 落点提示叠加显示）
+    if (btn->property("kbdCursor").toBool() != (index == m_cursor)) {
+        btn->setProperty("kbdCursor", index == m_cursor);
+        changed = true;
+    }
     if (changed) {
         btn->style()->unpolish(btn);
         btn->style()->polish(btn);
@@ -478,6 +585,7 @@ ChessView::ChessView(const MiniGameContext &ctx, QWidget *parent)
             [](const QString &line) { qDebug() << "[chess/engine]" << line; });
 
     m_board = new ChessBoardWidget(this);
+    m_board->setToolTip(miniGameControlsHint(QStringLiteral("chess"))); // EX9（B8）
     m_board->setGame(&m_game);
     connect(m_board, &ChessBoardWidget::moveRequested, this, &ChessView::onMoveRequested);
 
@@ -488,16 +596,36 @@ ChessView::ChessView(const MiniGameContext &ctx, QWidget *parent)
         updateStatus();
     });
 
-    m_rewardLabel = new QLabel(this);
-    m_rewardLabel->setWordWrap(true);
-
     auto *root = new QVBoxLayout(this);
     root->addWidget(buildConfigBar());
     root->addWidget(m_board, 0, Qt::AlignHCenter);
     root->addWidget(buildStatusBar());
-    root->addWidget(m_rewardLabel);
+    root->addWidget(rewardLabel()); // EX9（B8）：统一结算文案控件（基类提供）
 
     reload();
+}
+
+// EX9（B8）：与接 Token 对齐 —— 隐藏暂停计时、显示续计（引擎思考期间同样暂停，
+// 恢复后由引擎 bestmove 正常推进，不影响对局）。
+void ChessView::showEvent(QShowEvent *event)
+{
+    MiniGameView::showEvent(event);
+    if (m_timerPaused) {
+        m_timerPaused = false;
+        if (!m_finished) {
+            m_timerRunning = true;
+            m_timer->start();
+        }
+    }
+}
+
+void ChessView::hideEvent(QHideEvent *event)
+{
+    MiniGameView::hideEvent(event);
+    if (m_timer->isActive()) {
+        m_timer->stop();
+        m_timerPaused = true;
+    }
 }
 
 ChessView::~ChessView() = default;
@@ -654,12 +782,7 @@ void ChessView::reload()
     startNewGame();
 }
 
-void ChessView::setRewardText(const QString &text)
-{
-    if (m_rewardLabel != nullptr) {
-        m_rewardLabel->setText(text);
-    }
-}
+// EX9（B8）：setRewardText 由基类统一实现（写入 rewardLabel()），此处不再覆写。
 
 // 陪玩自描述（EX4）：把象棋的私有状态折算为**中立的** GameSnapshot（危险 = 被将军）。
 bool ChessView::companionSnapshot(core::GameSnapshot *out) const
