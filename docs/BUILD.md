@@ -197,7 +197,7 @@ cmake --build build-debug --parallel
 ```powershell
 # 前置：build 已配置并完成 Release 构建（Release 产物落 build/Release/，含 PDB）
 powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
-    -AppName WhalePet -Version 0.3.0
+    -AppName WhalePet -Version 0.4.0
 ```
 
 流程（`scripts/package-release.ps1`）：

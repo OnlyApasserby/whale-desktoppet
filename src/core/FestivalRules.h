@@ -10,7 +10,7 @@
 //   | 中秋 | 农历八月十五（表驱动，逐年补充） | `festival-mid-autumn` | dsh-whale-state-festival-mid-autumn.webp |
 //   | 万圣节 | 公历 10-31 | `festival-halloween` | dsh-whale-state-festival-halloween.webp |
 //   | 圣诞节 | 公历 12-25 | `festival-christmas` | dsh-whale-state-festival-christmas.webp |
-//   | 情人节 | 公历 02-14 | `valentine`（资产名**不带** festival- 前缀） | dsh-whale-state-valentine.webp |
+//   | 情人节 | 公历 02-14 | `festival-valentine` | dsh-whale-state-festival-valentine.webp |
 //
 // 口径说明：
 //   * 以**本地时区**的自然日为准（与 `core::dayKey` 同族，见 Calendar.h）；
@@ -69,7 +69,7 @@ inline const char *festivalPoseOf(std::int64_t nowMs)
         return "festival-christmas";
     }
     if (month == 2 && day == 14) {
-        return "valentine";
+        return "festival-valentine";
     }
     return nullptr;
 }

@@ -395,7 +395,7 @@ void StateMachineTest::festivalSwapsRestingPoses()
     QCOMPARE(QString::fromLatin1(core::festivalPoseOf(localNoonMs(2030, 12, 25))),
              QStringLiteral("festival-christmas"));
     QCOMPARE(QString::fromLatin1(core::festivalPoseOf(localNoonMs(2029, 2, 14))),
-             QStringLiteral("valentine"));
+             QStringLiteral("festival-valentine"));
 }
 
 void StateMachineTest::festivalCoversAllFiveDays()
@@ -408,7 +408,7 @@ void StateMachineTest::festivalCoversAllFiveDays()
     const Case cases[] = {
         {2026, 10, 31, "festival-halloween"},
         {2026, 12, 25, "festival-christmas"},
-        {2026, 2, 14, "valentine"},
+        {2026, 2, 14, "festival-valentine"},
         {2026, 2, 17, "festival-spring"},      // 春节（农历，表驱动）
         {2026, 9, 25, "festival-mid-autumn"},  // 中秋（农历，表驱动）
         {2027, 2, 6, "festival-spring"},
@@ -506,7 +506,7 @@ void StateMachineTest::usedPosesExist()
         "levelup", "achievement", "success", "meme-omg",
         // 静息换装（5 个节日）
         "festival-spring", "festival-mid-autumn", "festival-halloween",
-        "festival-christmas", "valentine",
+        "festival-christmas", "festival-valentine",
         // P8：时段常驻立绘 + 编程常驻 + 工作立绘池
         "night", "daily-pajama", "running",
         "work-boss", "work-celebrate", "work-deadline", "work-debug", "work-deploy",

@@ -89,6 +89,8 @@ const char *const kKeyBubbleTtlMs = "bubble_ttl_ms";
 // EX10：外部语料库（JSON 目录）
 const char *const kKeyCorpusExternalEnabled = "corpus_external_enabled";
 const char *const kKeyCorpusDir = "corpus_dir";
+// EX12：运行日志级别（debug / info / warning / error；docs/PERFORMANCE.md M9 同期落地）
+const char *const kKeyLogLevel = "log_level";
 
 } // namespace
 
@@ -170,6 +172,8 @@ bool SettingsRepo::load(SettingsData &out) const
     // EX10：外部语料库（缺省即默认：关 / 空目录）
     s.corpusExternalEnabled = ext.value(QLatin1String(kKeyCorpusExternalEnabled)).toBool(false);
     s.corpusDir = ext.value(QLatin1String(kKeyCorpusDir)).toString();
+    // EX12：日志级别（缺省即默认 info；非法值由 applog::levelFromKey 回落）
+    s.logLevel = ext.value(QLatin1String(kKeyLogLevel)).toString(QStringLiteral("info"));
 
     out = s;
     return true;
@@ -220,6 +224,7 @@ bool SettingsRepo::save(const SettingsData &in)
     ext.insert(QLatin1String(kKeyBubbleTtlMs), in.bubbleTtlMs);
     ext.insert(QLatin1String(kKeyCorpusExternalEnabled), in.corpusExternalEnabled);
     ext.insert(QLatin1String(kKeyCorpusDir), in.corpusDir);
+    ext.insert(QLatin1String(kKeyLogLevel), in.logLevel);
     const QString extText = QString::fromUtf8(QJsonDocument(ext).toJson(QJsonDocument::Compact));
 
     QSqlQuery q(m_db->db());

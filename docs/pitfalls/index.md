@@ -33,7 +33,8 @@
 | EX9 | [`ex9/`](ex9/) | 1 | `P-115` |
 | P13 | [`p13/`](p13/) | 1 | `P-116` |
 | EX11 | [`ex11/`](ex11/) | 1 | `P-117` |
-| **合计** |  | **117** |  |
+| EX12 | [`ex12/`](ex12/) | 4 | `P-118` … `P-121` |
+| **合计** |  | **121** |  |
 
 ## 一、按阶段索引
 
@@ -407,6 +408,15 @@
 ---
 
 ---
+
+### EX12 · 踩坑记录 · EX12（优化收口：poses 索引治理 / 生成器 / 审计 / 门禁）（2 条）
+
+| 序号 | 原编号 | 标题 | 文件 |
+|---|---|---|---|
+| **P-118** | `TRAP-EX12-001` | 生成器统一写 LF，导致 CRLF 工作副本出现「假全文件改写」 | [`P-118-generator-line-ending-drift.md`](ex12/P-118-generator-line-ending-drift.md) |
+| **P-119** | `TRAP-EX12-002` | 同一索引语义在三处实现不一致（peek 场景名推导 / refs 相对路径） | [`P-119-index-semantics-three-places.md`](ex12/P-119-index-semantics-three-places.md) |
+| **P-120** | `TRAP-EX12-003` | `test_context_http_security` 偶发失败（未复现，登记观察） | [`P-120-http-security-test-intermittent.md`](ex12/P-120-http-security-test-intermittent.md) |
+| **P-121** | `TRAP-EX12-004` | 用 `--version` 探测 GUI 程序会真的跑起桌宠并锁住 exe（LNK1104） | [`P-121-gui-exe-probe-locks-binary.md`](ex12/P-121-gui-exe-probe-locks-binary.md) |
 
 ## 待人工验收项（非踩坑，登记备查）
 

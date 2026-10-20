@@ -5,6 +5,11 @@
 #include "view/AssetsResource.h"
 
 #include <QDebug>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
 #include <QTimer>
 #include <limits>
 
@@ -100,9 +105,53 @@ PoseLibrary::PoseLibrary(QObject *parent)
     for (int i = 0; i < core::kPoseCount; ++i) {
         m_allKeys.append(QString::fromUtf8(core::kPoses[i].key));
     }
+    // 档位真源 = poses.json（A1 索引）；索引缺失/损坏时回退代码内白名单并告警，
+    // 保证「资源缺一份 JSON 也不至于不预载」——降级可观测（见 docs/POSE-ASSETS.md）。
+    QStringList declaredCore;
+    QStringList declaredWarm;
+    m_tierFromIndex = loadTierIndex(declaredCore, declaredWarm);
+    if (!m_tierFromIndex) {
+        declaredCore = coreKeys();
+        declaredWarm = warmKeys();
+        qWarning() << "[PoseLibrary] poses.json 索引不可用，回退代码内档位白名单"
+                   << "(core/warm 声明值)";
+    }
     // 档位过滤在构造期完成一次：未登记的 pose 退化为按需加载（不崩、不静默缺图）
-    m_core = sanitizeTier(coreKeys(), "core");
-    m_warm = sanitizeTier(warmKeys(), "warm");
+    m_core = sanitizeTier(declaredCore, "core");
+    m_warm = sanitizeTier(declaredWarm, "warm");
+}
+
+bool PoseLibrary::loadTierIndex(QStringList &core, QStringList &warm)
+{
+    // qrc 挂在静态库上：读资源前必须显式初始化（幂等，见 AssetsResource.h）
+    whalepetInitAssetsResource();
+    QFile file(QStringLiteral(":/poses/poses.json"));
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+    QJsonParseError error{};
+    const QJsonDocument doc = QJsonDocument::fromJson(file.readAll(), &error);
+    if (error.error != QJsonParseError::NoError || !doc.isObject()) {
+        qWarning() << "[PoseLibrary] poses.json 解析失败:" << error.errorString()
+                   << "offset" << error.offset;
+        return false;
+    }
+    const QJsonArray poses = doc.object().value(QStringLiteral("poses")).toArray();
+    for (const QJsonValue &value : poses) {
+        const QJsonObject entry = value.toObject();
+        const QString key = entry.value(QStringLiteral("key")).toString();
+        const QString tier = entry.value(QStringLiteral("preload")).toString();
+        if (key.isEmpty()) {
+            continue;
+        }
+        if (tier == QLatin1String("core")) {
+            core.append(key);
+        } else if (tier == QLatin1String("warm")) {
+            warm.append(key);
+        }
+    }
+    // core 为空说明索引结构不对（例如字段改名），按不可用处理，走兜底
+    return !core.isEmpty();
 }
 
 QStringList PoseLibrary::sanitizeTier(const QStringList &declared, const char *tierName) const
@@ -165,15 +214,38 @@ bool PoseLibrary::ensureLoaded(const QString &key)
     if (key.isEmpty()) {
         return false;
     }
+    ++m_fetch.requests;
     if (m_cache.contains(key)) {
+        ++m_fetch.hits;
         m_cache[key].lastUsed = ++m_useCounter;
         return true;
     }
     if (m_failed.contains(key)) {
+        ++m_fetch.negativeHits;
         return false; // 负缓存命中：不再解码、不再告警
     }
+    ++m_fetch.misses;
     loadOne(key);
-    return m_cache.contains(key);
+    const bool ok = m_cache.contains(key);
+    if (!ok) {
+        ++m_fetch.decodeFails;
+    }
+    // 每 200 次显示期请求打一行汇总（照 PetController 的「第 N 次」范式，避免刷屏）
+    if (m_fetch.requests == 200) {
+        qInfo().noquote() << QStringLiteral("[PoseLibrary] M9 命中率: hits=%1 misses=%2 rate=%3%")
+                                 .arg(m_fetch.hits)
+                                 .arg(m_fetch.misses)
+                                 .arg(QString::number(hitRate() * 100.0, 'f', 1));
+    }
+    return ok;
+}
+
+qreal PoseLibrary::hitRate() const
+{
+    if (m_fetch.requests == 0) {
+        return 0.0;
+    }
+    return static_cast<qreal>(m_fetch.hits) / static_cast<qreal>(m_fetch.requests);
 }
 
 void PoseLibrary::setCapacity(int newCapacity)

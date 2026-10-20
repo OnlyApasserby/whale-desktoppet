@@ -16,9 +16,13 @@
   （`ach_id`）、**`quests`**（`quest_id`）、**`signin`**（`day_index`）用各自的业务主键。
   时间统一用 **Unix 毫秒（INTEGER）**。
 - 单例状态表用 `id = 1` 固定行。
-- 建表脚本与迁移按 `meta.schema_version` 管理（当前 `1`）。
+- 建表脚本与迁移按 `meta.schema_version` 管理（当前 **`2`**）：
+  - **v1**（P3）：9 张表；**v2**（EX12 / A5）：仅新增索引 `idx_bond_diary_kind_detail_ts`。
+  - **建表 DDL 不再每次启动都跑**：`Schema::migrate` 只在「库版本落后 **或** 9 张表不全」时执行建表，
+    同版本重复启动跳过（旧版每次启动白跑 9 条 `CREATE TABLE IF NOT EXISTS`）。
+    表不全判定用 `sqlite_master` 一次 COUNT，避免手工删表后运行期才炸。
 - **`meta` 承接的键**（表结构不变，均属元信息）：
-  - `schema_version`：当前 `1`。
+  - `schema_version`：当前 `2`。
   - `last_signin_day`：最近一次每日签到的自然日 key（`YYYY-M-D`，**月/日不补零**，沿用 whale `dayKey`）；
     空串 = 从未签到。跨天连续签到判定只用这一个键 + `pet_state.streak_days`（见 `ROADMAP-P3-Fin.md` §4）。
   - **其余键**（成就/小游戏统计与记账）：`stat.*` 计数器、`stat.mg_day`、`app.last_seen_ms`、
@@ -120,6 +124,15 @@
 > （`src/model/Schema.cpp` 的注释即指向本节）。
 > CRUD 在 `src/model/HotwordRepo.{h,cpp}`；匹配规则在 `core::ChatRules::matchKeyword`（纯逻辑），
 > Repo 不做任何匹配判定。详见 `CHAT.md` §4。
+
+### 3.10 索引（v2，EX12 / A5）
+| 索引 | 表 | 列 | 依据 |
+|---|---|---|---|
+| `idx_bond_diary_kind_detail_ts` | `bond_diary` | `(kind, detail, ts_ms)` | `DiaryRepo::appendDaily` 写入前执行 `COUNT(*) WHERE kind=? AND detail=? AND ts_ms>=? AND ts_ms<?` 做同类同日去重，无索引时全表扫描，且位于任务 / 签到 / 成就完成等交互路径 |
+
+> 其余表**明确不加索引**：`settings` / `pet_state` 是单行主键，`quests` 3 行、`signin` 7 行、
+> `achievements` 39 行，规模太小，加索引只会增加写膨胀。`hotwords.word` 已有 `UNIQUE` 隐含索引。
+> DDL 定义在 `Schema::statementsIndexes()`（幂等 `CREATE INDEX IF NOT EXISTS`，老库 `from=1` 时补建）。
 
 ## 4. 访问层
 

@@ -3,11 +3,14 @@
 #include <QFile>
 #include <QGuiApplication>
 #include <QIcon>
+#include <QStandardPaths>
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleHints>
 
+#include "common/AppLog.h"
 #include "common/StartupTrace.h"
+#include "model/DataPaths.h"
 #include "view/AssetsResource.h"
 #include "view/PetWindow.h"
 
@@ -66,6 +69,19 @@ int main(int argc, char *argv[])
     // P12 冷启动分点（docs/PERFORMANCE.md M12）：秒表在静态初始化期启动，
     // 因此本点包含 Qt 应用对象与平台插件初始化耗时。
     whalepet::startupMark("app-created");
+
+    // EX12：日志落盘。必须在 PetWindow 构造之前安装，才能捕获构造期告警；
+    // 数据目录解析与 Database 同源（安装目录 data/ → 用户目录 → 内存），
+    // 内存模式下退回用户目录，保证日志总能落盘。
+    {
+        const whalepet::model::DataLocation location = whalepet::model::DataPaths::resolve();
+        QString logRoot = location.directory;
+        if (logRoot.isEmpty()) {
+            logRoot = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        }
+        whalepet::applog::install(logRoot);
+        whalepet::startupMark("logging-ready");
+    }
 
     // 托盘常驻：关闭窗口不应退出进程，退出统一走菜单/托盘。
     QApplication::setQuitOnLastWindowClosed(false);

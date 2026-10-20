@@ -34,7 +34,7 @@
 
 | 知识点 | 项目中的实例 | 掌握标准 |
 |---|---|---|
-| `project()` 与语言声明 | `project(WhalePet VERSION 0.3.0 LANGUAGES CXX)` | 能解释为什么 CMake 要求 `project()` 是顶层字面调用 |
+| `project()` 与语言声明 | `project(WhalePet VERSION 0.4.0 LANGUAGES CXX)` | 能解释为什么 CMake 要求 `project()` 是顶层字面调用 |
 | `include()` vs `add_subdirectory()` | 顶层文件头部注释的完整论证 | 能说出两者变量作用域的差异及本项目取舍理由 |
 | target 与传递依赖 | `whalepet_view` PUBLIC 链接 core/model/platform/plugin/contextapi | 能解释测试目标为何能直接构造 `Win32DesktopObserver` 等类型 |
 | `qt_add_library` / `qt_standard_project_setup` | `cmake/Libraries.cmake` | 知道 Qt6 对 CMake 的扩展点 |

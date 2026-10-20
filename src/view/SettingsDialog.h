@@ -136,6 +136,9 @@ private:
     QSpinBox *m_bubbleStreamMs = nullptr;
     QSpinBox *m_bubbleTtlMs = nullptr;
 
+    // EX12：运行日志级别（debug / info / warning / error）
+    QComboBox *m_logLevel = nullptr;
+
     // EX10 语料库
     QCheckBox *m_corpusEnabled = nullptr;
     QLineEdit *m_corpusDir = nullptr;

@@ -16,9 +16,9 @@
 | `release.md` | **发布记录**（唯一台账）：版本号、免安装版 / NSIS 安装版产物名与路径、与 `references/` 协议检测结论的关联、待确认项 | 随每次发布维护 |
 | `STATE-MACHINE.md` | 状态机设计（移植 whale `core.js`） | ✅ 已完成 |
 | `PRESENTATION.md` | 立绘资产、静态立绘 + 程序化动效、窗口与交互表现 | ✅ 已完成 |
-| [`PERFORMANCE.md`](PERFORMANCE.md) | **性能基线表（唯一口径）**：M1~M15 指标与阈值、采样规则（多次取稳态 / 固定条件 / 单调时钟）、M12 冷启动分点与 M13 tick 耗时的采集步骤、外部采样脚本、旧内存基线冲突裁决 | ✅ 已建立（P12，2026-10-19） |
+| [`PERFORMANCE.md`](PERFORMANCE.md) | **性能基线表（唯一口径）**：M1~M17 指标与阈值（含 M9 预载命中率、M16 帧唤醒次数、M17 拖动合并率）、采样规则（多次取稳态 / 固定条件 / 单调时钟）、M12 冷启动分点与 M13 tick 耗时的采集步骤、外部采样脚本、旧内存基线冲突裁决 | ✅ 已建立（P12，2026-10-19；EX12 扩至 M17） |
 | [`CORPUS.md`](CORPUS.md) | **语料库（唯一真源）**：JSON 数据结构（`line` / `dialogue`）、目录遍历与合并规则、限额与容错、设置页图形化接入的交互与范围、迁移记录与门禁 | ✅ 已建立（P13，2026-10-20） |
-| `POSE-ASSETS.md` | **poses 资源利用率提升方案**：资源定义/分类/现状（93 张，59.1% 有引用）、根因分析（R1–R6）、优化策略（唯一索引 `poses.json` + 生成器 + 门禁测试 + 预载分档 + 命名规范 + 审查机制）、量化指标（M1–M11）、四阶段实施（A–D）与责任分工、与上游 `dsh-whale-musume` 对标评估 | 🟡 **阶段 B（路径 A）已落地**：按需加载 + LRU 容量上限 + 负缓存 + **严格图片限制（尺寸必须 256×256、仅 Qt 原生支持格式）**；阶段 A 部分（门禁测试已落地，`poses.json` 索引未做）、C/D 未开始 |
+| `POSE-ASSETS.md` | **poses 资源利用率提升方案**：资源定义/分类/现状、根因分析（R1–R6）、优化策略（唯一索引 `poses.json` + 生成器 + 门禁测试 + 预载分档 + 命名规范 + 审查机制）、量化指标（M1–M11）、四阶段实施（A–D）与责任分工、与上游 `dsh-whale-musume` 对标评估 | ✅ **A/B/C 已落地（2026-10-20）**：`poses.json` 唯一真源 + `tools/gen_pose_names.py` 生成器 + `tools/audit_poses.py` 审计 + A1~A9 门禁；档位由索引 `preload` 驱动（代码白名单降为兜底）；5 张资产命名归族（NC 100%）；M1/M5/M6 = 100%、M7 = 0。**D 仅剩季度审计报告**；D4/D5 已裁决「不退役」 |
 | `DATA-MODEL.md` | SQLite 表结构、存储路径、版本迁移与降级 | ✅ 已完成 |
 | `GAMEPLAY.md` | 养成系统（心情/好感/饱食/等级/成就/任务/签到/羁绊/日记） | ✅ 已完成 |
 | `CHAT.md` | 梗聊天、台词库组织、关键词表情感知 | ✅ 已完成（P8 起与预设对话并列） |
@@ -356,7 +356,19 @@
        `test_line_table` / `test_chat` / `test_kitten` / `test_tokencatch` / `test_docs_consistency`
        改为读 JSON。**Debug / Release CTest 各 42/42**（既有 41 项零回归）→
        [`ROADMAP-P13.md`](ROADMAP-P13.md)、[`CORPUS.md`](CORPUS.md)。
-      - **P7 交付核查**：P7.2（命名管道 + `whalepet-mcp.exe` 桥接）与 P7.3（`plugins/` DLL 装载）
+     - **EX12（优化收口，2026-10-20）**：① **poses 索引治理**——`assets/poses/poses.json` 唯一真源 +
+       `tools/gen_pose_names.py`（生成 / 漂移检测）+ `tools/audit_poses.py`（M1~M8、refs 回填），
+       预载档位改由索引 `preload` 驱动（代码白名单降为兜底），5 张资产命名归族（`festival-valentine`
+       + 4 张 peek），`test_pose_assets` 扩到 36 例（A1~A9 四方一致性）；
+       ② **M9 预载命中率埋点**（`PoseLibrary::fetchStats()`）；
+       ③ **运行日志落盘 + 级别开关**（`src/common/AppLog.*`，`<数据目录>/logs/whalepet-YYYYMMDD.log`，
+       保留 7 天，设置项 `log_level`）；
+       ④ **数据层 schema v2**：跳过重复建表 + 补 `idx_bond_diary_kind_detail_ts`；
+       ⑤ **A2** 窗口隐藏即停表（M16 帧唤醒统计）+ **A4** 拖动位移 16ms 合并（M17）；
+       ⑥ **M12 冷启动超标裁决为已知缺陷、不修复**（根 `README.md`「已知缺陷」）。
+       **Debug CTest 43/43** → `docs/pitfalls/ex12/`、[`POSE-ASSETS.md`](POSE-ASSETS.md)、
+       [`PERFORMANCE.md`](PERFORMANCE.md)、[`DATA-MODEL.md`](DATA-MODEL.md)。
+     - **P7 交付核查**：P7.2（命名管道 + `whalepet-mcp.exe` 桥接）与 P7.3（`plugins/` DLL 装载）
      均已交付，逐项实现 / 接线 / 打包 / 测试核查见 **`docs/P7-REMAINING-INTERFACES-AUDIT.md`**。
    - **P8（时段常驻立绘 / 工作立绘池 / 预设问答）**：✅ 2026-10-04 完成（**当时** Debug CTest **33/33**；
      当前全套 **37 个目标**）

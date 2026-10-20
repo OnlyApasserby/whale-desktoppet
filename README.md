@@ -3,7 +3,7 @@
 > 基于 **Qt 6 原生底座** 的 Windows 独立桌面宠物：复用「鲸鱼娘」立绘与 whale 的养成 / 梗聊天逻辑，
 > **不依赖任何宿主程序**，双击即用。
 >
-> 当前版本：**0.3.0**
+> 当前版本：**0.4.0**
 
 ---
 
@@ -213,7 +213,7 @@ Release / Debug 各 **36/36 passed**（2026-10-11 实测），
 # 前置：build/ 必须已存在并已完成 Release 构建（脚本不会新建 / 清理 / 切换构建目录）
 #   Release 产物落 build/Release/（含 PDB），调试符号在暂存阶段被清除
 powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
-    -AppName WhalePet -Version 0.3.0
+    -AppName WhalePet -Version 0.4.0
 ```
 
 脚本会：
@@ -251,7 +251,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
 ## 目录结构
 
 ```
-CMakeLists.txt        构建编排入口（project / 版本 / 语言；WhalePet 0.3.0，C++17），具体配置见 cmake/
+CMakeLists.txt        构建编排入口（project / 版本 / 语言；WhalePet 0.4.0，C++17），具体配置见 cmake/
 cmake/                CMake 模块：CompileOptions / QtDependencies / Libraries / OutputLayout /
                      Executables / Tests / PluginExamples（由顶层 include 引入，详见 docs/BUILD.md §4.1）
 CMakePresets.json     Visual Studio x64 Debug / Release 配置预设
@@ -290,7 +290,23 @@ references/      参考项目资料
 
 - 默认写入 **`WhalePet.exe` 同级 `data/whalepet.db`**；
 - 安装目录不可写时降级到用户目录，再不可用则降级为内存库（日志告警，不崩溃）；
+- **运行日志**写在 `<数据目录>/logs/whalepet-YYYYMMDD.log`（按天分文件，保留最近 7 天），
+  级别可在 设置 →「数据与重置」→「日志级别」调整（`debug` / `info` / `warning` / `error`）；
+  无论级别如何，stderr 仍逐行输出（便于 Qt Creator 输出面板查看）；
 - 卸载时可选择**保留**或删除 `data/`（存档）。
+
+---
+
+## 已知缺陷
+
+以下问题**已确认存在但决定不修复**，如实登记以免被误当成「已优化」。度量口径一律以
+`docs/PERFORMANCE.md` 为唯一真源，不接受「感觉更快 / 更慢」的描述。
+
+| # | 缺陷 | 实测与度量口径 | 用户可感知影响 | 状态与原因 |
+|---|---|---|---|---|
+| 1 | **冷启动到首帧超出目标** | 本机 Release 实测中位数 **517 ms**（3 次采样 467 / 768 / 517 ms），目标 < 500 ms。瓶颈是 `PetWindow` 构造占 **72%**（371 / 517 ms，22 个 `setup*` 同步执行）。采集步骤见 `docs/PERFORMANCE.md` §3.1（M12） | 启动后约 0.5 s 才出现立绘；功能与稳定性无影响。0.4.0 发布冒烟另录得**单次 492 ms**（样本数 1，未按 `PERFORMANCE.md` §一 口径 3 次取中位数，仅作趋势观察） | **接受，不修复**（2026-10-20 决策）。修法是「延迟装配」（`docs/NEXT-DIRECTIONS.md` E5），属行为改动、风险大于收益，已关闭该候选 |
+
+> 口径提醒：`test_smoke` 的 0.18 s 是 offscreen 测试进程耗时，**不是**启动耗时，不可引用为性能结论。
 
 ---
 

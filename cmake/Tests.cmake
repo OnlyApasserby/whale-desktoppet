@@ -119,9 +119,16 @@ set_tests_properties(test_room PROPERTIES TIMEOUT 60)
 
 # 立绘资源与加载策略（路径 A）：93 张全部通过「格式白名单 + 尺寸必须 256x256」/
 # 闸门拒绝用例（尺寸 / 格式 / 缺失 / 损坏）/ 预载分档一致性 / LRU 容量与逐出 /
-# 负缓存不重复解码 / 常驻内存 ≤ M3 目标
+# 负缓存不重复解码 / 常驻内存 ≤ M3 目标 / **poses.json 索引三方一致性（A1~A9）**
 qt_add_executable(test_pose_assets tests/test_pose_assets.cpp)
 target_link_libraries(test_pose_assets PRIVATE whalepet_view Qt6::Test)
+# 索引门禁要读磁盘真源与生成物（qrc 只提供运行期副本，无法证明仓库文件未漂移）
+target_compile_definitions(test_pose_assets PRIVATE
+    "WHALEPET_POSES_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/poses\""
+    "WHALEPET_POSES_JSON=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/poses/poses.json\""
+    "WHALEPET_QRC_FILE=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/assets.qrc\""
+    "WHALEPET_POSE_NAMES_H=\"${CMAKE_CURRENT_SOURCE_DIR}/src/core/PoseNames.h\""
+    "WHALEPET_ROOT=\"${CMAKE_CURRENT_SOURCE_DIR}\"")
 add_test(NAME test_pose_assets COMMAND test_pose_assets -o -,txt)
 set_tests_properties(test_pose_assets PROPERTIES TIMEOUT 120 SKIP_RETURN_CODE 77)
 

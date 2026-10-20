@@ -14,9 +14,9 @@
 // 行为等价性：PoseView 在库未命中时本就会按需即时加载单张，故「不预载」只影响
 // 首次显示的一点点解码延迟，不影响正确性。
 //
-// 档位白名单是**代码内的显式声明**，作用是让预载成本与使用频率挂钩；
-// docs/POSE-ASSETS.md S1 规划的 poses.json 索引落地后，白名单改由索引的
-// preload 字段驱动，届时本文件的两个白名单随之退役。
+// 档位**真源是 `assets/poses/poses.json` 的 `preload` 字段**（启动时读 `:/poses/poses.json`）；
+// 代码内的 `coreKeys()` / `warmKeys()` 退化为**兜底**：索引缺失或解析失败时使用，
+// 并打一条告警（`tierFromIndex()` 可观测实际来源，单测断言二者一致）。
 
 #include "view/PoseImageLoader.h"
 
@@ -77,9 +77,27 @@ public:
     int decodedTotal() const { return m_decodedTotal; }
     bool preloadFinished() const { return !m_preloadStarted || m_cursor >= m_pending.size(); }
 
-    // 档位**声明值**（未经「是否已登记」过滤），供单测校验其全部存在于 core::kPoses
+    // ---- M9 预载命中率（显示期请求统计，docs/PERFORMANCE.md M9）----
+    // 统计点是 ensureLoaded()：它只被显示路径（PoseView::loadSourcePixmap）调用，
+    // 预载走 loadOne() 不经过这里，因此 hits/requests 正是「显示时已在缓存」的比例。
+    struct FetchStats {
+        quint64 requests = 0;     // 显示期请求总数
+        quint64 hits = 0;         // 命中缓存（含 LRU 刷新）
+        quint64 negativeHits = 0; // 命中负缓存（已确认失败，未解码）
+        quint64 misses = 0;       // 未命中 → 当场解码
+        quint64 decodeFails = 0;  // misses 中解码失败
+    };
+    const FetchStats &fetchStats() const { return m_fetch; }
+    qreal hitRate() const;         // requests ? hits/requests : 0.0
+    void resetFetchStats() { m_fetch = FetchStats{}; }
+
+    // 档位**兜底声明值**（未经「是否已登记」过滤），供单测校验其全部存在于 core::kPoses。
+    // 正常路径下档位来自 poses.json 的 preload 字段，本函数仅在索引不可用时生效。
     static const QStringList &coreKeys();
     static const QStringList &warmKeys();
+
+    // 本次实例的档位来源：true = poses.json 索引，false = 代码兜底白名单
+    bool tierFromIndex() const { return m_tierFromIndex; }
 
 signals:
     // 某张立绘补齐完成（PoseView 用它兑现「等待中」的切换请求）
@@ -91,6 +109,8 @@ private:
     void evictIfNeeded();
     // 把声明档位过滤为「已登记且去重」的列表；未登记项告警后忽略（退化为按需加载）
     QStringList sanitizeTier(const QStringList &declared, const char *tierName) const;
+    // 从 `:/poses/poses.json` 读档位；成功返回 true（并填 core/warm）
+    static bool loadTierIndex(QStringList &core, QStringList &warm);
 
     struct CacheEntry {
         QPixmap pixmap;
@@ -108,7 +128,9 @@ private:
     quint64 m_useCounter = 0;
     int m_decodeAttempts = 0; // 累计解码尝试次数（负缓存命中不计入）
     int m_decodedTotal = 0;    // 累计解码成功张数
+    FetchStats m_fetch;        // M9：显示期请求统计（预载不计入）
     bool m_preloadStarted = false;
+    bool m_tierFromIndex = false; // 档位来源：poses.json（true）/ 代码兜底（false）
     QTimer *m_timer = nullptr;
 
     // 缓存条目上限。40 × 256KB = 10.0 MiB，**仍满足** POSE-ASSETS.md 的 M3 目标 ≤ 10 MiB。

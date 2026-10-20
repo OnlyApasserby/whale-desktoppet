@@ -1,5 +1,6 @@
 #include "view/PetWindow.h"
 
+#include "common/AppLog.h"
 #include "common/StartupTrace.h"
 #include "contextapi/ContextApiService.h"
 #include "contextapi/acp/AcpClient.h"
@@ -1008,6 +1009,8 @@ void PetWindow::repositionRecallEntry()
 
 void PetWindow::applySettings(const model::SettingsData &data)
 {
+    // EX12：日志级别（设置页改完即时生效；非法值回落 info）
+    applog::setLevel(applog::levelFromKey(data.logLevel));
     // 立绘：尺寸 / 粒子 / 拖拽惯性
     if (m_pose != nullptr) {
         m_pose->setDisplaySize(data.poseSize);
@@ -2497,11 +2500,14 @@ void PetWindow::mouseMoveEvent(QMouseEvent *event)
         }
 
         if (m_dragging) {
-            move(globalPos - m_dragOffset);
-            m_pose->dragMove(globalPos - m_pressGlobalPos);
-            m_bubble->reposition();
+            // EX12（A4）：位移合并到下一帧落地。这里只记录最新位置 + 启一次 16ms 单次定时器；
+            // 气泡跟随由 moveEvent() 统一处理，此处**不再**重复 reposition（旧实现会移动两次）。
+            ++m_dragMoves;
+            m_dragPendingGlobal = globalPos;
+            m_dragFlushPending = true;
+            scheduleDragFlush();
 
-            // 速度估计（px/ms，指数平滑），松手时用于惯性滑行
+            // 速度估计仍按**每个真实事件**采样（惯性手感依赖采样密度，不受位移合并影响）
             const qint64 now = m_dragClock.elapsed();
             const qint64 dt = now - m_lastMoveMs;
             if (dt > 0) {
@@ -2530,6 +2536,12 @@ void PetWindow::mouseReleaseEvent(QMouseEvent *event)
     m_dragging = false;
 
     if (wasDragging) {
+        // EX12（A4）：先把最后一帧位移落地，再走吸附 / 夹回（两者都依赖最终位置）
+        if (m_dragFlushTimer != nullptr) {
+            m_dragFlushTimer->stop();
+        }
+        flushDrag();
+
         // EX6：记录「刚松手」时刻——闪现门槛据此避开松手惯性（kInertiaMs）未收敛的窗口
         if (!m_flashClock.isValid()) {
             m_flashClock.start();
@@ -2556,6 +2568,35 @@ void PetWindow::mouseReleaseEvent(QMouseEvent *event)
     }
 
     event->accept();
+}
+
+void PetWindow::scheduleDragFlush()
+{
+    if (m_dragFlushTimer == nullptr) {
+        m_dragFlushTimer = new QTimer(this);
+        m_dragFlushTimer->setSingleShot(true);
+        m_dragFlushTimer->setTimerType(Qt::PreciseTimer);
+        // 合并粒度 = 一帧（16ms）：不超过动效档周期，肉眼无差别
+        m_dragFlushTimer->setInterval(kFrameIntervalActiveMs);
+        connect(m_dragFlushTimer, &QTimer::timeout, this, &PetWindow::flushDrag);
+    }
+    if (!m_dragFlushTimer->isActive()) {
+        m_dragFlushTimer->start();
+    }
+}
+
+void PetWindow::flushDrag()
+{
+    if (!m_dragFlushPending) {
+        return;
+    }
+    m_dragFlushPending = false;
+    ++m_dragFlushes;
+    move(m_dragPendingGlobal - m_dragOffset);
+    if (m_pose != nullptr) {
+        m_pose->dragMove(m_dragPendingGlobal - m_pressGlobalPos);
+    }
+    // 气泡跟随不在这里做：move() 会同步触发 moveEvent()，其中已统一 reposition()
 }
 
 void PetWindow::mouseDoubleClickEvent(QMouseEvent *event)

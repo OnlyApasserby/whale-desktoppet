@@ -552,6 +552,16 @@ void PoseView::onFrame()
     const qint64 dt = qMax<qint64>(1, now - m_lastFrameMs);
     m_lastFrameMs = now;
 
+    // M16（A2 取证）：唤醒次数与实测帧间隔
+    ++m_frameStats.frames;
+    m_frameStats.lastGapUs = dt * 1000;
+    m_frameStats.maxGapUs = qMax(m_frameStats.maxGapUs, m_frameStats.lastGapUs);
+    if (m_timer != nullptr && m_timer->interval() == kFrameIntervalActiveMs) {
+        ++m_frameStats.activeFrames;
+    } else {
+        ++m_frameStats.idleFrames;
+    }
+
     // 过渡遮断：压到最扁的瞬间换图（kTransitionSwapAt），再弹起
     if (m_transitionStartMs >= 0) {
         const qreal p = static_cast<qreal>(now - m_transitionStartMs) / m_transitionMs;
@@ -760,9 +770,35 @@ void PoseView::updateTimerInterval()
     if (m_timer->interval() != want) {
         m_timer->setInterval(want);
     }
-    if (!m_timer->isActive()) {
+    // EX12（A2）：不可见时**不**恢复定时器——否则 setPose/setHovered 这类隐藏期调用
+    // 会把刚由 hideEvent 停掉的表重新拉起来，等于白改。可见性恢复由 showEvent 负责。
+    if (!m_timer->isActive() && isVisible()) {
         m_timer->start();
     }
+}
+
+bool PoseView::frameTimerActive() const
+{
+    return m_timer != nullptr && m_timer->isActive();
+}
+
+void PoseView::hideEvent(QHideEvent *event)
+{
+    // 窗口隐藏（托盘「隐藏桌宠」/ 最小化）期间停表：屏幕上看不到任何变化，
+    // 继续 40ms 重绘只是耗电与唤醒次数（M16）。恢复由 showEvent + 一次显式重绘完成。
+    if (m_timer != nullptr) {
+        m_timer->stop();
+    }
+    QWidget::hideEvent(event);
+}
+
+void PoseView::showEvent(QShowEvent *event)
+{
+    QWidget::showEvent(event);
+    // 隐藏期间时钟仍在走：重置帧基准，避免首帧 dt 巨大导致动效跳变
+    m_lastFrameMs = m_clock.elapsed();
+    updateTimerInterval();
+    update();
 }
 
 // ---------------------------------------------------------------------------

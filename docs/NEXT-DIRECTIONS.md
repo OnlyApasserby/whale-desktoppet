@@ -13,13 +13,13 @@
 | 维度 | 现状 | 证据 |
 |---|---|---|
 | 形态 / 技术栈 | Qt 6.8.4 Widgets + CMake 4.4.2 + MSVC，仅 Windows，无 WebEngine | `ARCHITECTURE.md`、`BUILD.md` |
-| 版本 | **0.3.0**（最近一次三产物重出：portable 38.1 MB / zip 17.7 MB / setup 13.5 MB） | `release.md:97` |
+| 版本 | **0.4.0**（2026-10-20 三产物：portable 41.3 MB / zip 20.9 MB / setup 16.7 MB） | `release.md` §三 |
 | 架构 | 分 10 个源码模块（`app` / `common` / `core` / `model` / `view` / `viewmodel` / `platform` / `plugin` / `contextapi` / `minigame`），能力总线三层（builtin / DLL / 外部进程）+ 4 类 UI 贡献点 | `PLUGIN-ARCHITECTURE.md`、`src/plugin/ui/PluginContribution.h:24-29` |
 | 阶段 | P0~P11 已交付；EX1~EX8 已做。`P1` / `P4` 未改签 `-Fin`，`P10` / `P11` 的 A6 待目视验收 | `README.md:194-196`、`ROADMAP-P10.md:48`、`ROADMAP-P11.md:44` |
 | 内容规模 | 立绘 93 张；成就 39 项；小游戏 4 款；梗聊天 368 条；预设问答 126 题 / 390 答；工作台 5 页（干活 / 学习 / 抽象画 / 线条画 / 画板） | `POSE-ASSETS.md`、`Achievements.h:68-121`、`CHAT.md:22-24`、`DIALOGUE-CORPUS.md:5-7` |
 | 资源侧性能 | core 14 + warm 25 + LRU 40，常驻立绘 **10.0 MiB**（原 23.3 MiB），预载冗余率 **0%** | `POSE-ASSETS.md:19-27`、`PoseLibrary.h:118-121` |
 | 运行期性能 | **唯一实测**：空闲 WS ≈ 29.27 MB、CPU ≈ 0%；**无启动耗时 / 定时器唤醒 / 回调耗时基线** | `pitfalls/index.md:280-281`；`ROADMAP-P6-Fin.md:55`（WS≈109MB，与前者冲突） |
-| 质量 | **38 个测试目标**，Debug / Release 各 38/38；全仓无 `QThread`/`QtConcurrent`，周期性任务全在 GUI 线程 | `cmake/Tests.cmake`、`src/` 检索 |
+| 质量 | **43 个测试目标**，Debug / Release 各 43/43；全仓无 `QThread`/`QtConcurrent`，周期性任务全在 GUI 线程 | `cmake/Tests.cmake`、`src/` 检索 |
 
 **结论性判断**：项目已过「堆功能」阶段。当前短板不在功能数量，而在
 **① 运行期可观测性缺失（无基线就无法证明优化有效）、② 交互细节与设置项收口不完整、③ 部分内容纵深不足**。
@@ -65,8 +65,26 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 | B7 设置页信息架构 | 「陪伴表现」拆为「外观与互动」「内容与服务」+ 页签顺序守卫 | 同文件 §1 ⑧ |
 | B8 小游戏界面一致性 | 结算标签上提基类 + 操作提示单一真源 + 隐藏暂停计时 | 同文件 §1 ⑨ |
 
-余下条目（A2 / A4 / A5 / B7 / B8 / C1~C8 / D1~D4 / E3~E7）仍未立项；
-其中 B7（设置页信息架构）、B8（小游戏界面统一）与「立绘键盘语义」需先做产品语义决策，见 `ROADMAP-EX9.md` §2。
+余下条目（A2 / A4 / A5 / C1~C8 / D1~D4 / E4~E7）仍未立项；
+其中「立绘键盘语义」需先做产品语义决策，见 `ROADMAP-EX9.md` §2。
+
+### 2.3 已落地（2026-10-20，poses 索引治理）
+
+| 原条目 | 落地物 | 证据 |
+|---|---|---|
+| E3 `poses.json` 唯一索引 + 生成器 | `assets/poses/poses.json`（93 条）+ `tools/gen_pose_names.py`（生成/`--check`）+ `tools/audit_poses.py`（M1~M8、`--write-refs`） | [`POSE-ASSETS.md`](POSE-ASSETS.md) §「阶段 A/C 落地详情」 |
+| E3 附带（原 A7 的 M5/M7 走查） | 预载档位改由索引 `preload` 驱动（代码白名单降为兜底）；命名归族后 NC = 100% | `test_pose_assets` 第 6 组（8 例）+ 全量 CTest 43/43 |
+| E5 组合根瘦身（M12 修法） | ❌ **关闭**：M12 已裁决为「接受的已知缺陷」，见根 `README.md`「已知缺陷」§1 | [`PERFORMANCE.md`](PERFORMANCE.md) §四 |
+
+### 2.4 已落地（2026-10-20，第二批：可观测性与确定性浪费）
+
+| 原条目 | 落地物 | 证据 |
+|---|---|---|
+| A2 帧定时器缺少「真静默」档 | ✅ **部分**：新增 `PoseView::FrameStats`（M16 唤醒计数）并实现**隐藏即停表**（`hideEvent` / `showEvent`）；「可见但完全静止」的第三档仍需先决定是否关掉呼吸动效（属可见行为变更，未做） | [`PERFORMANCE.md`](PERFORMANCE.md) M16 |
+| A4 拖动路径事件合并 | ✅：拖动位移改为 16ms 单次定时器合并落地，松手前同步 flush；并去掉 `mouseMoveEvent` 与 `moveEvent` 的**重复** `bubble->reposition()`。新增 `dragMoveEventCount()` / `dragFlushCount()`（M17） | [`PERFORMANCE.md`](PERFORMANCE.md) M17 |
+| A5 数据层两处确定性浪费 | ✅：`Schema::migrate` 不再每次启动跑 9 条建表 DDL（改为「版本落后 **或** 表不全」才建）；新增 `idx_bond_diary_kind_detail_ts`（schema v2） | [`DATA-MODEL.md`](DATA-MODEL.md) §2 / §3.10、`test_database::bondDiaryIndexCreated` |
+| A7 M9「预载命中率」未埋点 | ✅：`PoseLibrary::fetchStats()`（requests/hits/negativeHits/misses/decodeFails）+ `hitRate()`，每 200 次请求打一行汇总 | [`PERFORMANCE.md`](PERFORMANCE.md) M9 |
+| （新增）日志落盘 / 级别开关 | ✅：`src/common/AppLog.*`，按天分文件、保留 7 天、`log_level` 设置项即时生效 | [`SETTINGS.md`](SETTINGS.md) §2 |
 
 > **补充（P13，2026-10-20）**：C3「语料外置」已作为主阶段 P13 提前落地——台词与预设问答迁移为
 > JSON、外部目录可追加并在设置页图形化接入，见 [`CORPUS.md`](CORPUS.md) 与
@@ -82,22 +100,31 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 - 收益：一切启动优化的前置；成本：低；风险：低。
 
 ### A2 常驻帧定时器缺少「真静默」档
-- 现状：`PoseView` 构造即启动定时器，**idle 40ms / active 16ms 永续 `update()`**，即使完全静止（`PetVisuals.h:20-21`、`PoseView.cpp:56-60`）。
-- 说明：空闲 CPU 已 ≈0%，收益主要在**功耗 / 唤醒次数**，需要新增「定时器唤醒次数/秒」指标后才能验收。
-- 动作：新增第三档（无动效时停表，靠事件驱动重绘）；先测再改。
+- 现状：`PoseView` 构造即启动定时器，**idle 40ms / active 16ms 永续 `update()`**，即使完全静止。
+- ✅ **2026-10-20 已落地一半**：新增 M16 唤醒统计（`PoseView::frameStats()`），并实现**窗口隐藏即停表**
+  （`hideEvent` 停 / `showEvent` 恢复 + 重置帧基准），把「不可见期间的重绘」这一确定性浪费清零。
+- ❌ **剩余部分：不做（2026-10-20 用户裁决）**。「可见但完全静止」再降一档必须关掉/降频呼吸动效，
+  属可见观感变更；用户明确决定**不做**，该条关闭。A2 以「隐藏即停表 + M16 唤醒统计」为最终形态。
 
 ### A3 定时器与回调耗时埋点
 - 现状：状态机 tick **200ms** 且每次都 `presentCurrent()` + `sm.handle(tick)`（`PetController.cpp:212-216`），无耗时数据。周期任务还包括：时钟 2s、成长 60s、胃袋 5min、回收站 5–10min、对话提醒 15–30min、感知采样 1s、ACP 轮询 1s、工作立绘 60s。
 - 动作：给 tick 与主要回调加 P99 直方图（超 2ms 告警）。这是「性能调优」从口号变可验收的唯一路径。
 
 ### A4 拖动路径事件合并
-- 现状：每个 `mouseMove` 都 `move()` + `dragMove()` + `bubble->reposition()`，无节流（`PetWindow.cpp:2340-2374`）。
-- 动作：`move` 合并到下一帧；需先补拖动期帧率/丢帧记录。
+- 现状（旧）：每个 `mouseMove` 都 `move()` + `dragMove()` + `bubble->reposition()`，且 `move()` 触发的
+  `moveEvent` 里**又** reposition 一次 → 一次拖动产生双倍顶层窗口移动；无节流。
+- ✅ **2026-10-20 已落地**：位移记录最新值后由 16ms 单次定时器合并落地（`scheduleDragFlush` / `flushDrag`），
+  松手前同步 flush 保证吸附/夹回用最终位置；删除重复的 `reposition()`；速度估计仍逐事件采样（惯性手感不变）。
+  可核验证据：`PetWindow::dragMoveEventCount()` / `dragFlushCount()`（M17）。
 
 ### A5 数据层两处确定性浪费
-- `Schema::migrate` **每次启动无条件执行 8 条 `CREATE TABLE IF NOT EXISTS`**，只有 `writeVersion` 受版本门控（`src/model/Schema.cpp:157-188`）。
-- **全库零 `CREATE INDEX`**（`src/model` 检索无命中），查询全靠主键或全表扫。
-- 动作：`from == kVersion` 时跳过建表；评估为日记 / 任务 / 设置热点查询补索引。
+- ✅ **2026-10-20 已落地**：
+  - 建表 DDL（meta + 8 张表 = **9 条**，原文档写 8 条是漏了 meta）不再每次启动执行：
+    `Schema::migrate` 仅在「版本落后 **或** 9 张表不全」时建表（后者用 `sqlite_master` 一次 COUNT 判定，
+    避免手工删表后运行期才炸）；
+  - 补索引 `idx_bond_diary_kind_detail_ts`（schema **v2**）——针对 `DiaryRepo::appendDaily` 的
+    `COUNT(*) WHERE kind/detail/ts_ms` 去重查询（原为全表扫描且位于交互路径）。
+    其余表经评估**明确不加**（单行 / 3–39 行规模）。
 
 ### A6 不建议做（已评估过，避免重复立项）
 - **异步解码**：`Qt6::Concurrent` 未在组件列表中，`QPixmap` 必须 GUI 线程使用，净收益可能为负（`POSE-ASSETS.md:52-54`、`cmake/QtDependencies.cmake:15`）。
@@ -106,7 +133,8 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 
 ### A7 感知质量类（非性能，但同域）
 - **DPR 未修正**：qrc 源图 `devicePixelRatio()` 恒 1.0 ⇒ 高分屏立绘实际偏模糊（`POSE-ASSETS.md:54`）。
-- **M9「预载命中率」未埋点**：按需加载首帧是否卡顿，目前无运行期数据（`POSE-ASSETS.md:383`）。
+- ✅ **M9「预载命中率」已埋点（2026-10-20）**：`PoseLibrary::fetchStats()` / `hitRate()`，
+  统计点 = `ensureLoaded()`（预载不经过它），每 200 次请求打一行汇总；基线待真实使用后回填。
 
 ---
 
@@ -192,9 +220,9 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 |---|---|---|---|
 | E1 | **统一《性能基线表》** | `pitfalls/index.md:280`（WS 29.27MB）与 `ROADMAP-P6-Fin.md:55`（Threads=16 / WS≈109MB）**互相冲突**；`P-005` 要求多次采样取稳态 | 消除「优化前后无法比较」 |
 | E2 | **文档一致性门禁** | 已多次出现文档滞后（成就数、小游戏数、能力表、预载口径）；`POSE-ASSETS.md` M11 仅 🟡 | 让口径漂移在 CI 前暴露 |
-| E3 | **`poses.json` 唯一索引 + 生成器** | 阶段 A 只部分落地，A2 / A5 未做，A5 索引一致率仍 N/A（`POSE-ASSETS.md:10`、`:58-60`） | 三方一致性从人肉变门禁 |
+| E3 | ~~**`poses.json` 唯一索引 + 生成器**~~ ✅ **2026-10-20 已落地** | 索引 93 条 + 生成器 + 审计脚本 + A1~A9 门禁；M5 = 100% | 三方一致性已从人肉变门禁 |
 | E4 | **测试耗时台账** | 38 个目标只有 60s / 120s 超时上限，无 per-test 耗时 | 防回归变慢 |
-| E5 | **组合根瘦身** | `PetWindow` 构造内同步跑 22 个 `setup*`，析构是手写顺序敏感 delete 链（`PetWindow.cpp:219-323`） | 与 A1 一起做收益最大 |
+| E5 | ~~**组合根瘦身**~~ ❌ **关闭（2026-10-20）** | `PetWindow` 构造内同步跑 22 个 `setup*` 是冷启动 517 ms 的瓶颈，但 M12 已裁决「接受为已知缺陷、不修复」（根 `README.md`「已知缺陷」） | 延迟装配属行为改动，风险 > 收益 |
 | E6 | **发布自动化收口** | `TESTING.md` §8.2 第 10 项「安装包静默往返」长期待人工验收（需 UAC） | 减少每次发版人工步骤 |
 | E7 | **历史阶段收口** | `P1` / `P4` 未改签 `-Fin`；`P10` / `P11` A6 待目视 | 纯流程性，一次做完 |
 
@@ -205,9 +233,9 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 | 优先级 | 条目 | 理由 |
 |---|---|---|
 | **P0（下一轮就地可做）** | A1、A3、B3、B5、B9、E1、E2、D5 | 成本低、无架构风险、直接提升可维护性与观感 |
-| **P1（0.4.x 主线候选）** | A2、A5、B1、B2、B4、E3、E4 | 需要一次取证或小幅设计，收益明确 |
+| **P1（0.4.x 主线候选）** | B1、B2、B4、E4 | 需要一次取证或小幅设计，收益明确 |
 | **P2（0.5.x 主线候选）** | C1、C3、C6、C8、B7 | 内容纵深与联动，用户可感知增量最大 |
-| **P3（1.0 前收口）** | C2、C4、C5、D1~D4、F/D 混合项、E5、E6 | 生态与长期可用性 |
+| **P3（1.0 前收口）** | C2、C4、C5、D1~D4、F/D 混合项、E6 | 生态与长期可用性 |
 | **不建议（已论证）** | A6 全部、D7、B10 中的「立绘键盘语义」需先重定产品语义、无障碍 / TTS / 主题跟随 | 见 `README.md:371`、`POSE-ASSETS.md:52-54`、`ARCHITECTURE.md:249` |
 
 ---

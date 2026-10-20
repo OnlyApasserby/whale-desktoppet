@@ -3,13 +3,13 @@
 ## 1. 立绘资产
 
 - 来源：`references/dsh-whale-musume/assets/generated/`（92 张）+ 本项目新增的贴边立绘
-  `dsh-whale-home-bottom.webp`，共 **93 张 webp** 静态立绘。
-- 命名：`dsh-whale-state-<name>.webp`，与本项目**保持同名**，作为 pose 名映射（见 `STATE-MACHINE.md`）；
-  另有 4 张不合 `state-` 前缀的**贴边立绘**（`dsh-whale-home-peek` / `dsh-whale-home-bottom` /
-  `dsh-whale-settings-peek` / `dsh-whale-workbench-peek`，见 §3.1），其中 `home-bottom` 为本项目新增
-  （参考项目只有 3 张 peek）。
-- 落位：新增 / 替换立绘必须**同时**更新 `assets/poses/`、`src/core/PoseNames.h` 的 `kPoses`
-  与 `assets/assets.qrc`（三处缺一即运行期「静默缺图」，见 `docs/pitfalls/` `TRAP-EXT0-003`）。
+  `dsh-whale-peek-bottom.webp`，共 **93 张 webp** 静态立绘。
+- 命名：`dsh-whale-state-<key>.webp`，与本项目**保持同名**，作为 pose 名映射（见 `STATE-MACHINE.md`）；
+  另有 4 张**贴边立绘**独立成族 `dsh-whale-peek-<scene>.webp`（`home` / `bottom` / `settings` /
+  `workbench`，见 §3.1），其中 `peek-bottom`（底边）为本项目新增（参考项目只有 3 张 peek）。
+- 落位：立绘的**唯一真源是 `assets/poses/poses.json`**——新增 / 重命名 / 改档位都改索引，
+  再跑 `python tools/gen_pose_names.py` 重生成 `src/core/PoseNames.h` 与 `assets/assets.qrc` 的 poses 段；
+  手工改这两处会被 `test_pose_assets` 的 A1~A9 门禁拦下（见 `docs/POSE-ASSETS.md` §S1.3）。
 - 分类概览：
 
 | 类别 | 示例 | 数量级 |
@@ -20,7 +20,7 @@
 | 互动分区 | react-head / react-belly / react-tail / pick-up / tail-swing | ~6 |
 | 日常小剧场 | daily-coffee / stretch / eat / gaming / painting / picnic … | ~12 |
 | 表情梗 | meme-kyun / omg / doge / sike / worship / peace / doubt … | 18（其中 **10 项**接入关键词映射） |
-| 节日 | festival-christmas / halloween / mid-autumn / spring / valentine | 5 |
+| 节日 | festival-christmas / halloween / mid-autumn / spring / festival-valentine | 5 |
 | 其他 peeks | home-peek / home-bottom / settings-peek / workbench-peek | 4 |
 
 > **立绘的实际接入路径以代码为准**：2026-10-04 起，一批此前闲置的立绘已激活——日间待机小剧场池、
@@ -41,7 +41,7 @@
 | 中秋 | 农历八月十五（表驱动，2026-09-25 / 2027-09-15） | `festival-mid-autumn` |
 | 万圣节 | 公历 10-31 | `festival-halloween` |
 | 圣诞节 | 公历 12-25 | `festival-christmas` |
-| 情人节 | 公历 02-14 | `valentine` |
+| 情人节 | 公历 02-14 | `festival-valentine` |
 
 - 判定：纯函数 `core::festivalPoseOf()`（`src/core/FestivalRules.h`），按本地自然日查表，
   非节日返回 `nullptr` → 回落原默认待机立绘（零回归）。
@@ -102,10 +102,10 @@
 
 | 方向 | pose | 资源 | 贴合方式 |
 |---|---|---|---|
-| 上边框 | `home-bottom` | `dsh-whale-home-bottom.webp` | 倒向探头，内容上边贴齐窗口上边 |
-| 下边框 | `home-peek` | `dsh-whale-home-peek.webp` | 横向探头，内容下边贴齐窗口下边 |
-| 左边框 | `settings-peek` | `dsh-whale-settings-peek.webp` | 竖向探头，内容左边贴齐窗口左边 |
-| 右边框 | `workbench-peek` | `dsh-whale-workbench-peek.webp` | 竖向探头，内容右边贴齐窗口右边 |
+| 上边框 | `home-bottom` | `dsh-whale-peek-bottom.webp` | 倒向探头，内容上边贴齐窗口上边 |
+| 下边框 | `home-peek` | `dsh-whale-peek-home.webp` | 横向探头，内容下边贴齐窗口下边 |
+| 左边框 | `settings-peek` | `dsh-whale-peek-settings.webp` | 竖向探头，内容左边贴齐窗口左边 |
+| 右边框 | `workbench-peek` | `dsh-whale-peek-workbench.webp` | 竖向探头，内容右边贴齐窗口右边 |
 
 | 项 | 规则 |
 |---|---|

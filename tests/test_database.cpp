@@ -11,6 +11,7 @@
 #include <QJsonObject>
 #include <QJsonParseError>
 #include <QSqlDatabase>
+#include <QSqlError>
 #include <QSqlQuery>
 #include <QStringList>
 #include <QTemporaryDir>
@@ -54,6 +55,7 @@ class TestDatabase : public QObject {
 private slots:
     void schemaVersionAfterMigrate();
     void allV1TablesCreated();
+    void bondDiaryIndexCreated();
     void migrateIsIdempotent();
 
     void petStateLoadMissingRow();
@@ -97,6 +99,22 @@ void TestDatabase::allV1TablesCreated()
     for (const QString &t : expected) {
         QVERIFY2(names.contains(t), qPrintable(QStringLiteral("缺表: ") + t));
     }
+}
+
+void TestDatabase::bondDiaryIndexCreated()
+{
+    // EX12 / A5：日记去重查询（COUNT ... WHERE kind/detail/ts_ms）有索引，
+    // 否则每次写日记前都全表扫描。索引名与 Schema::statementsIndexes() 保持一致。
+    Database db;
+    QVERIFY(db.openMemory());
+
+    QSqlQuery q(db.db());
+    QVERIFY2(q.exec(QStringLiteral("SELECT name FROM sqlite_master WHERE type = 'index'"
+                                   " AND name = 'idx_bond_diary_kind_detail_ts'")),
+             qPrintable(q.lastError().text()));
+    QVERIFY2(q.next(), "缺少 idx_bond_diary_kind_detail_ts（Schema::statementsIndexes 未生效）");
+    // 迁移后版本号必须已推进到 kVersion（含 v2 索引）
+    QCOMPARE(db.schemaVersion(), Schema::kVersion);
 }
 
 void TestDatabase::migrateIsIdempotent()

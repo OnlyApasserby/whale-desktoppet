@@ -114,6 +114,20 @@ QStringList Schema::statementsV1()
     };
 }
 
+QStringList Schema::statementsIndexes()
+{
+    // v2（EX12）：只为「有全表扫描证据」的热点查询补索引。
+    //   bond_diary：DiaryRepo::appendDaily 每次写入前都要
+    //   `COUNT(*) WHERE kind=? AND detail=? AND ts_ms>=? AND ts_ms<?`（去重判定），
+    //   没有索引时是全表扫描，且它位于交互路径（任务 / 签到 / 成就完成时各查一遍）。
+    // 其余表（settings / pet_state 单行主键，quests / signin 3–7 行，achievements 39 行）
+    // 规模太小，加索引只会增加写放大，明确不加。
+    return {
+        QStringLiteral("CREATE INDEX IF NOT EXISTS idx_bond_diary_kind_detail_ts"
+                       " ON bond_diary(kind, detail, ts_ms)"),
+    };
+}
+
 int Schema::readVersion(QSqlDatabase &db)
 {
     QSqlQuery q(db);
@@ -170,10 +184,26 @@ bool Schema::migrate(QSqlDatabase &db)
     }
 
     QString error;
-    for (const QString &sql : statementsV1()) {
-        if (!exec(db, sql, &error)) {
-            qWarning() << "[Schema] 建表失败:" << error;
-            return false;
+    // v1 建表：**只在需要时执行**（EX12 / A5）。旧版每次启动都无条件跑 9 条
+    // CREATE TABLE IF NOT EXISTS，纯属白跑；但也不能只按版本号判断——
+    // 手工删表后版本号仍是新的，会导致后续查询在运行期才炸。
+    // 因此判据是「版本落后 或 表不全」，两者都不满足才跳过。
+    if (from < 1 || !allV1TablesPresent(db)) {
+        for (const QString &sql : statementsV1()) {
+            if (!exec(db, sql, &error)) {
+                qWarning() << "[Schema] 建表失败:" << error;
+                return false;
+            }
+        }
+    }
+
+    // v2：索引（幂等；老库 from==1 时补建）
+    if (from < 2) {
+        for (const QString &sql : statementsIndexes()) {
+            if (!exec(db, sql, &error)) {
+                qWarning() << "[Schema] 建索引失败:" << error;
+                return false;
+            }
         }
     }
 
@@ -185,6 +215,22 @@ bool Schema::migrate(QSqlDatabase &db)
         qInfo() << "[Schema] schema 迁移完成:" << from << "->" << kVersion;
     }
     return true;
+}
+
+bool Schema::allV1TablesPresent(QSqlDatabase &db)
+{
+    // meta + statementsV1() 的 8 张表 = 9 张；一次性 COUNT 比逐表探测省事
+    QSqlQuery q(db);
+    if (!q.exec(QStringLiteral(
+            "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name IN"
+            " ('meta','pet_state','settings','achievements','quests','signin',"
+            "  'bond_diary','chat_history','hotwords')"))) {
+        return false; // 查询失败按「表不全」处理：宁可补建（幂等）也不留半初始化库
+    }
+    if (!q.next()) {
+        return false;
+    }
+    return q.value(0).toInt() == 9;
 }
 
 } // namespace whalepet::model

@@ -53,10 +53,10 @@
 前置：`build/` 已完成 Release 构建。执行：
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 -AppName WhalePet -Version 0.3.0
+powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 -AppName WhalePet -Version 0.4.0
 ```
 
-**验收**：`dist/` 下三产物齐备且命名合规（`WhalePet-0.3.0-portable/`、`.zip`、`-setup.exe`）；
+**验收**：`dist/` 下三产物齐备且命名合规（`WhalePet-0.4.0-portable/`、`.zip`、`-setup.exe`）；
 抽查：无 `*.pdb`、`engine/` 为空、无 `plugins/`、`LICENSE` 随包。
 
 ### 任务 3 · 验：干净 PATH 冒烟
@@ -68,7 +68,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 -AppName Wh
 
 ## 自检问题
 
-1. `build/Release/` 里的 exe 和 `dist/WhalePet-0.3.0-portable/` 里的 exe 差在哪？
+1. `build/Release/` 里的 exe 和 `dist/WhalePet-0.4.0-portable/` 里的 exe 差在哪？
 2. 发布包里为什么有一个**空的** `engine/` 目录？用户往里放什么？
 3. 为什么发布脚本必须纯 ASCII？NSIS 脚本又为什么要 UTF-8 + `/INPUTCHARSET UTF8`？
 4. 「干净 PATH 冒烟」排查的是什么类故障？为什么发布产物不含 `qoffscreen.dll`？

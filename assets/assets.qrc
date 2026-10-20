@@ -1,9 +1,9 @@
 <!DOCTYPE RCC>
 <RCC version="1.0">
     <qresource prefix="/">
-        <file alias="poses/dsh-whale-home-peek.webp">poses/dsh-whale-home-peek.webp</file>
-        <file alias="poses/dsh-whale-home-bottom.webp">poses/dsh-whale-home-bottom.webp</file>
-        <file alias="poses/dsh-whale-settings-peek.webp">poses/dsh-whale-settings-peek.webp</file>
+        <file alias="poses/dsh-whale-peek-home.webp">poses/dsh-whale-peek-home.webp</file>
+        <file alias="poses/dsh-whale-peek-bottom.webp">poses/dsh-whale-peek-bottom.webp</file>
+        <file alias="poses/dsh-whale-peek-settings.webp">poses/dsh-whale-peek-settings.webp</file>
         <file alias="poses/dsh-whale-state-abstract.webp">poses/dsh-whale-state-abstract.webp</file>
         <file alias="poses/dsh-whale-state-achievement.webp">poses/dsh-whale-state-achievement.webp</file>
         <file alias="poses/dsh-whale-state-afk.webp">poses/dsh-whale-state-afk.webp</file>
@@ -72,7 +72,7 @@
         <file alias="poses/dsh-whale-state-teasing.webp">poses/dsh-whale-state-teasing.webp</file>
         <file alias="poses/dsh-whale-state-thinking.webp">poses/dsh-whale-state-thinking.webp</file>
         <file alias="poses/dsh-whale-state-tool.webp">poses/dsh-whale-state-tool.webp</file>
-        <file alias="poses/dsh-whale-state-valentine.webp">poses/dsh-whale-state-valentine.webp</file>
+        <file alias="poses/dsh-whale-state-festival-valentine.webp">poses/dsh-whale-state-festival-valentine.webp</file>
         <file alias="poses/dsh-whale-state-waiting.webp">poses/dsh-whale-state-waiting.webp</file>
         <file alias="poses/dsh-whale-state-weather-cold.webp">poses/dsh-whale-state-weather-cold.webp</file>
         <file alias="poses/dsh-whale-state-weather-rain-happy.webp">poses/dsh-whale-state-weather-rain-happy.webp</file>
@@ -93,7 +93,8 @@
         <file alias="poses/dsh-whale-state-work-slack.webp">poses/dsh-whale-state-work-slack.webp</file>
         <file alias="poses/dsh-whale-state-work-slack-phone.webp">poses/dsh-whale-state-work-slack-phone.webp</file>
         <file alias="poses/dsh-whale-state-work-sleep.webp">poses/dsh-whale-state-work-sleep.webp</file>
-        <file alias="poses/dsh-whale-workbench-peek.webp">poses/dsh-whale-workbench-peek.webp</file>
+        <file alias="poses/dsh-whale-peek-workbench.webp">poses/dsh-whale-peek-workbench.webp</file>
+        <file alias="poses/poses.json">poses/poses.json</file>
         <!-- EX10：语料已迁移为 JSON（docs/CORPUS.md）；旧 assets/lines/*.txt 不再随包 -->
         <file alias="corpus/builtin-lines.json">corpus/builtin-lines.json</file>
         <file alias="corpus/builtin-dialogue.json">corpus/builtin-dialogue.json</file>

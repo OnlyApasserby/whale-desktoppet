@@ -750,6 +750,30 @@ QWidget *SettingsDialog::buildDataTab()
     connect(openDir, &QPushButton::clicked, this, &SettingsDialog::openDataDirRequested);
     layout->addWidget(openDir);
 
+    // EX12：运行日志级别（日志固定落 <数据目录>/logs/whalepet-YYYYMMDD.log，保留 7 天）
+    auto *logRow = new QHBoxLayout;
+    logRow->addWidget(new QLabel(QStringLiteral("日志级别："), page));
+    m_logLevel = new QComboBox(page);
+    const struct {
+        const char *key;
+        const char *text;
+    } kLogLevels[] = {
+        {"debug", "调试（最详细，含调试输出）"},
+        {"info", "常规（默认）"},
+        {"warning", "仅告警与错误"},
+        {"error", "仅错误"},
+    };
+    for (const auto &item : kLogLevels) {
+        m_logLevel->addItem(QString::fromUtf8(item.text), QString::fromLatin1(item.key));
+    }
+    connect(m_logLevel, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int) {
+        if (!m_loading) {
+            persist();
+        }
+    });
+    logRow->addWidget(m_logLevel, 1);
+    layout->addLayout(logRow);
+
     layout->addSpacing(12);
 
     auto *resetGrowth = new QPushButton(QStringLiteral("重置养成数据…"), page);
@@ -819,6 +843,14 @@ void SettingsDialog::reload()
     m_corpusEnabled->setChecked(data.corpusExternalEnabled);
     m_corpusDir->setText(data.corpusDir);
     refreshCorpusStatus();
+    // EX12：日志级别（非法 / 空值回落到 info）
+    {
+        int index = m_logLevel->findData(data.logLevel);
+        if (index < 0) {
+            index = m_logLevel->findData(QStringLiteral("info"));
+        }
+        m_logLevel->setCurrentIndex(index);
+    }
     // P10 工作台
     m_workEnabled->setChecked(data.workEnabled);
     m_workOutputDir->setText(data.workOutputDir);
@@ -887,6 +919,8 @@ void SettingsDialog::persist()
     // EX10：语料库（目录留空 = 数据目录下 corpus/）
     data.corpusExternalEnabled = m_corpusEnabled->isChecked();
     data.corpusDir = m_corpusDir->text().trimmed();
+    // EX12：日志级别
+    data.logLevel = m_logLevel->currentData().toString();
     // P10 工作台（产出目录为空 = 不能开工；旧 code_egg_* 键已退役，不再写入）
     data.workEnabled = m_workEnabled->isChecked();
     data.workOutputDir = m_workOutputDir->text().trimmed();

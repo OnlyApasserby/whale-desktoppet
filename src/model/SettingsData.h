@@ -109,6 +109,11 @@ struct SettingsData {
     bool corpusExternalEnabled = false;
     QString corpusDir;
 
+    // ---- EX12：运行日志 ----
+    //   log_level 落盘级别（debug / info / warning / error；默认 info）
+    //   日志文件固定写 <数据目录>/logs/whalepet-YYYYMMDD.log（保留 7 天）
+    QString logLevel = QStringLiteral("info");
+
     // 向后兼容的扩展项：新增设置不建新列，直接写这里（JSON 字符串）。
     // SettingsRepo::save 会把上面三个 P6 键合并进来，并保留这里已有的其它未知键。
     QString jsonExt;

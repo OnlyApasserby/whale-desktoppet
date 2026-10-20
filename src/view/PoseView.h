@@ -93,6 +93,20 @@ public:
     // 诊断/单测：当前存活粒子数
     int particleCount() const { return m_particles.size(); }
 
+    // ---- EX12：帧定时器唤醒统计（A2 的取证手段，指标 M16）----
+    // 用途：把「40ms 空闲档 = 25 次/秒唤醒」从推测变成可测数字，
+    // 也用于验证「窗口隐藏时停表」确实生效（隐藏期间 frames 不再增长）。
+    struct FrameStats {
+        quint64 frames = 0;       // onFrame 执行次数
+        quint64 activeFrames = 0; // 处于 16ms 动效档的帧数
+        quint64 idleFrames = 0;   // 处于 40ms 空闲档的帧数
+        qint64 lastGapUs = 0;     // 相邻两帧的实际间隔
+        qint64 maxGapUs = 0;
+    };
+    const FrameStats &frameStats() const { return m_frameStats; }
+    void resetFrameStats() { m_frameStats = FrameStats{}; }
+    bool frameTimerActive() const;
+
     // ---- P6 设置项 ----
     // 立绘显示边长（逻辑像素，SETTINGS.md pose_size）；变更立即 resize 画布并按新尺寸重采样当前立绘。
     void setDisplaySize(int px);
@@ -121,6 +135,9 @@ protected:
     // EX9：悬停判定（进入时只认立绘内容区，透明留白不触发微反应）
     void enterEvent(QEnterEvent *event) override;
     void leaveEvent(QEvent *event) override;
+    // EX12（A2）：隐藏时停表——不可见期间的重绘是纯浪费（对齐 docs/ROOM.md 的 RoomStage 做法）
+    void hideEvent(QHideEvent *event) override;
+    void showEvent(QShowEvent *event) override;
 
 private:
     struct Particle {
@@ -186,6 +203,8 @@ private:
     QPixmap m_staged;              // 过渡中待换上的下一张（进度过半才生效）
     QString m_poseName;            // 目标姿态（状态机语义）
     QString m_displayedPose;       // 已真正换上的姿态
+
+    FrameStats m_frameStats;
 
     QTimer *m_timer = nullptr;
     QElapsedTimer m_clock;

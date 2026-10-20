@@ -265,6 +265,13 @@ private:
     // 桌面四边框贴边（docs/PRESENTATION.md §3.1）
     void syncDesktopEdge();   // 判定窗口贴合了哪条边框并下发 PoseView
     void snapToDesktopEdge(); // 拖拽松手：贴近边框时对齐为完全贴合
+
+public:
+    // EX12（A4）诊断：拖动事件数 / 实际 move 次数（合并效果的可核验证据）
+    quint64 dragMoveEventCount() const { return m_dragMoves; }
+    quint64 dragFlushCount() const { return m_dragFlushes; }
+
+private:
     core::DesktopEdge currentDesktopEdge() const; // 纯判定，不改动任何状态
 
     // P6 设置生效与「找不到看板娘」防护
@@ -408,6 +415,18 @@ private:
     QPoint m_lastMovePos;
     qint64 m_lastMoveMs = 0;
     QPointF m_velocity;
+
+    // ---- EX12（A4）：拖动位移合并到下一帧 ----
+    // 拖动期鼠标事件频率远高于帧率：旧实现每个事件都 move() + dragMove() + bubble->reposition()
+    // （且 moveEvent 里又 reposition 一次），一次拖动产生双倍顶层窗口移动。
+    // 现改为「记录最新位置 → 16ms 单次定时器统一落地」，松手前同步 flush 保证贴合判定用最终位置。
+    void scheduleDragFlush();
+    void flushDrag();
+    QTimer *m_dragFlushTimer = nullptr;
+    QPoint m_dragPendingGlobal;
+    bool m_dragFlushPending = false;
+    quint64 m_dragMoves = 0;   // 收到的拖动事件数（合并前）
+    quint64 m_dragFlushes = 0; // 实际执行的 move 次数（合并后）
 
     bool m_screenWatchInstalled = false; // watchScreenChanges 只装配一次
 

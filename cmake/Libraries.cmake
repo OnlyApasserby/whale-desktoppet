@@ -262,6 +262,9 @@ qt_add_library(whalepet_view STATIC
     # P12：冷启动分点计时（M12；WhalePet 与 UI 测试共用）
     src/common/StartupTrace.h
     src/common/StartupTrace.cpp
+    # EX12：运行日志落盘 + 级别开关（qInstallMessageHandler；仅本地文件，零第三方依赖）
+    src/common/AppLog.h
+    src/common/AppLog.cpp
     # EX10：语料库加载器（内置 JSON + 外部目录；设置页「语料库」页共用）
     src/viewmodel/CorpusLoader.h
     src/viewmodel/CorpusLoader.cpp

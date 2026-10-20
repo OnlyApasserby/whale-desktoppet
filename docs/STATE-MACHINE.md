@@ -29,7 +29,7 @@
 | 眨眼 | `wink` | *（资产已备，**状态机未接入**）* |
 | 日常系列 | `daily-*`（咖啡/伸懒腰/吃东西…） | 目前仅 `WorkState::Game` → `daily-gaming` 与深夜 `daily-pajama`；待机小剧场用 `teasing` |
 | 工作立绘池 | `work-*`（13 张，**P8 起接入**） | busy 且非编程族（Reading / Meeting）工作时常驻，每 60s 轮转一张（见 §1.3） |
-| 节日换装 | `festival-spring` / `festival-mid-autumn` / `festival-halloween` / `festival-christmas` / `valentine` | **静息态**按当日日期自动切换（见 §5.1） |
+| 节日换装 | `festival-spring` / `festival-mid-autumn` / `festival-halloween` / `festival-christmas` / `festival-valentine` | **静息态**按当日日期自动切换（见 §5.1） |
 | 互动分区 | `react-head` / `react-belly` / `react-tail` | 点击不同部位（`Fx::None`） |
 | 表情梗 | `meme-*` | 关键词命中（关键词表情共 **21 项**，其中 `meme-*` **10 项**；见 `CHAT.md` §4） |
 
@@ -301,13 +301,13 @@ struct PoseResult {
 | 中秋 | 农历八月十五（**小表**驱动，逐年补充） | `festival-mid-autumn` | `dsh-whale-state-festival-mid-autumn.webp` |
 | 万圣节 | 公历 **10-31**（不受年份限制） | `festival-halloween` | `dsh-whale-state-festival-halloween.webp` |
 | 圣诞节 | 公历 **12-25**（不受年份限制） | `festival-christmas` | `dsh-whale-state-festival-christmas.webp` |
-| 情人节 | 公历 **02-14**（不受年份限制） | `valentine`（资产名**不带** `festival-` 前缀） | `dsh-whale-state-valentine.webp` |
+| 情人节 | 公历 **02-14**（不受年份限制） | `festival-valentine` | `dsh-whale-state-festival-valentine.webp` |
 
 - 判定实现：纯函数 `core::festivalPoseOf(nowMs)`（`src/core/FestivalRules.h`，零 Qt、可脱界面单测），
   按**本地时区**自然日查表；非节日返回 `nullptr`。农历日期表 `kFestivalDays` 现含
   2026 / 2027 两年的春节与中秋；表内没有的年份只是「不换装」，不会误判成别的节日。
 - **资源零新增**：5 张节日立绘**早已随 93 张清单落地**（`assets/poses/` + `PoseNames.h` + `assets.qrc`），
-  本功能只是让它们**可达**（此前 `festival-*` / `valentine` 无任何代码路径输出）。
+  本功能只是让它们**可达**（此前 `festival-*` 无任何代码路径输出）。
 
 **静息态判定条件**（`PetStateMachine::contextPose()` 的最后一档）：
 

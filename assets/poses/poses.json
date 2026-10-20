@@ -1,0 +1,1146 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "tools/gen_pose_names.py --bootstrap（首次建档后手改本文件，勿再 bootstrap）",
+  "poses": [
+    {
+      "key": "home-peek",
+      "file": "dsh-whale-peek-home",
+      "category": "peek",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DesktopEdge.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "home-bottom",
+      "file": "dsh-whale-peek-bottom",
+      "category": "peek",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DesktopEdge.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "settings-peek",
+      "file": "dsh-whale-peek-settings",
+      "category": "peek",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DesktopEdge.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "abstract",
+      "file": "dsh-whale-state-abstract",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "achievement",
+      "file": "dsh-whale-state-achievement",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp",
+        "src/viewmodel/AchievementService.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "afk",
+      "file": "dsh-whale-state-afk",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/contextapi/acp/AcpSignalRules.cpp",
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp",
+        "src/core/WorkState.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "angry",
+      "file": "dsh-whale-state-angry",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "balance-low",
+      "file": "dsh-whale-state-balance-low",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "blush",
+      "file": "dsh-whale-state-blush",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "bold",
+      "file": "dsh-whale-state-bold",
+      "category": "core",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "celebrate",
+      "file": "dsh-whale-state-celebrate",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "cool-shades",
+      "file": "dsh-whale-state-cool-shades",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "curious",
+      "file": "dsh-whale-state-curious",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp",
+        "src/core/WeatherRules.cpp",
+        "src/core/WorkState.cpp",
+        "src/minigame/kitten/KittenView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-coffee",
+      "file": "dsh-whale-state-daily-coffee",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-cooking",
+      "file": "dsh-whale-state-daily-cooking",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-done",
+      "file": "dsh-whale-state-daily-done",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-eat",
+      "file": "dsh-whale-state-daily-eat",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-fishing",
+      "file": "dsh-whale-state-daily-fishing",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-gaming",
+      "file": "dsh-whale-state-daily-gaming",
+      "category": "daily",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/WorkState.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-melt",
+      "file": "dsh-whale-state-daily-melt",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-painting",
+      "file": "dsh-whale-state-daily-painting",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-pajama",
+      "file": "dsh-whale-state-daily-pajama",
+      "category": "daily",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DaySlotRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-picnic",
+      "file": "dsh-whale-state-daily-picnic",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h",
+        "src/core/TokenCatch.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-shower",
+      "file": "dsh-whale-state-daily-shower",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "daily-stretch",
+      "file": "dsh-whale-state-daily-stretch",
+      "category": "daily",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "eat",
+      "file": "dsh-whale-state-eat",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "failure",
+      "file": "dsh-whale-state-failure",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "festival-christmas",
+      "file": "dsh-whale-state-festival-christmas",
+      "category": "festival",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/FestivalRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "festival-halloween",
+      "file": "dsh-whale-state-festival-halloween",
+      "category": "festival",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/FestivalRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "festival-mid-autumn",
+      "file": "dsh-whale-state-festival-mid-autumn",
+      "category": "festival",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/FestivalRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "festival-spring",
+      "file": "dsh-whale-state-festival-spring",
+      "category": "festival",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/FestivalRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "game-cheat",
+      "file": "dsh-whale-state-game-cheat",
+      "category": "game",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/minigame/minesweeper/MinesweeperView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "game-happy",
+      "file": "dsh-whale-state-game-happy",
+      "category": "game",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/GameState.cpp",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/minesweeper/MinesweeperView.cpp",
+        "src/minigame/tokencatch/TokenCatchView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "game-lose",
+      "file": "dsh-whale-state-game-lose",
+      "category": "game",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp",
+        "src/minigame/minesweeper/MinesweeperView.cpp",
+        "src/minigame/tokencatch/TokenCatchView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "game-think",
+      "file": "dsh-whale-state-game-think",
+      "category": "game",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp",
+        "src/minigame/minesweeper/MinesweeperView.cpp",
+        "src/minigame/tokencatch/TokenCatchView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "game-win",
+      "file": "dsh-whale-state-game-win",
+      "category": "game",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/Achievements.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/GameState.cpp",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp",
+        "src/minigame/minesweeper/MinesweeperView.cpp",
+        "src/minigame/tokencatch/TokenCatchView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "greet",
+      "file": "dsh-whale-state-greet",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "idle-cute",
+      "file": "dsh-whale-state-idle-cute",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DaySlotRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp",
+        "src/core/WorkState.cpp",
+        "src/view/PetWindow.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "levelup",
+      "file": "dsh-whale-state-levelup",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/GameState.cpp",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-broke",
+      "file": "dsh-whale-state-meme-broke",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-cry",
+      "file": "dsh-whale-state-meme-cry",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-doge",
+      "file": "dsh-whale-state-meme-doge",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-doubt",
+      "file": "dsh-whale-state-meme-doubt",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-heart",
+      "file": "dsh-whale-state-meme-heart",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/view/PetWindow.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-kyun",
+      "file": "dsh-whale-state-meme-kyun",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/minigame/kitten/KittenView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-music",
+      "file": "dsh-whale-state-meme-music",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-no",
+      "file": "dsh-whale-state-meme-no",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-ojisan",
+      "file": "dsh-whale-state-meme-ojisan",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-omg",
+      "file": "dsh-whale-state-meme-omg",
+      "category": "meme",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-peace",
+      "file": "dsh-whale-state-meme-peace",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-shock",
+      "file": "dsh-whale-state-meme-shock",
+      "category": "meme",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/GameState.cpp",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-sike",
+      "file": "dsh-whale-state-meme-sike",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-smile-pain",
+      "file": "dsh-whale-state-meme-smile-pain",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-smug",
+      "file": "dsh-whale-state-meme-smug",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-wakuwaku",
+      "file": "dsh-whale-state-meme-wakuwaku",
+      "category": "meme",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkState.cpp",
+        "src/minigame/chess/ChessView.cpp",
+        "src/minigame/kitten/KittenView.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-worship",
+      "file": "dsh-whale-state-meme-worship",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "meme-yes",
+      "file": "dsh-whale-state-meme-yes",
+      "category": "meme",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "night",
+      "file": "dsh-whale-state-night",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DaySlotRules.h",
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "pick-up",
+      "file": "dsh-whale-state-pick-up",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "react-belly",
+      "file": "dsh-whale-state-react-belly",
+      "category": "react",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "react-head",
+      "file": "dsh-whale-state-react-head",
+      "category": "react",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "react-tail",
+      "file": "dsh-whale-state-react-tail",
+      "category": "react",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "running",
+      "file": "dsh-whale-state-running",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.h",
+        "src/viewmodel/builtin/DialogueServicePlugin.cpp",
+        "src/viewmodel/builtin/FlickerServicePlugin.cpp",
+        "src/viewmodel/builtin/RecycleBinServicePlugin.cpp",
+        "src/viewmodel/builtin/StomachServicePlugin.cpp",
+        "src/viewmodel/builtin/WorkServicePlugin.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "sleep",
+      "file": "dsh-whale-state-sleep",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "star",
+      "file": "dsh-whale-state-star",
+      "category": "core",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "success",
+      "file": "dsh-whale-state-success",
+      "category": "core",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "sweep",
+      "file": "dsh-whale-state-sweep",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/viewmodel/PetController.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "tail-swing",
+      "file": "dsh-whale-state-tail-swing",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "teasing",
+      "file": "dsh-whale-state-teasing",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "thinking",
+      "file": "dsh-whale-state-thinking",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp",
+        "src/core/WorkState.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "tool",
+      "file": "dsh-whale-state-tool",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/contextapi/acp/AcpEventMapper.cpp",
+        "src/core/ChatRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "festival-valentine",
+      "file": "dsh-whale-state-festival-valentine",
+      "category": "festival",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/FestivalRules.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "waiting",
+      "file": "dsh-whale-state-waiting",
+      "category": "core",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "weather-cold",
+      "file": "dsh-whale-state-weather-cold",
+      "category": "weather",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "weather-rain-happy",
+      "file": "dsh-whale-state-weather-rain-happy",
+      "category": "weather",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "weather-snow",
+      "file": "dsh-whale-state-weather-snow",
+      "category": "weather",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "weather-thunder",
+      "file": "dsh-whale-state-weather-thunder",
+      "category": "weather",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "weather-umbrella",
+      "file": "dsh-whale-state-weather-umbrella",
+      "category": "weather",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WeatherRules.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "wink",
+      "file": "dsh-whale-state-wink",
+      "category": "core",
+      "status": "active",
+      "preload": "none",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/IdleRules.h",
+        "src/core/PetStateMachine.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-boss",
+      "file": "dsh-whale-state-work-boss",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/GameState.cpp",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-celebrate",
+      "file": "dsh-whale-state-work-celebrate",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/WorkPosePool.cpp",
+        "src/viewmodel/builtin/WorkServicePlugin.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-deadline",
+      "file": "dsh-whale-state-work-deadline",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-debug",
+      "file": "dsh-whale-state-work-debug",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp",
+        "src/core/WorkState.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-deploy",
+      "file": "dsh-whale-state-work-deploy",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-idea",
+      "file": "dsh-whale-state-work-idea",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp",
+        "src/viewmodel/builtin/WorkServicePlugin.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-meeting",
+      "file": "dsh-whale-state-work-meeting",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp",
+        "src/core/WorkState.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-pat",
+      "file": "dsh-whale-state-work-pat",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp",
+        "src/viewmodel/builtin/WorkServicePlugin.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-ram",
+      "file": "dsh-whale-state-work-ram",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/WorkPosePool.cpp",
+        "src/core/WorkState.cpp",
+        "src/viewmodel/builtin/WorkServicePlugin.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-review",
+      "file": "dsh-whale-state-work-review",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-slack",
+      "file": "dsh-whale-state-work-slack",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-slack-phone",
+      "file": "dsh-whale-state-work-slack-phone",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/DialoguePoseRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "work-sleep",
+      "file": "dsh-whale-state-work-sleep",
+      "category": "work",
+      "status": "active",
+      "preload": "warm",
+      "refs": [
+        "src/core/ChatRules.h",
+        "src/core/WorkPosePool.cpp"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    },
+    {
+      "key": "workbench-peek",
+      "file": "dsh-whale-peek-workbench",
+      "category": "peek",
+      "status": "active",
+      "preload": "core",
+      "refs": [
+        "src/core/DesktopEdge.h"
+      ],
+      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
+    }
+  ]
+}

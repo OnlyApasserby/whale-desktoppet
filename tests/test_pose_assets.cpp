@@ -18,9 +18,16 @@
 #include <QFile>
 #include <QImage>
 #include <QImageReader>
+#include <QFileInfo>
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonParseError>
+#include <QRegularExpression>
 #include <QSet>
 #include <QTemporaryDir>
 
+#include "common/AppLog.h"
 #include "common/PetVisuals.h"
 #include "core/DesktopEdge.h"
 #include "core/PoseCatalog.h"
@@ -120,9 +127,23 @@ private slots:
     void takeRefreshesRecency();
     void putRejectsInvalidInputAndRespectsCapacity();
     void ensureLoadedIsIdempotentAndCountsDecodes();
+    void ensureLoadedTracksFetchStats();
     void negativeCacheAvoidsRepeatedFailure();
     void onDemandLoadFillsCacheAndStaysUnderCapacity();
     void residentBytesMatchesCacheSize();
+
+    // ---- 6. 索引一致性（A1~A9，docs/POSE-ASSETS.md S1.3）----
+    void indexCoversEveryPoseOnDisk();
+    void indexMatchesGeneratedHeader();
+    void indexMatchesQrcEntries();
+    void indexCategoriesAndNamesFollowTemplate();
+    void indexEntriesAreClassified();
+    void indexActiveEntriesHaveRealReferences();
+    void indexPreloadTiersDriveLibrary();
+    void poseCountIsDerivedFromCatalog();
+
+    // ---- 7. 运行日志（EX12）----
+    void appLogWritesLevelFilteredFile();
 };
 
 // ---------------------------------------------------------------------------
@@ -526,6 +547,38 @@ void PoseAssetsTest::ensureLoadedIsIdempotentAndCountsDecodes()
     QCOMPARE(library.decodeAttempts(), 1);
 }
 
+void PoseAssetsTest::ensureLoadedTracksFetchStats()
+{
+    // M9（预载命中率）口径：统计点 = ensureLoaded（显示期请求），预载不计入
+    PoseLibrary library;
+    library.startPreload();
+    QCOMPARE(library.fetchStats().requests, static_cast<quint64>(0));
+
+    const QString coreKey = PoseLibrary::coreKeys().first();
+    QVERIFY2(library.ensureLoaded(coreKey), qPrintable(coreKey));
+    QCOMPARE(library.fetchStats().hits, static_cast<quint64>(1));
+
+    const QStringList onDemand = tierExcludedKeys();
+    QVERIFY(!onDemand.isEmpty());
+    QVERIFY2(library.ensureLoaded(onDemand.first()), qPrintable(onDemand.first()));
+    QCOMPARE(library.fetchStats().misses, static_cast<quint64>(1));
+
+    // 未登记 key：第一次走解码路径（记 miss + decodeFail），第二次命中负缓存
+    const QString unknown = QStringLiteral("definitely-not-a-pose");
+    QVERIFY(!library.ensureLoaded(unknown));
+    QCOMPARE(library.fetchStats().decodeFails, static_cast<quint64>(1));
+    QVERIFY(!library.ensureLoaded(unknown));
+    QCOMPARE(library.fetchStats().negativeHits, static_cast<quint64>(1));
+
+    QCOMPARE(library.fetchStats().requests, static_cast<quint64>(4));
+    QVERIFY2(library.hitRate() > 0.24 && library.hitRate() < 0.26,
+             qPrintable(QStringLiteral("hitRate=%1").arg(library.hitRate())));
+
+    library.resetFetchStats();
+    QCOMPARE(library.fetchStats().requests, static_cast<quint64>(0));
+    QCOMPARE(library.hitRate(), 0.0);
+}
+
 void PoseAssetsTest::negativeCacheAvoidsRepeatedFailure()
 {
     PoseLibrary library;
@@ -587,6 +640,311 @@ void PoseAssetsTest::residentBytesMatchesCacheSize()
     // 关键回归护栏：不再全量常驻（旧版 startPreload 会把 93 张全部塞进缓存）
     QVERIFY2(n < core::kPoseCount,
              qPrintable(QStringLiteral("loadedCount=%1 应小于 %2").arg(n).arg(core::kPoseCount)));
+}
+
+// ---------------------------------------------------------------------------
+// 6. 索引一致性（A1~A9，docs/POSE-ASSETS.md §S1.3）
+//
+// 真源 = assets/poses/poses.json；生成物 = src/core/PoseNames.h + assets/assets.qrc 的 poses 段。
+// 这一组断言把「三方手工同步」变成机器门禁：任何一处漏改都会在 CTest 阶段失败。
+// ---------------------------------------------------------------------------
+
+namespace {
+
+QString readSourceText(const QString &path)
+{
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    return QString::fromUtf8(file.readAll());
+}
+
+QJsonArray loadPoseIndex()
+{
+    const QString text = readSourceText(QStringLiteral(WHALEPET_POSES_JSON));
+    if (text.isEmpty()) {
+        return {};
+    }
+    QJsonParseError error{};
+    const QJsonDocument doc = QJsonDocument::fromJson(text.toUtf8(), &error);
+    if (error.error != QJsonParseError::NoError || !doc.isObject()) {
+        return {};
+    }
+    return doc.object().value(QStringLiteral("poses")).toArray();
+}
+
+QStringList entryField(const QJsonArray &index, const char *field)
+{
+    QStringList out;
+    out.reserve(index.size());
+    for (const QJsonValue &value : index) {
+        out.append(value.toObject().value(QLatin1String(field)).toString());
+    }
+    return out;
+}
+
+QStringList indexTier(const QJsonArray &index, const char *tier)
+{
+    QStringList out;
+    for (const QJsonValue &value : index) {
+        const QJsonObject entry = value.toObject();
+        if (entry.value(QStringLiteral("preload")).toString() == QLatin1String(tier)) {
+            out.append(entry.value(QStringLiteral("key")).toString());
+        }
+    }
+    return out;
+}
+
+QString sortedUpperDiff(const QSet<QString> &a, const QSet<QString> &b)
+{
+    const QSet<QString> onlyA = a - b;
+    const QSet<QString> onlyB = b - a;
+    QStringList left(onlyA.begin(), onlyA.end());
+    QStringList right(onlyB.begin(), onlyB.end());
+    left.sort();
+    right.sort();
+    return QStringLiteral("仅前者:%1 仅后者:%2").arg(left.join(QLatin1Char(',')), right.join(QLatin1Char(',')));
+}
+
+} // namespace
+
+void PoseAssetsTest::indexCoversEveryPoseOnDisk()
+{
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(),
+             qPrintable(QStringLiteral("poses.json 缺失或为空：%1").arg(QStringLiteral(WHALEPET_POSES_JSON))));
+    QCOMPARE(index.size(), core::kPoseCount);
+
+    const QDir dir(QStringLiteral(WHALEPET_POSES_DIR));
+    const QStringList webp = dir.entryList({QStringLiteral("*.webp")}, QDir::Files, QDir::Name);
+    QSet<QString> disk;
+    for (const QString &name : webp) {
+        disk.insert(QFileInfo(name).completeBaseName());
+    }
+    QSet<QString> indexed;
+    for (const QString &file : entryField(index, "file")) {
+        indexed.insert(file);
+    }
+    QVERIFY2(disk == indexed, qPrintable(sortedUpperDiff(disk, indexed)));
+}
+
+void PoseAssetsTest::indexMatchesGeneratedHeader()
+{
+    const QString header = readSourceText(QStringLiteral(WHALEPET_POSE_NAMES_H));
+    QVERIFY2(!header.isEmpty(), "PoseNames.h 读取失败");
+    static const QRegularExpression pairRe(QStringLiteral("\\{\"([^\"]+)\",\\s*\"([^\"]+)\"\\}"));
+
+    QStringList keys;
+    QStringList files;
+    auto matches = pairRe.globalMatch(header);
+    while (matches.hasNext()) {
+        const QRegularExpressionMatch match = matches.next();
+        keys.append(match.captured(1));
+        files.append(match.captured(2));
+    }
+
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+    // 顺序也必须一致：索引数组顺序 = 生成顺序（不按字母重排）
+    QCOMPARE(keys, entryField(index, "key"));
+    QCOMPARE(files, entryField(index, "file"));
+}
+
+void PoseAssetsTest::indexMatchesQrcEntries()
+{
+    const QString qrc = readSourceText(QStringLiteral(WHALEPET_QRC_FILE));
+    QVERIFY2(!qrc.isEmpty(), "assets.qrc 读取失败");
+    static const QRegularExpression aliasRe(QStringLiteral("alias=\"poses/([^\"]+)\\.webp\""));
+
+    QStringList aliases;
+    auto matches = aliasRe.globalMatch(qrc);
+    while (matches.hasNext()) {
+        aliases.append(matches.next().captured(1));
+    }
+
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+    QCOMPARE(aliases, entryField(index, "file"));
+}
+
+void PoseAssetsTest::indexCategoriesAndNamesFollowTemplate()
+{
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+
+    const QStringList categories{QStringLiteral("core"), QStringLiteral("meme"), QStringLiteral("work"),
+                                QStringLiteral("daily"), QStringLiteral("weather"), QStringLiteral("game"),
+                                QStringLiteral("festival"), QStringLiteral("react"), QStringLiteral("peek")};
+    static const QRegularExpression templateRe(
+        QStringLiteral("^dsh-whale-(?:state-[a-z0-9-]+|peek-[a-z0-9-]+)$"));
+
+    for (const QJsonValue &value : index) {
+        const QJsonObject entry = value.toObject();
+        const QString key = entry.value(QStringLiteral("key")).toString();
+        const QString file = entry.value(QStringLiteral("file")).toString();
+        const QString category = entry.value(QStringLiteral("category")).toString();
+
+        QString expectedCategory = QStringLiteral("core");
+        if (key.endsWith(QStringLiteral("-peek")) || key.endsWith(QStringLiteral("-bottom"))) {
+            expectedCategory = QStringLiteral("peek");
+        } else {
+            for (const QString &prefix : categories) {
+                if (prefix == QLatin1String("core") || prefix == QLatin1String("peek")) {
+                    continue;
+                }
+                if (key.startsWith(prefix + QLatin1Char('-'))) {
+                    expectedCategory = prefix;
+                    break;
+                }
+            }
+        }
+        QVERIFY2(category == expectedCategory,
+                 qPrintable(QStringLiteral("%1: category=%2 期望 %3").arg(key, category, expectedCategory)));
+
+        QString expectedFile;
+        if (expectedCategory == QLatin1String("peek")) {
+            // home-bottom 是「底边探头」（scene=bottom），不是「home 场景」
+            QString scene = key;
+            if (scene.endsWith(QStringLiteral("-peek"))) {
+                scene.chop(5);
+            } else if (scene.endsWith(QStringLiteral("-bottom"))) {
+                scene = QStringLiteral("bottom");
+            }
+            expectedFile = QStringLiteral("dsh-whale-peek-") + scene;
+        } else {
+            expectedFile = QStringLiteral("dsh-whale-state-") + key;
+        }
+        QVERIFY2(file == expectedFile,
+                 qPrintable(QStringLiteral("%1: file=%2 期望 %3（S4.1 命名模板）").arg(key, file, expectedFile)));
+        QVERIFY2(templateRe.match(file).hasMatch(), qPrintable(file));
+    }
+}
+
+void PoseAssetsTest::indexEntriesAreClassified()
+{
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+
+    const QSet<QString> statuses{QStringLiteral("active"), QStringLiteral("lazy"),
+                                 QStringLiteral("reserved"), QStringLiteral("retired")};
+    const QSet<QString> tiers{QStringLiteral("core"), QStringLiteral("warm"), QStringLiteral("none")};
+
+    for (const QJsonValue &value : index) {
+        const QJsonObject entry = value.toObject();
+        const QString key = entry.value(QStringLiteral("key")).toString();
+        const QString status = entry.value(QStringLiteral("status")).toString();
+        const QString preload = entry.value(QStringLiteral("preload")).toString();
+        const QString note = entry.value(QStringLiteral("note")).toString();
+
+        QVERIFY2(statuses.contains(status), qPrintable(QStringLiteral("%1: 非法 status=%2").arg(key, status)));
+        QVERIFY2(tiers.contains(preload), qPrintable(QStringLiteral("%1: 非法 preload=%2").arg(key, preload)));
+        // A7：非 active 必须写明归档理由
+        if (status != QLatin1String("active")) {
+            QVERIFY2(!note.isEmpty(), qPrintable(QStringLiteral("%1: %2 必须写 note").arg(key, status)));
+        }
+        // 只有「有真实引用」的资源才允许占用预载档位
+        if (preload != QLatin1String("none")) {
+            QVERIFY2(status == QLatin1String("active"),
+                     qPrintable(QStringLiteral("%1: preload=%2 但 status=%3").arg(key, preload, status)));
+        }
+    }
+}
+
+void PoseAssetsTest::indexActiveEntriesHaveRealReferences()
+{
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+
+    for (const QJsonValue &value : index) {
+        const QJsonObject entry = value.toObject();
+        const QString key = entry.value(QStringLiteral("key")).toString();
+        if (entry.value(QStringLiteral("status")).toString() != QLatin1String("active")) {
+            continue;
+        }
+        const QJsonArray refs = entry.value(QStringLiteral("refs")).toArray();
+        QVERIFY2(!refs.isEmpty(),
+                 qPrintable(QStringLiteral("%1: active 但没有 refs（跑 tools/audit_poses.py --write-refs）").arg(key)));
+        for (const QJsonValue &ref : refs) {
+            // refs 是**仓库根相对**路径（形如 src/core/DesktopEdge.h）
+            const QString rel = ref.toString();
+            const QFileInfo info(QStringLiteral(WHALEPET_ROOT "/") + rel);
+            QVERIFY2(info.exists(), qPrintable(QStringLiteral("%1: ref 不存在 %2").arg(key, rel)));
+            const QString text = readSourceText(info.absoluteFilePath());
+            QVERIFY2(text.contains(QLatin1Char('"') + key + QLatin1Char('"')),
+                     qPrintable(QStringLiteral("%1: %2 里已无该 key 字面量（索引过期）").arg(key, rel)));
+        }
+    }
+}
+
+void PoseAssetsTest::indexPreloadTiersDriveLibrary()
+{
+    const QJsonArray index = loadPoseIndex();
+    QVERIFY2(!index.isEmpty(), "poses.json 缺失或为空");
+
+    QStringList coreFromIndex = indexTier(index, "core");
+    QStringList warmFromIndex = indexTier(index, "warm");
+    QVERIFY(!coreFromIndex.isEmpty());
+    QVERIFY(!warmFromIndex.isEmpty());
+
+    // 兜底白名单必须与索引一致：否则「索引失效 → 回退」会静默改变预载行为
+    QStringList coreFallback = PoseLibrary::coreKeys();
+    QStringList warmFallback = PoseLibrary::warmKeys();
+    coreFromIndex.sort();
+    warmFromIndex.sort();
+    coreFallback.sort();
+    warmFallback.sort();
+    QCOMPARE(coreFallback, coreFromIndex);
+    QCOMPARE(warmFallback, warmFromIndex);
+
+    PoseLibrary library;
+    QVERIFY2(library.tierFromIndex(), "PoseLibrary 未从 poses.json 读到档位（走了代码兜底）");
+    QCOMPARE(library.coreCount(), coreFromIndex.size());
+    QCOMPARE(library.warmCount(), warmFromIndex.size());
+}
+
+void PoseAssetsTest::poseCountIsDerivedFromCatalog()
+{
+    const QString header = readSourceText(QStringLiteral(WHALEPET_POSE_NAMES_H));
+    QVERIFY2(!header.isEmpty(), "PoseNames.h 读取失败");
+    // A5：kPoseCount 必须是派生量，不能是手写常量（中间插入条目会静默丢尾项）
+    QVERIFY2(header.contains(QStringLiteral("std::size(kPoses)")),
+             "kPoseCount 必须由 std::size(kPoses) 派生");
+    QCOMPARE(core::kPoseCount, 93);
+}
+
+// ---------------------------------------------------------------------------
+// 7. 运行日志（EX12）：级别过滤 + 落盘
+// ---------------------------------------------------------------------------
+
+void PoseAssetsTest::appLogWritesLevelFilteredFile()
+{
+    // 不用 QTemporaryDir：处理器会一直持有文件句柄，析构时删不掉目录会打 QTemporaryDir 警告。
+    // 改用一个固定的临时子目录，测试开始时清掉上次的日志。
+    const QString dirPath = QDir::temp().filePath(QStringLiteral("whalepet-applog-test"));
+    QDir(dirPath).removeRecursively();
+
+    applog::install(dirPath);
+    applog::setLevel(applog::Level::Info);
+
+    const QString token = QStringLiteral("whalepet-log-probe-%1")
+                              .arg(QCoreApplication::applicationPid());
+    qInfo().noquote() << token;
+    qDebug().noquote() << token + QStringLiteral("-debug-suppressed");
+
+    const QString file = applog::currentLogFile();
+    QVERIFY2(!file.isEmpty(), "日志文件未创建（AppLog::install / handler 未生效）");
+    QFile handle(file);
+    QVERIFY2(handle.open(QIODevice::ReadOnly), qPrintable(file));
+    const QString text = QString::fromUtf8(handle.readAll());
+
+    QVERIFY2(text.contains(token), "info 级别消息未落盘");
+    QVERIFY2(!text.contains(QStringLiteral("-debug-suppressed")),
+             "info 级别下 debug 消息不应落盘（级别过滤失效）");
+    QVERIFY2(text.contains(QStringLiteral("[info]")), "日志行缺少级别标记");
+    QVERIFY2(file.contains(QStringLiteral("logs")), qPrintable(file));
+
+    applog::setLevel(applog::Level::Debug);
 }
 
 int main(int argc, char *argv[])

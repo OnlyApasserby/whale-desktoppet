@@ -23,18 +23,20 @@
 
 | 编号 | 指标 | 目标 / 阈值 | 当前基线 | 采集方式 |
 |---|---|---|---|---|
-| **M1** | 立绘引用覆盖率 | ≥ 70% | ≈ 77.4%（72/93） | `docs/POSE-ASSETS.md` M1 |
-| **M2** | 预载冗余率 | 0% | **0%** | `test_pose_assets` 硬断言 |
+| **M1** | 立绘引用覆盖率 | ≥ 70% | **100%（93/93）**，口径 = 代码字面量引用（剔除 `PoseNames.h` / `PoseLibrary.cpp`、剥掉 `//` 注释） | `python tools/audit_poses.py` |
+| **M2** | 预载冗余率 | 0% | **0%** | `test_pose_assets` 硬断言 + 审计脚本 |
 | **M3** | 常驻立绘内存 | ≤ 10 MiB | **10.0 MiB**（容量 40） | `PoseLibrary::residentBytes()` |
-| **M5** | 索引一致率 | 100% | N/A（`poses.json` 未落地） | `docs/POSE-ASSETS.md` 阶段 A |
-| **M7** | 零引用存量 | 持续下降 | ≈ 21 张 | `docs/POSE-ASSETS.md` |
-| **M9** | 预载命中率 | ≥ 95% | **未埋点**（仅目标值） | 待接入（见 §四） |
+| **M5** | 索引一致率 | 100% | **100%（93/93）**（`poses.json` 已落地，A1~A3 门禁） | `test_pose_assets` 第 6 组 + 审计脚本 |
+| **M7** | 零引用存量 | 持续下降 | **0 张** | 审计脚本（`refs` 为空计数） |
+| **M9** | 预载命中率 | ≥ 95% | **埋点已接入（2026-10-20）**，基线待回填 | `PoseLibrary::fetchStats()` / `hitRate()`（统计点 = `ensureLoaded`，预载不计入） |
 | **M10** | 加载失败率 | 0% | **0%** | `qWarning` `[PoseImageLoader]` 计数 |
-| **M11** | 资源门禁有效性 | 全绿 | 🟡 部分（索引未落地） | `test_pose_assets` |
+| **M11** | 资源门禁有效性 | 全绿 | **✅ 全绿**（尺寸/格式/损坏/分档/缓存 + 索引三方一致性 A1~A9） | `test_pose_assets` |
 | **M12** | 冷启动分点耗时 | 首帧 < 500 ms | **517 ms（中位数，3 次采样 467 / 768 / 517）** —— **未达标**，瓶颈见 §3.1 | `StartupTrace` 的 `[Startup]` 日志 |
 | **M13** | 状态机 tick 单次耗时 | P99 < 2 ms | **典型 6–10 µs**（`lastUs`）；前 50 次 `maxUs` 为 2968 / 176 / 151 µs，**启动初期有 1 次超预算尖峰** | `PetController::tickStats()` / `[PetController] tick 统计` |
 | **M14** | 空闲内存（稳态） | < 30 MB | **29.27 MB**（WorkingSet，P1 实测） | 外部采样脚本（§三） |
 | **M15** | 空闲 CPU | < 5% | **≈ 0%**（P1 实测） | 外部采样脚本（§三） |
+| **M16** | 帧定时器唤醒次数 | 隐藏时 **0**；可见空闲 ≤ 25 次/秒 | 可见空闲 **≈25 次/秒**（40ms 档）；隐藏期间停止（`hideEvent` 停表，`showEvent` 恢复） | `PoseView::frameStats()`（frames / lastGapUs / maxGapUs） |
+| **M17** | 拖动位移合并率 | `flushes / moves` ≤ 0.7 | 未实测（16ms 单次定时器合并；单测以 `dragFlushCount() < dragMoveEventCount()` 断言机制生效） | `PetWindow::dragMoveEventCount()` / `dragFlushCount()` |
 
 ---
 
@@ -126,10 +128,11 @@ CPU 用任务管理器「空闲 60 s 平均」或 `typeperf`；不得用单点�
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| M9 预载命中率 | 未埋点 | 需要「按需加载触发次数 / 命中缓存次数」计数器；当前只有 `decodeAttempts` / `decodedTotal`，无法区分首帧卡顿来源 |
+| M9 预载命中率 | **埋点已接入，基线待回填** | 计数器落在 `ensureLoaded()`（显示期唯一闸口）：`requests` / `hits` / `negativeHits` / `misses` / `decodeFails`，每 200 次请求打一行 `[PoseLibrary] M9 命中率`。需要在真实使用一段时间后回填基线 |
+| M16/M17 新指标 | 已埋点，基线待实测 | 帧唤醒与拖动合并率均为 EX12 新增；`PoseView::frameStats()` 与 `PetWindow::drag*Count()` 提供读数 |
 | 内存基线冲突 | **已裁决** | `docs/pitfalls/index.md` 记 WS ≈ 29.27 MB，`ROADMAP-P6-Fin.md:55` 记 Threads=16 / WS ≈ 109 MB。两次测量都**没有记录采样条件**，无法互相校验；本文件以「§一 采样口径 + 多次取中位数」为唯一有效口径，旧 109 MB 值作废、不再引用 |
 | CPU 剖析 / 火焰图 | 未做 | `ROADMAP-P6-Fin.md:58` 自认未做；M12 已定位到「构造期占 72%」这一粒度，火焰图优先级下降 |
-| 冷启动超标（517 ms > 500 ms） | **已定位，未修** | 瓶颈是 `PetWindow` 构造（22 个 `setup*` 同步执行），修法属行为改动（延迟装配），登记在 `NEXT-DIRECTIONS.md` E5 |
+| 冷启动超标（517 ms > 500 ms） | **已裁决：不修复，作为已知缺陷登记** | 瓶颈是 `PetWindow` 构造（22 个 `setup*` 同步执行）。2026-10-20 owner 决策：**维持现状**，不实施延迟装配（`NEXT-DIRECTIONS.md` E5 随之关闭）；缺陷说明见根目录 `README.md`「已知缺陷」。**0.4.0 发布冒烟另录得单次 492 ms**（`[Startup] first-frame`，样本数 1、未按 §一 口径 3 次取中位数），仅作趋势观察，**不作为达标依据** |
 | `test_smoke 0.18s` | 不是启动耗时 | 那是 offscreen 测试进程耗时，不可引用为启动性能 |
 
 ---

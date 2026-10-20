@@ -167,7 +167,7 @@ inline constexpr DialoguePoseRule kDialoguePoseRules[] = {
     { "q-wish-for-us", "star" },
     { "q-name-me", "meme-wakuwaku", "blush" },
     { "q-how-much", "meme-kyun" },
-    { "q-pinky-promise", "meme-yes", "valentine" },
+    { "q-pinky-promise", "meme-yes", "festival-valentine" },
 };
 
 inline constexpr std::size_t kDialoguePoseRuleCount =

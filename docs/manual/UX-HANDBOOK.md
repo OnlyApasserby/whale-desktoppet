@@ -3,7 +3,7 @@
 > **定位**：把「体验优化的潜在方向」与「代码参数的微调方法」合并为一份可查阅、可实操的工作手册，回答三个问题：
 > **① 哪些维度还有优化空间？② 某个参数在哪里、改了会动什么？③ 怎么安全地改、改完怎么验证？**
 > **适用对象**：WhalePet 项目 owner / 开发者（自用项目，开发者即唯一用户）。
-> **适用版本**：0.3.0 交付基线（P11 + EX7 / EX8 之后，2026-10-15；CTest Debug / Release 各 38/38）。
+> **适用版本**：0.4.0 交付基线（P11 + EX7 / EX8 之后，2026-10-15；CTest Debug / Release 各 38/38）。
 > 注意：源码内 `setApplicationVersion` 字符串仍为 `0.2.0`（未随发布更新），发布版本以 [`release.md`](../release.md) 为准。
 > **关联文档**：[`SETTINGS.md`](../SETTINGS.md)（设置项唯一真源）· [`PRESENTATION.md`](../PRESENTATION.md) · [`POSE-ASSETS.md`](../POSE-ASSETS.md) · [`STATE-MACHINE.md`](../STATE-MACHINE.md) · [`MINIGAME-INTERFACE.md`](../MINIGAME-INTERFACE.md) · [`TESTING.md`](../TESTING.md) · [`BUILD.md`](../BUILD.md) · 崩溃与协作约定见 [`README.md`](../README.md) §六。
 > **边界**：本手册是**导航与实操层**，不重复定义专项口径；与专项文档冲突时以专项文档为准。文中行号基于 2026-10-15 代码基线，代码演进后请以**符号名检索**定位。
@@ -106,7 +106,7 @@
 
 | 方向 | 现状依据 | 落点 |
 |---|---|---|
-| `poses.json` 唯一索引 | POSE-ASSETS 阶段 A 部分未做（现为代码内档位白名单） | `POSE-ASSETS.md` 阶段 A |
+| ~~`poses.json` 唯一索引~~ ✅ **2026-10-20 已落地** | 真源 = `assets/poses/poses.json`；档位由其 `preload` 字段驱动（代码白名单降为兜底） | `POSE-ASSETS.md`「阶段 A/C 落地详情」、`tools/gen_pose_names.py` |
 | ~~语料外置（免重建）~~ ✅ **P13 已落地** | 台词与预设问答改为 JSON：内置随包、外部目录追加，可热重载 | [`../CORPUS.md`](../CORPUS.md) |
 | 其它资源外置（立绘 / 地图 / Python 块） | 仍在 qrc，改完需重建（`POSE-ASSETS.md` 路径 B 未做） | `POSE-ASSETS.md` 路径 B |
 | ~~性能口径实测埋点~~ ✅ **P12 已落地** | 冷启动分点（M12）与 200ms tick 耗时（M13）已埋点；口径与采集步骤见 `docs/PERFORMANCE.md` | `src/common/StartupTrace.*`、`PetController::tickStats()` |
@@ -125,7 +125,7 @@
 | 缺口 | 依据 |
 |---|---|
 | 立绘本体无键盘交互路径（窗口刻意不抢焦点） | `PRESENTATION.md:86` |
-| 双击 / 悬停未实现 | `PRESENTATION.md:181-182` |
+| ~~双击 / 悬停未实现~~ ✅ **EX9 已落地** | 悬停微反应 + 双击 `wink`，见 §2.1「已落地能力」 |
 | ~~国际象棋无键盘走子~~ ✅ **EX9 已落地** | 棋盘可 Tab 聚焦；方向键移动虚线光标、Enter / 空格选中与落子、ESC 取消；随翻转自动换向 |
 | 无障碍 / TTS / aria 播报 / 主题跟随 | 已列入 **Out of Scope**，不属待办（`docs/README.md` §五） |
 | ~~自定义焦点态样式~~ ✅ **P12 已落地** | `project.qss` 新增按钮 / 勾选 / 页签 / 列表 / 对话按钮的 `:focus` 规则（`default.qss` 未改） |
@@ -152,14 +152,14 @@
 | 方向 | 现状依据 | 落点 |
 |---|---|---|
 | ~~气泡点击跳过打字~~ ✅ **EX9 已落地** | 流式中左键补全整句，打完后再点关闭 | `SpeechBubble::skipToEnd/mouseReleaseEvent` |
-| 日志落盘 / 级别开关 | 全仓无 `qInstallMessageHandler`、无轮转、无开关，仅 stderr | `src/app/main.cpp` 挂消息处理器 → 数据目录 `data/`；按需加级别过滤 |
-| 提醒合并与优先级 | 闪现 / 回收站 / 主动提问 / 胃袋各提醒独立，密集时可能叠加 | 需先定义优先级策略，改动跨 `viewmodel` 多服务 |
+| ~~日志落盘 / 级别开关~~ ✅ **EX12 已落地** | `src/common/AppLog.*`：`qInstallMessageHandler` → `<数据目录>/logs/whalepet-YYYYMMDD.log`（保留 7 天，按天分文件）；级别由设置项 `log_level` 控制，stderr 行为保留 | `docs/SETTINGS.md` §2「数据与重置」 |
+| ~~提醒合并与优先级~~ ✅ **EX9 已落地** | `core::ReminderCoordinator`（优先级 / 同类间隔 / 占用窗口 / 排队过期） | `ROADMAP-EX9.md` §1 ④ |
 
 ---
 
 ## 三、参数速查与适用场景
 
-### 3.1 设置项全表（30 键）
+### 3.1 设置项全表（31 键）
 
 > 全部**即时生效**；「面板位置」指设置面板（右键 / 托盘 →「设置…」）。表列为 SQLite `settings` 中键名（`json_ext` 键即 JSON 内字段）。键名常量定义集中于 `src/model/SettingsRepo.cpp`，默认值在 `src/model/SettingsData.h`。
 
@@ -201,6 +201,7 @@
 | `acp_dsh_path` / `acp_profile` / `acp_workspace` | 空 | 智能感知 · ACP · 高级 → dsh 入口 / profile / 工作区 | 空 = 不启动子进程；**改后自动重启 ACP 子进程** |
 | `study_imported` | 空（JSON 数组文本） | **无控件** | 工作台学习页导入 / 移出即落库；单条上限 256 KiB |
 | `pos_x` / `pos_y` | 未设置（启动居中） | 数据与重置 · 重置位置 | 位置越界自动夹回 |
+| `log_level` | `info` | 数据与重置 · 日志级别 | `debug`/`info`/`warning`/`error`；日志落 `<数据目录>/logs/whalepet-YYYYMMDD.log`，保留 7 天；改完即时生效 |
 
 ### 3.2 代码常量速查（按主题）
 

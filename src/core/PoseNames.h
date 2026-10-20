@@ -1,6 +1,8 @@
 #pragma once
 
-// 本文件由 assets/poses/*.webp 自动生成，禁止手改。
+#include <iterator>
+
+// 本文件由 tools/gen_pose_names.py 从 assets/poses/poses.json 生成，禁止手改。
 // 93 张立绘：统一 256x256 webp（VP8X）。
 
 namespace whalepet::core {
@@ -11,9 +13,9 @@ struct PoseEntry {
 };
 
 inline constexpr PoseEntry kPoses[] = {
-    {"home-peek", "dsh-whale-home-peek"},
-    {"home-bottom", "dsh-whale-home-bottom"},
-    {"settings-peek", "dsh-whale-settings-peek"},
+    {"home-peek", "dsh-whale-peek-home"},
+    {"home-bottom", "dsh-whale-peek-bottom"},
+    {"settings-peek", "dsh-whale-peek-settings"},
     {"abstract", "dsh-whale-state-abstract"},
     {"achievement", "dsh-whale-state-achievement"},
     {"afk", "dsh-whale-state-afk"},
@@ -82,7 +84,7 @@ inline constexpr PoseEntry kPoses[] = {
     {"teasing", "dsh-whale-state-teasing"},
     {"thinking", "dsh-whale-state-thinking"},
     {"tool", "dsh-whale-state-tool"},
-    {"valentine", "dsh-whale-state-valentine"},
+    {"festival-valentine", "dsh-whale-state-festival-valentine"},
     {"waiting", "dsh-whale-state-waiting"},
     {"weather-cold", "dsh-whale-state-weather-cold"},
     {"weather-rain-happy", "dsh-whale-state-weather-rain-happy"},
@@ -103,9 +105,10 @@ inline constexpr PoseEntry kPoses[] = {
     {"work-slack", "dsh-whale-state-work-slack"},
     {"work-slack-phone", "dsh-whale-state-work-slack-phone"},
     {"work-sleep", "dsh-whale-state-work-sleep"},
-    {"workbench-peek", "dsh-whale-workbench-peek"},
+    {"workbench-peek", "dsh-whale-peek-workbench"},
 };
 
-inline constexpr int kPoseCount = 93;
+// A5：派生量，不再手写常量——中间插入条目也不会静默丢尾项。
+inline constexpr int kPoseCount = static_cast<int>(std::size(kPoses));
 
 } // namespace whalepet::core
