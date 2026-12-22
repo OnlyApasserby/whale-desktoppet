@@ -12,9 +12,9 @@
 | 项 | 约定 | 本工程取值 |
 |---|---|---|
 | 打包构建目录 | **固定 `build/`，只复用**；**禁止新建、删除或切换构建目录** | `build/`（VS 多配置，`--config Release`；Release 产物落 `build/Release/`，含 PDB 供崩溃分析） |
-| 免安装版目录 | `dist/<App>-<Version>-portable/` | `dist/WhalePet-0.4.0-portable/` |
-| 免安装版压缩包 | `dist/<App>-<Version>-portable.zip` | `dist/WhalePet-0.4.0-portable.zip` |
-| 安装版 | `dist/<App>-<Version>-setup.exe` | `dist/WhalePet-0.4.0-setup.exe` |
+| 免安装版目录 | `dist/<App>-<Version>-portable/` | `dist/WhalePet-0.4.1-portable/` |
+| 免安装版压缩包 | `dist/<App>-<Version>-portable.zip` | `dist/WhalePet-0.4.1-portable.zip` |
+| 安装版 | `dist/<App>-<Version>-setup.exe` | `dist/WhalePet-0.4.1-setup.exe` |
 | 发布产物存放 | **只进 `dist/`**，其他位置不得存放发布产物 | — |
 | 中间目录（非发布产物） | `build/Release/`（开发用 Release + PDB，落在构建目录内，不入库） | — |
 
@@ -32,7 +32,7 @@
 ```powershell
 # 必须在工作区根目录执行；build/ 必须已存在且已完成 Release 构建（脚本只复用，不新建）
 powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
-    -AppName WhalePet -Version 0.4.0
+    -AppName WhalePet -Version 0.4.1
 ```
 
 WhalePet 专属默认值（可用参数覆盖）：`-ExtraExe whalepet-mcp.exe`（MCP 桥接随包）、
@@ -82,6 +82,9 @@ WhalePet 专属默认值（可用参数覆盖）：`-ExtraExe whalepet-mcp.exe`�
 
 | 版本 | 日期 | 产物 | 路径 | 命名是否符合 §1.1 | 备注 |
 |---|---|---|---|---|---|
+| **0.4.1** | **2026-12-22（鲸鱼娘的日记本 + 发布口径收口）** | 免安装版目录 | `dist/WhalePet-0.4.1-portable/`（42.86 MiB） | ✅ 符合 | `package-release.ps1 -AppName WhalePet -Version 0.4.1`（复用既有 `build`，Release 构建退出码 0）；核验：调试符号 **0 个**、`WhalePet.exe`（资源版本 **0.4.1**）+ `whalepet-mcp.exe` 齐备、**9 个运行库/插件目录齐备（含 `multimedia/`）**、`engine/` 为空、无 `plugins/`·`data/`·`stomach/`、`LICENSE` + `README.md`（0.4.1）随包、**语音资产守卫通过（目录与 zip 均零音频 / 无 voice 目录，语音仍为本地独立资产）**、**干净 PATH + 真实平台存活 12s 且生成 `data/whalepet.db` 与日志**（冒烟后已清理暂存目录的 `data/`/`stomach/`） |
+| **0.4.1** | **2026-12-22（鲸鱼娘的日记本 + 发布口径收口）** | 免安装版压缩包 | `dist/WhalePet-0.4.1-portable.zip`（22.04 MiB，31 条目） | ✅ 符合 | 与暂存目录内容一致；含 `WhalePet.exe`、`whalepet-mcp.exe`、`Qt6Multimedia.dll`、`multimedia/windowsmediaplugin.dll`；**无音频 / 无 voice / 无 `data`·`stomach`·`plugins` / 无调试符号**；注：`Compress-Archive` 不写入空目录，zip 内无 `engine/`（解压后可手动创建或用游戏窗口指定引擎路径；免安装目录与安装版仍含空 `engine/`） |
+| **0.4.1** | **2026-12-22（鲸鱼娘的日记本 + 发布口径收口）** | 安装包 | `dist/WhalePet-0.4.1-setup.exe`（17.17 MiB） | ✅ 符合 | `makensis 3.12 /V2 /INPUTCHARSET UTF8`（`/DAPP_VERSION4=0.4.1.0`）；`installer.nsi` 已补 `RMDir /r "$INSTDIR\multimedia"` 卸载对应、`File /r` 排除音频/voice 目录；**静默安装 → 静默卸载往返待人工验收**（需提权，见 §四.10） |
 | 0.2.0 | 2026-10（历史） | 免安装版目录 | `dist/WhalePet/` | ❌ 不符合 | 由旧 `make-package.ps1` 产出 |
 | 0.2.0 | 2026-10（历史） | 免安装版压缩包 | `dist/WhalePet.zip` | ❌ 不符合 | 同上 |
 | 0.2.0 | 2026-10（历史） | 安装包 | `dist/WhalePet-Setup-0.2.0.exe` | ❌ 不符合 | 同上，NSIS 旧默认 `OutFile` |
@@ -98,6 +101,7 @@ WhalePet 专属默认值（可用参数覆盖）：`-ExtraExe whalepet-mcp.exe`�
 | **0.4.0** | **2026-10-20（EX12：优化收口）** | 免安装版目录 | `dist/WhalePet-0.4.0-portable/`（41.3 MB） | ✅ 符合 | `package-release.ps1`（复用既有 `build`，日志 `reusing existing build directory: build`）+ Release 构建；核验：调试符号 **0 个**、`WhalePet.exe` + `whalepet-mcp.exe` 齐备、8 个运行库目录齐备、`engine/` 为空、无 `plugins/`·`data/`·`stomach/`、`LICENSE` + `README.md` 随包、**干净 PATH + 真实平台存活 12s** 且生成 `data/whalepet.db` 与 `data/logs/whalepet-YYYYMMDD.log`（日志中文可读，含 BOM）；`WhalePet.exe` 资源版本 = **0.4.0** |
 | **0.4.0** | **2026-10-20（EX12：优化收口）** | 免安装版压缩包 | `dist/WhalePet-0.4.0-portable.zip`（20.9 MB） | ✅ 符合 | 同上；暂存目录已清理冒烟产生的 `data/` / `stomach/`，压缩包与暂存目录一致 |
 | **0.4.0** | **2026-10-20（EX12：优化收口）** | 安装包 | `dist/WhalePet-0.4.0-setup.exe`（16.7 MB） | ✅ 符合 | `makensis /V2 /INPUTCHARSET UTF8`（`/DAPP_VERSION4=0.4.0.0`）；**静默安装 → 静默卸载往返待人工验收**（需提权，见 §四.9） |
+| **0.4.0** | **2026-11-14（EX14：语音播报 V2/V3 落地）** | 三产物同版本重出 | `dist/WhalePet-0.4.0-portable/`（41.8 MB）、`dist/WhalePet-0.4.0-portable.zip`（21.43 MB）、`dist/WhalePet-0.4.0-setup.exe`（17.12 MB） | ✅ 符合 | 新增**语音播报运行期**（`QT += Multimedia`、`core` 之外的 `viewmodel/{AudioKey,AudioRules,IVoiceSink,VoicePackLoader}`、`view/AudioService`、`PosePresenter` 点击去抖、4 个 `voice_*` 设置项）触发的**发布脚本回归**：`build` 复用 + Release 构建退出码 0 → `package-release.ps1 -AppName WhalePet -Version 0.4.0` 重出；`TESTING.md` §8.2 第 1～9 项逐条通过（脚本退出码 0 / 三产物齐备 / 命名合规 / 调试符号 **0 个** / **`Qt6Multimedia.dll` 1.04 MB + `windowsmediaplugin.dll` 已部署** / `engine/` 为空且无 `plugins/` / `LICENSE` 随包 / **干净 PATH + 真实平台存活 10s**）；第 10 项（安装包静默往返）**待人工验收**（需提权）；CTest Debug / Release 各 **46/46**；踩坑 `P-124` / `P-125` ｜ **2026-11-15 追加**：修复 `P-126`（`AudioService::ready()` 与 `play()` 互等导致语音 100% 静默）后三产物**同版本重出**，`WhalePet.exe` 时间戳 2026-11-15 14:31，CTest Release 仍 46/46，干净 PATH 存活 8 s，包内**无** `voice_probe.exe` |
 | **0.3.0** | **2026-10-11（P10：工作能力插件）** | 三产物同版本重出 | `dist/WhalePet-0.3.0-portable/`（37.8 MB）、`dist/WhalePet-0.3.0-portable.zip`（17.6 MB）、`dist/WhalePet-0.3.0-setup.exe`（13.5 MB） | ✅ 符合 | 新增**工作台（工作能力插件）**并把戳一戳彩蛋迁移进该插件（改动 `src/core`、`src/viewmodel`、`src/view/ui`、`src/view/{PetWindow,SettingsDialog}`、`assets/{assets.qrc,lines/lines.txt,python/blocks/**}`、`cmake/*`、`tests/*`）触发的**发布脚本回归**：`build` 直接复用（`reusing existing build directory: build`）+ Release 构建 → `package-release.ps1` 重出；`TESTING.md` §8.2 第 1～9 项逐条通过（脚本退出码 0 / 三产物齐备 / 命名合规 / 调试符号 0 个 / `WhalePet.exe`+`whalepet-mcp.exe` 齐备 / 插件目录齐备 / `engine/` 为空且无 `plugins/`·`data/`·`stomach/` / `LICENSE`+`README.md` 随包 / **干净 PATH + 真实平台存活 12s 并生成 `data/whalepet.db`**）；第 10 项同 §四.6 **待人工验收**；CTest Debug / Release 各 **36/36**；踩坑 `P-107` / `P-108` / `P-109` |
 
 ---
@@ -115,6 +119,7 @@ WhalePet 专属默认值（可用参数覆盖）：`-ExtraExe whalepet-mcp.exe`�
 | 7 | ~~`references/src/`（WinEase 部分源码拷贝）的授权状态未知~~ | ✅ 已消除（2026-10-11） | 用户说明该参考为其**个人项目**，并指示**整目录移除** `references/src/`（148 个文件，已删；`references/` 现只剩 `DesktopPet/` 与 `dsh-whale-musume/`）。移除前只读核对：其中无取色器本体、未附授权声明；P11 的取色 / 放大镜为**独立实现、未复制其源码**。**不再构成待确认项**；本项目维持 `LICENSE` = **MIT**。记录见 `references/README.md` §三「移除记录」 |
 | 8 | `WhalePet.exe` 自 P11 起静态导入 `Magnification.dll` | ⏳ 待用户知晓（非阻塞） | 系统库（Windows Vista+ 客户端均含），不随包分发、不产生卸载条目（`packages.md` §2 已登记）。极简版系统若缺该 DLL 属「不支持的目标系统」；`MagInitialize` 失败才是运行期降级路径（覆盖层写明「放大镜已降级」） |
 | 9 | 0.4.0 安装包**静默安装 → 静默卸载**往返验证 | ⏳ 待用户验收 | 与 §四.6 同源：`installer.nsi` 为 `RequestExecutionLevel admin`，自动化会话无法完成（会弹 UAC）。判定要点见 `packages.md` §四「安装 / 卸载对应表」；**未通过前不得把 0.4.0 安装包记作已验证** |
+| 10 | 0.4.1 安装包**静默安装 → 静默卸载**往返验证 | ⏳ 待用户验收 | 与 §四.6/§四.9 同源（UAC 提权无法自动化）；重点核对卸载后安装目录无 `multimedia/` 等残留与 `docs/packages.md` §四对应表；**未通过前不得把 0.4.1 安装包记作已验证** |
 
 ---
 
@@ -133,3 +138,4 @@ WhalePet 专属默认值（可用参数覆盖）：`-ExtraExe whalepet-mcp.exe`�
 | 2026-10-20 | **版本升至 0.4.0（EX12 优化收口）** | 版本 0.3.0 → **0.4.0**：`CMakeLists.txt` 的 `project(VERSION)` 为唯一真源，文档 / 脚本示例 / 测试门禁同步；可执行文件新增 `VERSIONINFO`（由 `project(VERSION)` 派生，资源管理器可直接查看版本）。功能面：poses 索引治理（`poses.json` + 生成器 + 审计 + A1~A9 门禁）、M9 预载命中率埋点、运行日志落盘 + `log_level` 设置项、数据层 schema v2（跳过重复建表 + 日记索引）、A2 隐藏即停表、A4 拖动位移合并；**M12 冷启动 517 ms 裁决为已知缺陷不修复**（根 `README.md`「已知缺陷」）。CTest Debug / Release 各 **43/43**；三产物按 §1.1 重出（§三）；踩坑 `P-118` / `P-119` / `P-120` / `P-121` |
 | 2026-10-11 | **P10 工作能力插件交付** | 工作台（预制 Python 功能块 → 到点 / 手动产出脚本到用户指定目录）+ 状态机「桌宠互动（菜单选项）」通道（优先级**仅低于深夜**）+ 戳一戳彩蛋迁移（会话内**至多一次**，写进生成的脚本）；`service.easterEgg` 与 `EasterEggService` 整体退役、新增 `service.work`；旧设置键 `code_egg_*` 退役、新增 `work.*` 三键；新增 `test_python_blocks`，**Debug / Release CTest 各 36/36**；发布脚本回归重出 0.3.0 三产物（§三）；踩坑 `P-107` / `P-108` / `P-109`；详见 [`ROADMAP-P10.md`](ROADMAP-P10.md) 与 `ARCHITECTURE.md` 附录 D |
 | 2026-10-09 | **接 Token 插件接入（EX4 追加）→ 发布脚本回归** | 新增小游戏「接Token」（`core::TokenCatch` + 视图 + 插件 + 注册一行 + `assets/lines/tokencatch.txt` + `#TokenCatchBoard` 样式），并作为「新增小游戏零改动陪玩」的**实战测试用例**（宿主 / 结算 / 成就 / 陪玩侧一行未改）；因改动 `cmake/*` 与资源清单触发发布脚本回归：`build-package` 复用重配 + Release 构建 → `package-release.ps1` 重出 0.3.0 三产物（§三），§8.2 第 1～9 项通过、第 10 项待人工验收；CTest Debug / Release 各 **34/34**；踩坑 `P-099` / `P-100` |
+| 2026-12-22 | **版本升至 0.4.1（日记本 + 文档/打包口径收口）** | 版本 0.4.0 → **0.4.1**：新增「鲸鱼娘的日记本」（builtin `DiaryServicePlugin` + 外部 `KeyboardInputEmulator` v1.1.0 无界面 `--auto-plan`；v1.1.0 移除 PyQt6、恢复 MIT、仍为本地独立资产）；`whalepet-mcp` 版本改为由 `PROJECT_VERSION` 注入；打包脚本新增语音资产守卫、`installer.nsi` 补 `multimedia/` 卸载与音频排除；`__pycache__/` 与 `*.pyc` 不再跟踪；新增文档审计 [`CONSISTENCY-AUDIT.md`](CONSISTENCY-AUDIT.md)；三产物按 §1.1 重出（§三）；CTest Debug / Release 各 **48/48**；踩坑 `P-129`（构建环境）+ KIE `P4-002` |

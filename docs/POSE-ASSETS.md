@@ -1,6 +1,6 @@
 # poses 资源利用率提升方案（POSE-ASSETS）
 
-> 目标：把 `assets/poses/` 下 93 张立绘从「**打包即弃的静态仓库**」升级为「**有索引、有分类、有度量、有门禁、可激活**」的受管资源池。
+> 目标：把 `assets/poses/` 下 92 张立绘从「**打包即弃的静态仓库**」升级为「**有索引、有分类、有度量、有门禁、可激活**」的受管资源池。
 > 关联：`PRESENTATION.md`（立绘资产）、`STATE-MACHINE.md`（姿态语义）、`docs/pitfalls/`（`TRAP-EXT0-003` 三方同步 / QTest 日志丢失）、`docs/pitfalls/`（禁止拼接名字）、`TESTING.md`。
 
 ## 实施状态（2026-10-20 复核）
@@ -12,7 +12,11 @@
 | C · 命名与分类规范化 | ✅ **已落地（2026-10-20）** | 5 张破例资产改名：`dsh-whale-state-valentine` → `dsh-whale-state-festival-valentine`（key 同步 `festival-valentine`），4 张 peek 归族为 `dsh-whale-peek-{home,bottom,settings,workbench}`；NC = **100%** |
 | D · 激活闲置资源 | 🟡 **部分落地** | D1 待机池 / D2 `wink` 解锁 / D3 中 `celebrate`·`failure`·`greet`·`night`·`sweep`·`work-*` 全部接线（P8 + 立绘激活批次）；**D4/D5 已裁决为「不退役」**（见 §六 决策记录），D6 审查机制已由 CTest 门禁承担 |
 
-> 口径变更（2026-10-20，owner 决策）：**现有资源一律不退役**——93 张均有真实代码引用，
+> 口径变更（2026-11-14，owner 决策，**唯一例外**）：`home-bottom`（`dsh-whale-peek-bottom.webp`）
+> 随「上下边框不再贴边」退役——素材 / 索引 / qrc / `PoseNames.h` 四处同批删除，
+> 退役后 92 张仍保持 100% 有引用（`tools/audit_poses.py` M1/M7 实测 92/92、零引用 0）。
+>
+> 口径变更（2026-10-20，owner 决策）：**现有资源一律不退役**——92 张均有真实代码引用，
 > 因此 M1 = 100%（按代码字面量引用口径）、M7 = 0、M8 仅作观测不再设目标。
 > M1 的采集口径与复算方式见 §五「指标口径说明」。
 
@@ -60,7 +64,7 @@
 
 | 项 | 说明 |
 |---|---|
-| `whalepetInitAssetsResource()` 收敛为单一定义 | 旧实现把同一段 `Q_INIT_RESOURCE(assets)` 在 `PoseView.cpp` 与 `main.cpp` 各写了一份，而 `PoseLibrary::loadOne()` **自身不做初始化**，只是恰好依赖 `main.cpp` 在构造 `PetWindow` 前抢先初始化过——一旦有入口先调 `startPreload()` 而没碰 `PoseView`，93 张会全部静默加载失败。现提取为 `src/view/AssetsResource.{h,cpp}`，三处共用（`loadOne()` 自行调用，库可独立驱动与单测） |
+| `whalepetInitAssetsResource()` 收敛为单一定义 | 旧实现把同一段 `Q_INIT_RESOURCE(assets)` 在 `PoseView.cpp` 与 `main.cpp` 各写了一份，而 `PoseLibrary::loadOne()` **自身不做初始化**，只是恰好依赖 `main.cpp` 在构造 `PetWindow` 前抢先初始化过——一旦有入口先调 `startPreload()` 而没碰 `PoseView`，92 张会全部静默加载失败。现提取为 `src/view/AssetsResource.{h,cpp}`，三处共用（`loadOne()` 自行调用，库可独立驱动与单测） |
 | `PoseLibrary` 诊断接口接线 | `loadedCount` / `failedCount` / `capacity` / `residentBytes` / `decodeAttempts` / `decodedTotal` 此前只有声明、零调用；现由 `test_pose_assets` 实际断言，并为将来设置面板「资源」页预留 |
 
 ### 已评估但未实施项
@@ -89,7 +93,7 @@
 `assets/poses/` 共 **93** 张 webp（合计 **2 057 152 B ≈ 1.96 MiB**，均值 23.2 KB，统一 256×256 VP8X），
 其中 **55 张（59.1%）有真实代码引用路径**，**38 张（40.9%）零引用**（清单见附录 A）。
 这 38 张**仍被 `PoseLibrary::startPreload()` 无条件全量预载并常驻内存**（估算 ≈ 9.5 MiB 无效 `QPixmap`），
-且**全部 93 张都打进了可执行文件**（`assets/assets.qrc` 逐条登记）。
+且**全部 92 张都打进了可执行文件**（`assets/assets.qrc` 逐条登记）。
 
 ### 1.2 目标（可验收）
 
@@ -150,10 +154,10 @@ return QStringLiteral(":/poses/%1.webp").arg(QString::fromUtf8(file));
 | `game-*` | 5 | 小游戏四态 + 作弊 | `game-win` `game-lose` |
 | `festival-*` | 4 | 节日换装 | `festival-christmas` `festival-spring` |
 | `react-*` | 3 | 分区点击反应 | `react-head` `react-belly` |
-| **`-peek` 族** | 4 | 贴边探头立绘（**破 `state-` 模板**） | `home-peek` `home-bottom` |
+| **`-peek` 族** | 3 | 贴边探头立绘（**破 `state-` 模板**） | `home-peek` `settings-peek` |
 | **前缀违规** | 1 | 节日却无 `festival-` 前缀 | `valentine`（见 R2） |
 
-合计 29+18+13+12+5+5+4+3+4 = **93**。
+合计 29+18+13+12+5+5+4+3+3 = **92**（2026-11-14：`home-bottom` 退役，peek 族 4→3）。
 
 **轴 2：生命周期状态（本方案新增，落在索引而非磁盘目录）**
 
@@ -170,7 +174,7 @@ return QStringLiteral(":/poses/%1.webp").arg(QString::fromUtf8(file));
 
 | 引用来源（L3） | 位置 | 张数 |
 |---|---|---|
-| 桌面四边贴边 | `src/core/DesktopEdge.h` L27–42 → `PoseView.cpp` L272–306 | 4 |
+| 桌面左右贴边（2026-11-14 起 4→2；`home-peek` 转为 `q-edge` 问答专用） | `src/core/DesktopEdge.h` L27–42 → `PoseView.cpp` L259–418 | 2 |
 | 状态机基础姿态 | `src/core/PetStateMachine.cpp`（L14/18/78/84/87/193/222/236–248/262/268/274/280/285/290/294） | 18 |
 | 节日换装 | `src/core/FestivalRules.h` L36–41、L66/69/72 | 5 |
 | 关键词表情（梗） | `src/core/ChatRules.h` L221–233 | 12 |
@@ -327,7 +331,7 @@ return QStringLiteral(":/poses/%1.webp").arg(QString::fromUtf8(file));
 
 **S3.2 关于「重复资源」的判定口径**
 
-当前 93 张**不存在字节级重复**（无同名/同哈希文件）。所谓「重复」是**语义重复**，例如：
+当前 92 张**不存在字节级重复**（无同名/同哈希文件）。所谓「重复」是**语义重复**，例如：
 
 - `sleep`（深夜静息）与 `work-sleep`（工作累了）语义相邻
 - `celebrate`（成长庆祝）与 `work-celebrate`（工作完成庆祝）语义相邻
@@ -347,7 +351,7 @@ dsh-whale-peek-<scene>.webp              // 贴边探头族（scene ∈ home / b
 
 **S4.2 目录结构：维持扁平 `assets/poses/`（明确取舍）**
 
-- **决策：不引入子目录**。理由：① 93 张规模下子目录收益低于 qrc/alias 与磁盘路径一一对应带来的审查收益；② 分类已由**文件名前缀**承载，`grep` 即检索；③ 与上游 `assets/generated/` 扁平结构对齐，便于资产回流。
+- **决策：不引入子目录**。理由：① 92 张规模下子目录收益低于 qrc/alias 与磁盘路径一一对应带来的审查收益；② 分类已由**文件名前缀**承载，`grep` 即检索；③ 与上游 `assets/generated/` 扁平结构对齐，便于资产回流。
 - **禁止**在 `assets/poses/` 内放非资源文件（如 `README.md`、`RESERVE.md`）——避免被 qrc/生成器误纳；文档一律落 `docs/`。
 
 **S4.3 需重命名的存量（按成本排序）**
@@ -402,13 +406,13 @@ const char *file = whalepet::core::poseFile("daily-fishing");
 | **M1** | 引用覆盖率 <br>Reference Coverage | RC = 有真实引用的 pose 数 ÷ 索引内 pose 数 | **59.1%**（2026-10-03）→ **100.0%（93/93，2026-10-20 实测）** | ✅ **100%** | `tools/audit_poses.py`（`--check-refs` 可在 CI 前比对） |
 | **M2** | 预载冗余率 <br>Preload Redundancy | PRR = 预载但零引用的 pose 数 ÷ 预载 pose 数 | **40.9%**（38/93） | ✅ **0%**（core 14 + warm 25 全部有真实引用路径） | `test_pose_assets::libraryDoesNotPreloadNonTierPoses` + 审计脚本（读索引 `preload`） |
 | **M3** | 常驻立绘内存 <br>Resident Pixmap Memory | RSM ≈ Σ(已加载 pose 的 W×H×4 B) | **≈ 23.3 MiB**（93×256²×4） | ✅ **10.0 MiB**（40×256²×4，容量上限 `kCacheCapacity=40`） | ✅ `PoseLibrary::residentBytes()` 埋点 + `test_pose_assets` 断言 |
-| **M4** | 复用密度 <br>Reuse Density | RUD = 引用点总数 ÷ 有引用 pose 数 | **≈ 1.6**（约 90 点 / 55 张） | ✅ **2.26**（210 点 / 93 张，2026-10-20 实测） | `tools/audit_poses.py` |
+| **M4** | 复用密度 <br>Reuse Density | RUD = 引用点总数 ÷ 有引用 pose 数 | **≈ 1.6**（约 90 点 / 55 张） | ✅ **2.26**（210 点 / 92 张，2026-10-20 实测） | `tools/audit_poses.py` |
 | **M5** | 索引一致率 <br>Index Consistency | IC = (磁盘∩索引∩kPoses∩qrc) 条目数 ÷ 索引条目数 | **N/A**（无索引）→ **100%（93/93）** | ✅ **100%**（硬门禁 A1–A3） | `test_pose_assets` 第 6 组 + 审计脚本 |
 | **M6** | 命名合规率 <br>Naming Conformance | NC = 符合 §S4.1 模板的文件数 ÷ 文件总数 | **98.9%**（92/93，`valentine` 违规）→ **100%** | ✅ **100%** | `test_pose_assets::indexCategoriesAndNamesFollowTemplate` + 审计脚本 |
 | **M7** | 零引用存量 <br>Orphan Count | ORPHAN = `refs` 为空的 pose 数 | **38** → **0** | ✅ **0** | `tools/audit_poses.py` |
 | **M8** | 打包冗余体积 <br>Packaging Redundancy | PRB = `retired`+`reserved` 字节 ÷ `assets/poses` 总字节 | **40.9%**（约 0.80 / 1.96 MiB） | **不适用**（2026-10-20 owner 决策：不退役；各项仅作观测） | 审计脚本（保留输出） |
 | **M9** | 预载命中率 <br>Preload Hit Rate | PHR = 显示期请求中已在缓存的比例 | 未埋点（分档后不再必然 100%） | 保持 ≥ 95% | `PoseLibrary` 显示期请求计数（2026-10-20 埋点，见 `docs/PERFORMANCE.md` M9） |
-| **M10** | 加载失败率 | 运行期 `[PoseImageLoader]` 失败次数 ÷ 总加载次数 | **0%** | ✅ 保持 0% | ✅ `test_pose_assets` 逐张校验 93 张全部通过严格门禁 |
+| **M10** | 加载失败率 | 运行期 `[PoseImageLoader]` 失败次数 ÷ 总加载次数 | **0%** | ✅ 保持 0% | ✅ `test_pose_assets` 逐张校验 92 张全部通过严格门禁 |
 | **M11** | 门禁拦截有效性 | 人为制造违规时 `test_pose_assets` 是否失败 | N/A | ✅ 全绿：尺寸/格式/损坏/分档/缓存 + **三方一致性（A1–A3）** 均可独立复现失败 | CTest |
 
 **指标口径说明**：
@@ -517,7 +521,7 @@ const char *file = whalepet::core::poseFile("daily-fishing");
 
 | 维度 | 本项目现状 | `dsh-whale-musume` | 建议 |
 |---|---|---|---|
-| 资源根目录 | `assets/poses/`（扁平，93 张） | `assets/generated/`（扁平，92 张） | **保持扁平**（对齐上游，见 S4.2） |
+| 资源根目录 | `assets/poses/`（扁平，92 张） | `assets/generated/`（扁平，92 张） | **保持扁平**（对齐上游，见 S4.2） |
 | 命名模板 | `dsh-whale-state-<key>.webp` / `dsh-whale-peek-<scene>.webp`，**零破例（2026-10-20）** | 同模板 + 3 张 peek 破例 | 上游破例 → **我方成文为显式命名族并由门禁校验**（S4.1） |
 | 键值真源 | `assets/poses/poses.json`（唯一真源）→ 生成 `PoseNames.h` | `whale-moe-core.js` 的 `POSES`（JS 常量） | **索引 JSON + 生成器入库**（S1.1/S1.2）—— 上游无此层 |
 | 机器可读索引 | ✅ `assets/poses/poses.json`（93 条，进 qrc） | **无** | 已超越上游 |
@@ -528,7 +532,7 @@ const char *file = whalepet::core::poseFile("daily-fishing");
 | 体积/规格治理 | 统一 256×256（无体积分级） | 512×512 统一，但两批体积差 4–5 倍，无分级 | 我方已统一尺寸；可补 **per-场景尺寸分级**（peek 可更小）|
 | 缓存失效 | 无版本尾巴（QRC 静态资源，随 exe 更新） | `?v=N` 手动 bump | **不适用**（原生资源随构建更新），无需照搬 |
 | 校验脚本 | ✅ `tools/gen_pose_names.py`（生成/漂移检测）+ `tools/audit_poses.py`（M1~M8、refs 回填） | 无（`tools/` 只有测试桩与发布工具） | 已超越上游 |
-| 废弃流程 | ✅ 索引 `status` 四级 + 季度复核；**2026-10-20 owner 决策：现有 93 张不退役**（均有引用） | 有 1 例（删死代码 `ANIM_ROOT` + 加防回归断言） | 机制在场，当前无需退役 |
+| 废弃流程 | ✅ 索引 `status` 四级 + 季度复核；**2026-10-20 owner 决策：现有 92 张不退役**（均有引用） | 有 1 例（删死代码 `ANIM_ROOT` + 加防回归断言） | 机制在场，当前无需退役 |
 
 ### 7.3 可直接借鉴 / 需本地化改造 / 不可照搬
 

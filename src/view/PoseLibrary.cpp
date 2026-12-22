@@ -20,8 +20,9 @@ const QStringList &PoseLibrary::coreKeys()
     // core 档：**首帧 + 延迟敏感路径**，启动时同步加载，任何情况下不得有解码延迟。
     //   - idle-cute：PetWindow 构造时的默认首帧（PetWindow.cpp kDefaultPose）
     //   - pick-up  ：拖拽起始瞬间换图（延迟可感知）
-    //   - 贴边 4 张：拖到边框时**立即**换图，且首次还要跑一次 contentBBox 的
+    //   - 贴边 2 张：拖到左/右边框时**立即**换图，且首次还要跑一次 contentBBox 的
     //               逐像素 alpha 扫描（65,536 次），延迟最敏感
+    //               （2026-11-14 起贴边只支持左右；上下不再换探头立绘）
     //   - 其余    ：状态机上下文链的常驻姿态（静息 / 深夜 / 挂机 / 工作 / 兜底）
     static const QStringList kCore{
         QStringLiteral("idle-cute"),
@@ -32,7 +33,6 @@ const QStringList &PoseLibrary::coreKeys()
         QStringLiteral("teasing"),
         QStringLiteral("pick-up"),
         QStringLiteral("home-peek"),
-        QStringLiteral("home-bottom"),
         QStringLiteral("settings-peek"),
         QStringLiteral("workbench-peek"),
         // P8 时段常驻（日间 idle-cute / 傍晚 night / 深夜 daily-pajama）与
@@ -184,8 +184,14 @@ QString PoseLibrary::resourcePath(const QString &key)
 
 qint64 PoseLibrary::residentBytes() const
 {
-    // ARGB32 理论下限估算（与 docs/POSE-ASSETS.md 的 M3 口径一致）
-    return static_cast<qint64>(m_cache.size()) * kPosePixels * kPosePixels * 4;
+    // EX13/O1：改为**真实累计**（原先为「条数 × 256KB」的固定尺寸估算）。
+    // 记账口径仍是 ARGB32 理论下限（w*h*4，与 POSE-ASSETS.md 的 M3 口径一致），
+    // 但按条目各自尺寸累加 —— 256×256 条目与旧口径同值，故既有等式断言不需要改。
+    qint64 total = 0;
+    for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) {
+        total += it->bytes;
+    }
+    return total;
 }
 
 QPixmap PoseLibrary::take(const QString &key)
@@ -203,8 +209,17 @@ bool PoseLibrary::put(const QString &key, const QPixmap &pixmap)
     if (key.isEmpty() || pixmap.isNull()) {
         return false;
     }
+    // EX13/O1：ARGB32 记账，与 residentBytes() / M3 同一口径。
+    const qint64 bytes = static_cast<qint64>(pixmap.width()) * pixmap.height() * 4;
+    if (bytes > m_budgetBytes) {
+        // 单条超预算**不入缓存**（防一个超大条目把驻留集整个挤空）；
+        // 注意是「不接纳」而不是「腾地方」：不改动既有条目。
+        qWarning() << "[PoseLibrary] 立绘超出字节预算（拒收）:" << key
+                   << "bytes:" << bytes << "budget:" << m_budgetBytes;
+        return false;
+    }
     m_failed.remove(key); // 回填即视为可用，清掉负缓存
-    m_cache.insert(key, CacheEntry{pixmap, ++m_useCounter});
+    m_cache.insert(key, CacheEntry{pixmap, bytes, ++m_useCounter});
     evictIfNeeded();
     return true;
 }
@@ -257,9 +272,25 @@ void PoseLibrary::setCapacity(int newCapacity)
     evictIfNeeded();
 }
 
+void PoseLibrary::setBudgetBytes(qint64 newBudgetBytes)
+{
+    if (newBudgetBytes <= 0 || newBudgetBytes == m_budgetBytes) {
+        return;
+    }
+    m_budgetBytes = newBudgetBytes;
+    evictIfNeeded();
+}
+
 void PoseLibrary::evictIfNeeded()
 {
-    while (m_cache.size() > m_capacity) {
+    // EX13/O1：双闸 —— 条数安全上限 + 字节预算主约束，任一超出即逐最久未用。
+    qint64 total = residentBytes();
+    while (m_cache.size() > m_capacity || total > m_budgetBytes) {
+        if (m_cache.size() <= 1) {
+            // 逐空守卫：至少保留 1 条。否则「正在显示的那张」也会被逐出，
+            // 下一次绘制必然同步重解码（表现为闪烁 / 卡顿），得不偿失。
+            break;
+        }
         QString victim;
         quint64 oldest = std::numeric_limits<quint64>::max();
         for (auto it = m_cache.constBegin(); it != m_cache.constEnd(); ++it) {
@@ -271,6 +302,7 @@ void PoseLibrary::evictIfNeeded()
         if (victim.isEmpty()) {
             break; // 容量非正时理论上不可达；留作防御，避免死循环
         }
+        total -= m_cache.value(victim).bytes;
         m_cache.remove(victim);
     }
 }

@@ -117,6 +117,18 @@ target_link_libraries(test_room PRIVATE whalepet_view Qt6::Test)
 add_test(NAME test_room COMMAND test_room -o -,txt)
 set_tests_properties(test_room PROPERTIES TIMEOUT 60)
 
+# EX13/O3：单实例门（用户域锁路径 / 第二个 guard 拿不到 / 释放后可重取 / 降级放行）
+qt_add_executable(test_single_instance tests/test_single_instance.cpp)
+target_link_libraries(test_single_instance PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_single_instance COMMAND test_single_instance -o -,txt)
+set_tests_properties(test_single_instance PROPERTIES TIMEOUT 60)
+
+# EX13/O4：房间图集空闲释放（隐藏累计 ≥ 阈值才释放 / 重开自动重载 / 背景保留）
+qt_add_executable(test_room_residency tests/test_room_residency.cpp)
+target_link_libraries(test_room_residency PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_room_residency COMMAND test_room_residency -o -,txt)
+set_tests_properties(test_room_residency PROPERTIES TIMEOUT 60)
+
 # 立绘资源与加载策略（路径 A）：93 张全部通过「格式白名单 + 尺寸必须 256x256」/
 # 闸门拒绝用例（尺寸 / 格式 / 缺失 / 损坏）/ 预载分档一致性 / LRU 容量与逐出 /
 # 负缓存不重复解码 / 常驻内存 ≤ M3 目标 / **poses.json 索引三方一致性（A1~A9）**
@@ -235,6 +247,17 @@ qt_add_executable(test_minigame_companion tests/test_minigame_companion.cpp)
 target_link_libraries(test_minigame_companion PRIVATE whalepet_view Qt6::Test)
 add_test(NAME test_minigame_companion COMMAND test_minigame_companion -o -,txt)
 set_tests_properties(test_minigame_companion PROPERTIES TIMEOUT 60)
+
+# EX15 受限外部游戏陪玩（自研游戏文件快照 + 文本通道）：
+# 协议 v1 解析 / 新鲜度（陈旧与超前）/ 数值夹取 / 通知上限与净化 / 轮询节拍缓存 /
+# 通知去重（sessionId+seq）与限流与开关 / ownText 只切立绘 / PoseResult::lineText 直出 /
+# 复合数据源顺序。全部用临时文件 + 注入时钟，**不依赖 Node / 不联网**。
+qt_add_executable(test_external_companion tests/test_external_companion.cpp)
+target_link_libraries(test_external_companion PRIVATE whalepet_view Qt6::Test)
+target_compile_definitions(test_external_companion PRIVATE
+    "WHALEPET_BRIDGE_FIXTURE=\"${CMAKE_CURRENT_SOURCE_DIR}/tests/fixtures/vstock-bridge-v1.json\"")
+add_test(NAME test_external_companion COMMAND test_external_companion -o -,txt)
+set_tests_properties(test_external_companion PROPERTIES TIMEOUT 60)
 
 # Context API：JSON-RPC 校验与错误码 / 能力别名路由 / 门控与回环绑定 /
 # 双通道（本机 HTTP + MCP stdio）共用同一 dispatcher 与能力表
@@ -427,3 +450,41 @@ target_compile_definitions(test_corpus PRIVATE
     "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
 add_test(NAME test_corpus COMMAND test_corpus -o -,txt)
 set_tests_properties(test_corpus PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# ---------------------------------------------------------------------------
+# 鲸鱼娘的日记本（内置日记语料 / 剧本校验 / 每日一次 + 空闲 100s 触发 / 设置键）
+# ---------------------------------------------------------------------------
+#   * DiaryScript：最终正文推算（text/enter/backspace）、操作校验、daily 触发规则；
+#   * DiaryCorpusLoader：diary 条目解析与容错、内置 builtin-diary.json 规模/结构；
+#   * SettingsRepo：diary_enabled / diary_emulator_path 往返；
+#   * DiaryService：外部工具缺失时报错且不消耗当日次数（不启动记事本、不注入）。
+qt_add_executable(test_diary tests/test_diary.cpp)
+target_link_libraries(test_diary PRIVATE whalepet_view Qt6::Test)
+target_compile_definitions(test_diary PRIVATE
+    "WHALEPET_CORPUS_DIR=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/corpus\"")
+add_test(NAME test_diary COMMAND test_diary -o -,txt)
+set_tests_properties(test_diary PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# ---------------------------------------------------------------------------
+# EX14：语音播报（docs/VOICE.md §6.3）
+# ---------------------------------------------------------------------------
+#   * voiceKey 与 tools/voice_pack.py 的**向量一致**（15 条夹具：emoji / 全角标点 /
+#     中英混排 / 首尾空白）—— 两侧不统一就是全量查不到；
+#   * 点击去抖判定：< 阈值挂起、>= 阈值立即、非点击立即、阈值 0 关闭；
+#   * 音量感知线性化曲线与越界夹取；
+#   * VoicePackLoader 容错：未配置目录 / 坏 JSON / 格式或版本不符 / 文件缺失 / 正常包。
+#   注：本目标**不构造** view::AudioService（会初始化多媒体后端，无声卡环境不可靠）。
+qt_add_executable(test_voice tests/test_voice.cpp)
+target_link_libraries(test_voice PRIVATE whalepet_view Qt6::Test)
+add_test(NAME test_voice COMMAND test_voice -o -,txt)
+set_tests_properties(test_voice PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+
+# ---------------------------------------------------------------------------
+# EX14 开发期语音链路探针（**不注册为 CTest**，不随发布包分发）
+# ---------------------------------------------------------------------------
+# 逐层打印「语音包 → 语音键 → 查表 → AudioService → 扬声器」并真实播放一段，
+# 用于定位「配好语音包却听不到声音」（见 docs/pitfalls/ex14/P-126）。
+# 控制台程序（WIN32_EXECUTABLE FALSE），用法见 tools/voice_probe.cpp 文件头。
+qt_add_executable(voice_probe tools/voice_probe.cpp)
+set_target_properties(voice_probe PROPERTIES WIN32_EXECUTABLE FALSE)
+target_link_libraries(voice_probe PRIVATE whalepet_view)

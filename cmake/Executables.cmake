@@ -91,6 +91,8 @@ qt_add_executable(whalepet-mcp
 )
 # 复用 kDefaultContextPipeName（管道名唯一约定源）与 contextapi 的 include 路径
 target_link_libraries(whalepet-mcp PRIVATE whalepet_contextapi)
+# 版本号唯一真源 = 顶层 project(VERSION)（避免桥接进程再次硬编码旧版本）
+target_compile_definitions(whalepet-mcp PRIVATE "WHALEPET_APP_VERSION=\"${PROJECT_VERSION}\"")
 
 set_target_properties(whalepet-mcp PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${WHALEPET_RELEASE_DIR}"

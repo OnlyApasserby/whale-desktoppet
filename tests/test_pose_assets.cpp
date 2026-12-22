@@ -132,6 +132,10 @@ private slots:
     void onDemandLoadFillsCacheAndStaysUnderCapacity();
     void residentBytesMatchesCacheSize();
 
+    // ---- 5b. EX13/O1 字节预算（双闸 / 拒收 / 逐空守卫）----
+    void byteBudgetEvictsByBytes();
+    void putRejectsOversizedPixmap();
+
     // ---- 6. 索引一致性（A1~A9，docs/POSE-ASSETS.md S1.3）----
     void indexCoversEveryPoseOnDisk();
     void indexMatchesGeneratedHeader();
@@ -153,7 +157,7 @@ private slots:
 void PoseAssetsTest::everyRegisteredPosePassesStrictValidation()
 {
     whalepetInitAssetsResource();
-    QCOMPARE(core::kPoseCount, 93);
+    QCOMPARE(core::kPoseCount, 92);
 
     QStringList failures;
     for (int i = 0; i < core::kPoseCount; ++i) {
@@ -356,7 +360,8 @@ void PoseAssetsTest::tierKeysAreAllRegisteredPoses()
     const QStringList warm = PoseLibrary::warmKeys();
     // P8：core 12→14（night / daily-pajama / running 加入，sleep 无输出移出）；
     //     warm 22→25（工作立绘池补全 6 张，failure / celebrate / levelup 改按需）
-    QCOMPARE(core.size(), 14);
+    // EX13（2026-11-14）：core 14→13（上下边框不再贴边，home-bottom 退役）
+    QCOMPARE(core.size(), 13);
     QCOMPARE(warm.size(), 25);
 
     for (const QString &key : core + warm) {
@@ -371,13 +376,16 @@ void PoseAssetsTest::coreTierCoversFirstFrameAndEdgePoses()
     const QStringList core = PoseLibrary::coreKeys();
     // 首帧（PetWindow 构造时的 kDefaultPose）必须在 core，否则启动会缺图
     QVERIFY(core.contains(QStringLiteral("idle-cute")));
-    // 贴边 4 张延迟最敏感（立即换图 + 首帧还要跑 contentBBox 的逐像素扫描）
-    for (core::DesktopEdge edge : {core::DesktopEdge::Top, core::DesktopEdge::Bottom,
-                                   core::DesktopEdge::Left, core::DesktopEdge::Right}) {
+    // 贴边 2 张延迟最敏感（立即换图 + 首帧还要跑 contentBBox 的逐像素扫描）
+    // 2026-11-14：上下边框不再贴边，只剩左右两条
+    for (core::DesktopEdge edge : {core::DesktopEdge::Left, core::DesktopEdge::Right}) {
         const char *key = core::edgePoseKey(edge);
         QVERIFY(key != nullptr);
         QVERIFY2(core.contains(QString::fromUtf8(key)), key);
     }
+    // 退役的上边框探头立绘必须彻底消失（素材 / 索引 / 代码引用三方一致）
+    QVERIFY(!core::poseExists("home-bottom"));
+    QVERIFY(core::edgePoseKey(core::DesktopEdge::None) == nullptr);
 }
 
 void PoseAssetsTest::tiersDoNotOverlapAndFitCapacity()
@@ -640,6 +648,65 @@ void PoseAssetsTest::residentBytesMatchesCacheSize()
     // 关键回归护栏：不再全量常驻（旧版 startPreload 会把 93 张全部塞进缓存）
     QVERIFY2(n < core::kPoseCount,
              qPrintable(QStringLiteral("loadedCount=%1 应小于 %2").arg(n).arg(core::kPoseCount)));
+}
+
+// ---------------------------------------------------------------------------
+// 5b. EX13/O1：字节预算（docs/ROADMAP-EX13.md §1.1）
+// ---------------------------------------------------------------------------
+
+void PoseAssetsTest::byteBudgetEvictsByBytes()
+{
+    const QPixmap probe = makeProbePixmap(QStringLiteral("budget"));
+    QVERIFY(!probe.isNull());
+    const qint64 one = static_cast<qint64>(kPosePixels) * kPosePixels * 4;
+
+    PoseLibrary library;
+    // 默认预算沿用 M3 现值 10 MiB（与「40 条 × 256KB」等价）
+    QCOMPARE(library.budgetBytes(), static_cast<qint64>(10) * 1024 * 1024);
+
+    // 预算收到 2 张：入第 3 张时，最久未用的 a 必须按**字节**判据被逐出
+    library.setBudgetBytes(one * 2);
+    QVERIFY(library.put(QStringLiteral("a"), probe));
+    QVERIFY(library.put(QStringLiteral("b"), probe));
+    QCOMPARE(library.residentBytes(), one * 2);
+    QVERIFY(library.put(QStringLiteral("c"), probe));
+    QCOMPARE(library.loadedCount(), 2);
+    QCOMPARE(library.residentBytes(), one * 2);
+    QVERIFY2(!library.isLoaded(QStringLiteral("a")), "字节超预算应逐出最久未用项");
+    QVERIFY(library.isLoaded(QStringLiteral("b")));
+    QVERIFY(library.isLoaded(QStringLiteral("c")));
+
+    // 收缩预算到 1 张：立即逐出到 1 张，且保留**最近使用**的那张
+    QVERIFY(!library.take(QStringLiteral("c")).isNull());
+    library.setBudgetBytes(one);
+    QCOMPARE(library.loadedCount(), 1);
+    QVERIFY(library.isLoaded(QStringLiteral("c")));
+
+    // 非正预算视为不变（防御非法调用，与 setCapacity 同口径）
+    library.setBudgetBytes(0);
+    library.setBudgetBytes(-5);
+    QCOMPARE(library.budgetBytes(), one);
+}
+
+void PoseAssetsTest::putRejectsOversizedPixmap()
+{
+    const QPixmap probe = makeProbePixmap(QStringLiteral("small"));
+    QVERIFY(!probe.isNull());
+
+    PoseLibrary library;
+    QVERIFY(library.put(QStringLiteral("small"), probe));
+    const qint64 before = library.residentBytes();
+
+    // 2048×2048×4 = 16 MiB > 10 MiB 预算：必须**拒收**，且不改动既有条目
+    QPixmap huge(2048, 2048);
+    huge.fill(Qt::transparent);
+    QVERIFY(!huge.isNull());
+    QVERIFY2(!library.put(QStringLiteral("huge"), huge), "单条超预算应被拒收");
+
+    QCOMPARE(library.loadedCount(), 1);
+    QCOMPARE(library.residentBytes(), before);
+    QVERIFY(library.isLoaded(QStringLiteral("small")));
+    QVERIFY(!library.isLoaded(QStringLiteral("huge")));
 }
 
 // ---------------------------------------------------------------------------
@@ -910,7 +977,7 @@ void PoseAssetsTest::poseCountIsDerivedFromCatalog()
     // A5：kPoseCount 必须是派生量，不能是手写常量（中间插入条目会静默丢尾项）
     QVERIFY2(header.contains(QStringLiteral("std::size(kPoses)")),
              "kPoseCount 必须由 std::size(kPoses) 派生");
-    QCOMPARE(core::kPoseCount, 93);
+    QCOMPARE(core::kPoseCount, 92);
 }
 
 // ---------------------------------------------------------------------------

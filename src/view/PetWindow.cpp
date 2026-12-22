@@ -28,6 +28,7 @@
 #include "plugin/dll/DllPluginLoader.h"
 #include "plugin/process/ProcessPluginConfig.h"
 #include "plugin/process/ProcessPluginLoader.h"
+#include "view/AudioService.h"
 #include "view/ContentPanel.h"
 #include "view/DialoguePanel.h"
 #include "view/GlobalHotkey.h"
@@ -38,6 +39,7 @@
 #include "view/SpeechBubble.h"
 #include "view/StatusPanel.h"
 #include "view/ui/DrawingUiPlugin.h"
+#include "viewmodel/VoicePackLoader.h"
 #include "view/ui/RoomUiPlugin.h"
 #include "view/ui/StatusPanelUiPlugin.h"
 #include "view/ui/StudyUiPlugin.h"
@@ -46,8 +48,11 @@
 #include "viewmodel/AcpSignalService.h"
 #include "viewmodel/ChatService.h"
 #include "viewmodel/DialogueService.h"
+#include "viewmodel/DiaryService.h"
 #include "viewmodel/WorkService.h"
 #include "viewmodel/EnvironmentService.h"
+#include "viewmodel/CompositeCompanionSource.h"
+#include "viewmodel/ExternalGameCompanionSource.h"
 #include "viewmodel/GameCompanionService.h"
 #include "viewmodel/GrowthService.h"
 #include "viewmodel/MiniGameCompanionSource.h"
@@ -68,6 +73,7 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QTimer>
 #include <QClipboard>
 #include <QCloseEvent>
 #include <QContextMenuEvent>
@@ -259,6 +265,7 @@ PetWindow::PetWindow(QWidget *parent)
     setupAcp();        // P7.5：ACP / IDE 显式信号装配（默认关）
     setupGameCompanion(); // EX1.4：游戏陪玩采样链路（默认关；需 m_controller / m_contextProvider）
     setupDialogue();   // P8：预设对话（提问面板 + 门槛；服务由 m_controller 持有）
+    setupDiary();      // 鲸鱼娘的日记本（每日一次 / 空闲 100s；完成触发一次聊天）
     setupWork();       // P10：工作台（服务 + 面板由 builtin 插件提供，宿主只保留句柄引用）
     setupSettings();
     setupRecallEntry();
@@ -348,6 +355,13 @@ void PetWindow::setupWindowFlags()
 void PetWindow::setupController()
 {
     m_controller = new PetController(m_pose, m_bubble, this);
+
+    // EX14：语音播报后端（docs/VOICE.md §4）。AudioService 懒初始化音频设备，
+    // 未装载语音包 / 未开启开关时全程静默、零开销。
+    m_audio = new AudioService(this);
+    m_voicePack = std::make_unique<viewmodel::VoicePackLoader>();
+    m_controller->setVoiceSink(m_audio);
+    m_controller->setVoicePack(m_voicePack.get());
 }
 
 void PetWindow::setupDatabase()
@@ -375,6 +389,8 @@ void PetWindow::setupBuiltinServices()
         return flickerCanStart() && requestReminder(core::ReminderKind::Flicker);
     };
     m_serviceHooks.recycleBinAllowed = [this]() { return recycleBinCanNotify(); };
+    // 鲸鱼娘的日记本：触发门槛（空闲 100s 与每日一次由 DiaryService 自己判定）
+    m_serviceHooks.diaryAllowed = [this]() { return diaryCanTrigger(); };
     // P11：工作台页签 —— 把插件声明的 WorkbenchPage 贡献点挂进工作台面板。
     // 面板懒建（首次点「工作台…」才创建），届时 m_uiHost 与全部插件都已就绪；
     // 分发本身是通用的（按 kind 过滤），宿主不为任何具体页面写分支。
@@ -524,11 +540,13 @@ void PetWindow::setupContent()
             [this](int count) {
                 syncContentPanel();
                 // 2026-10-04 立绘激活 12：集齐全部成就 → meme-smug（仅本次跨过阈值时触发）
+                // 2026-11-14：改走延迟庆祝通道——它紧跟在第 39 个成就之后入队，
+                // 与成就庆祝一起在「停手满 3s」后按序播，不再抢占交互反馈。
                 if (m_controller != nullptr && count >= core::kAchievementCount
                     && count > m_lastUnlockedCount) {
-                    m_controller->presentGame(QString::fromLatin1(core::kAllAchievedPose),
-                                              QStringLiteral("achv.all"),
-                                              static_cast<int>(core::kAllAchievedTtlMs));
+                    m_controller->presentCelebration(QString::fromLatin1(core::kAllAchievedPose),
+                                                     QStringLiteral("achv.all"),
+                                                     static_cast<int>(core::kAllAchievedTtlMs));
                 }
                 m_lastUnlockedCount = count;
             });
@@ -979,6 +997,57 @@ void PetWindow::setupSettings()
     // EX10：语料库页「重新加载 / 追加 / 导入」→ 立即重建语料
     connect(m_settingsDialog, &SettingsDialog::corpusReloadRequested, this,
             &PetWindow::reloadCorpusNow);
+    // EX14：语音包目录 / 开关变化 → 强制重新装载（同一目录换了包也能生效）
+    connect(m_settingsDialog, &SettingsDialog::voiceReloadRequested, this, [this] {
+        if (m_voicePack == nullptr) {
+            return;
+        }
+        m_voicePack->clear();
+        if (m_db != nullptr && m_db->isOpen()) {
+            model::SettingsRepo repo(m_db);
+            model::SettingsData data;
+            if (repo.load(data)) {
+                applyVoiceSettings(data);
+            }
+        }
+    });
+}
+
+void PetWindow::applyVoiceSettings(const model::SettingsData &data)
+{
+    if (m_voicePack != nullptr) {
+        const QString dir = data.voicePackDir.trimmed();
+        // 同目录不重复解析（manifest 412 KB ≈ 2.5 ms）；换包走 voiceReloadRequested 强制重载
+        if (dir != m_voicePack->dir()) {
+            m_voicePack->load(dir);
+        }
+    }
+    if (m_controller != nullptr) {
+        m_controller->setVoiceSettings(data.voiceEnabled, data.voiceVolume,
+                                       data.voiceClickDebounceMs, data.nightQuiet);
+    }
+    refreshVoiceStatus();
+}
+
+void PetWindow::refreshVoiceStatus()
+{
+    if (m_settingsDialog == nullptr) {
+        return;
+    }
+    if (m_voicePack == nullptr || !m_voicePack->valid()) {
+        const QString reason =
+            (m_voicePack != nullptr) ? m_voicePack->error() : QStringLiteral("未初始化");
+        m_settingsDialog->setVoiceStatus(QStringLiteral("未加载语音包（%1）").arg(reason));
+        return;
+    }
+    m_settingsDialog->setVoiceStatus(
+        QStringLiteral("已加载 %1 条（命中 %2 / 缺失 %3）；音色 %4；文件缺失 %5")
+            .arg(m_voicePack->count())
+            .arg(m_voicePack->hits())
+            .arg(m_voicePack->misses())
+            .arg(m_voicePack->voiceName().isEmpty() ? QStringLiteral("未知")
+                                                   : m_voicePack->voiceName())
+            .arg(m_voicePack->missingFiles()));
 }
 
 void PetWindow::setupRecallEntry()
@@ -1023,6 +1092,8 @@ void PetWindow::applySettings(const model::SettingsData &data)
         m_bubble->setStreamIntervalMs(data.bubbleStreamMs);
         m_bubble->setDefaultTtlMs(data.bubbleTtlMs);
     }
+    // EX14：语音播报（开关 / 音量 / 去抖 / 深夜静默 + 语音包装载）
+    applyVoiceSettings(data);
     // EX9：贴边阈值（0 = 关闭贴边）；夹到 0–100，避免误填导致整屏误判
     m_edgeAttachPx = qBound(0, data.edgeSnapPx, 100);
     // 深夜静默
@@ -1071,6 +1142,12 @@ void PetWindow::applySettings(const model::SettingsData &data)
 
     // EX6：随机闪现（默认关；侵入性行为，见 applyFlickerSettings）
     applyFlickerSettings(data);
+
+    // EX15：受限外部游戏陪玩（默认关；仅自研游戏文件快照）
+    applyExternalCompanionSettings(data);
+
+    // 鲸鱼娘的日记本（默认关；每日一次 / 空闲 100s；外部 KeyboardInputEmulator）
+    applyDiarySettings(data);
 
     if (m_bubble != nullptr) {
         m_bubble->reposition();
@@ -1446,7 +1523,19 @@ void PetWindow::setupGameCompanion()
                        const core::GameMilestoneSet &milestones, const core::GameSample &sample,
                        qint64) {
                     // 特殊场景取本轮读数：静默陪伴判定与里程碑播报都在状态机内完成
-                    m_controller->handleGameState(stable, milestones, sample.specialScene);
+                    // EX15：ownText 随 GameSample 携带（外部源 true ⇒ 只切立绘）
+                    m_controller->handleGameState(stable, milestones, sample.specialScene,
+                                                  sample.ownText);
+                });
+        // EX15：外部源的一次性文本通知（去重 / 限流 / 过期已在服务侧完成）
+        connect(m_gameCompanion, &viewmodel::GameCompanionService::companionNotice, this,
+                [this](const core::GameNotice &notice, qint64) {
+                    if (m_controller == nullptr || !m_externalCompanionShowNotices) {
+                        return;
+                    }
+                    m_controller->presentGameNotice(QString::fromStdString(notice.tone),
+                                                    QString::fromStdString(notice.text),
+                                                    static_cast<int>(notice.ttlMs));
                 });
     }
     // 数据源失效 → 自动停用（EX3 起数据源由 IGameCompanionSource 提供；EX4 接入小游戏源）
@@ -1473,12 +1562,27 @@ void PetWindow::setupGameCompanion()
         }
         return sources;
     };
+    // EX15：复合数据源——可见小游戏优先，外部游戏（已启用且配置了路径）兜底。
+    // 小游戏不活跃时其 readSnapshot() 返回 false，因此顺序天然生效。
+    m_gameCompanion->setNoticesEnabled(m_externalCompanionShowNotices);
     m_gameCompanion->setSourceFactory(
-        [candidates](QString *) -> std::unique_ptr<viewmodel::IGameCompanionSource> {
-            return std::make_unique<viewmodel::MiniGameCompanionSource>(candidates);
+        [this, candidates](QString *error) -> std::unique_ptr<viewmodel::IGameCompanionSource> {
+            Q_UNUSED(error); // 复合源的就绪性由 attach() 判定（错误经服务回传）
+            std::vector<std::unique_ptr<viewmodel::IGameCompanionSource>> sources;
+            sources.push_back(std::make_unique<viewmodel::MiniGameCompanionSource>(candidates));
+            if (m_externalCompanionEnabled) {
+                const QString path = effectiveExternalCompanionPath();
+                if (!path.isEmpty()) {
+                    auto external = std::make_unique<viewmodel::ExternalGameCompanionSource>(
+                        path, m_externalCompanionPollSeconds);
+                    m_externalCompanionSource = external.get();
+                    sources.push_back(std::move(external));
+                }
+            }
+            return std::make_unique<viewmodel::CompositeCompanionSource>(std::move(sources));
         });
 
-    qInfo() << "[PetWindow] 陪玩链路已装配（EX4：数据源 = 小游戏自描述状态的通用聚合）";
+    qInfo() << "[PetWindow] 陪玩链路已装配（EX4 小游戏聚合 + EX15 外部文件快照）";
 }
 
 void PetWindow::syncGameCompanion()
@@ -1493,16 +1597,105 @@ void PetWindow::syncGameCompanion()
             break;
         }
     }
-    if (anyVisible) {
+    // EX15：外部陪玩已启用且能解析出快照路径时同样需要采样（与小游戏互不影响）。
+    const bool externalReady =
+        m_externalCompanionEnabled && !effectiveExternalCompanionPath().isEmpty();
+    if (anyVisible || externalReady) {
         if (!m_gameCompanion->running()) {
             QString error;
             if (!m_gameCompanion->start(&error)) {
-                qWarning() << "[PetWindow] 小游戏陪玩启动失败:" << error;
+                qWarning() << "[PetWindow] 陪玩启动失败:" << error;
             }
         }
     } else if (m_gameCompanion->running()) {
         m_gameCompanion->stop();
     }
+}
+
+QString PetWindow::effectiveExternalCompanionPath() const
+{
+    const QString configured = m_externalCompanionPath.trimmed();
+    if (!configured.isEmpty()) {
+        return configured;
+    }
+    // 协议默认值：<数据目录>/bridge/vstock.json（与 docs/EXTERNAL-BRIDGE.md §1 一致）
+    const QString base = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    if (base.isEmpty()) {
+        return {};
+    }
+    return base + QStringLiteral("/bridge/vstock.json");
+}
+
+void PetWindow::applyExternalCompanionSettings(const model::SettingsData &data)
+{
+    const bool enabled = data.externalCompanionEnabled;
+    const QString path = data.externalCompanionPath.trimmed();
+    const int seconds = qBound(5, data.externalCompanionPollSeconds, 300);
+    const bool showNotices = data.externalCompanionShowNotices;
+
+    const bool connectionChanged = (enabled != m_externalCompanionEnabled)
+                                   || (path != m_externalCompanionPath)
+                                   || (seconds != m_externalCompanionPollSeconds);
+    m_externalCompanionEnabled = enabled;
+    m_externalCompanionPath = path;
+    m_externalCompanionPollSeconds = seconds;
+    if (m_externalCompanionShowNotices != showNotices) {
+        m_externalCompanionShowNotices = showNotices;
+        if (m_gameCompanion != nullptr) {
+            m_gameCompanion->setNoticesEnabled(showNotices);
+        }
+    }
+    if (m_gameCompanion == nullptr) {
+        return;
+    }
+    // 配置变了：停掉旧源（旧路径 / 旧节拍），由 syncGameCompanion 按新配置重启。
+    if (connectionChanged && m_gameCompanion->running()) {
+        m_gameCompanion->stop();
+    }
+    if (connectionChanged && enabled) {
+        qInfo() << "[PetWindow] 外部陪玩已配置:" << effectiveExternalCompanionPath()
+                << "轮询" << seconds << "s";
+    }
+    syncGameCompanion();
+}
+
+void PetWindow::refreshExternalCompanionStatus()
+{
+    if (m_settingsDialog == nullptr) {
+        return;
+    }
+    if (!m_externalCompanionEnabled) {
+        m_settingsDialog->setExternalCompanionStatus(QStringLiteral("未启用"));
+        return;
+    }
+    const QString path = effectiveExternalCompanionPath();
+    if (path.isEmpty()) {
+        m_settingsDialog->setExternalCompanionStatus(QStringLiteral("未配置快照文件路径"));
+        return;
+    }
+    if (m_externalCompanionSource.isNull()) {
+        m_settingsDialog->setExternalCompanionStatus(
+            QStringLiteral("已启用（当前未采样：没有可见小游戏且外部数据源未启动）\n文件：%1")
+                .arg(path));
+        return;
+    }
+    const auto *source = m_externalCompanionSource.data();
+    const QString readAt = (source->lastReadMs() > 0)
+                               ? QDateTime::fromMSecsSinceEpoch(source->lastReadMs())
+                                     .toString(QStringLiteral("HH:mm:ss"))
+                               : QStringLiteral("尚未读取");
+    const QString state = source->available()
+                              ? QStringLiteral("可用")
+                              : QStringLiteral("不可用（%1）").arg(
+                                    source->lastError().isEmpty() ? QStringLiteral("无数据")
+                                                                  : source->lastError());
+    m_settingsDialog->setExternalCompanionStatus(
+        QStringLiteral("已启用 · 轮询 %1 秒 · 最近读取 %2 · %3 · 通知 %4 条\n文件：%5")
+            .arg(m_externalCompanionPollSeconds)
+            .arg(readAt)
+            .arg(state)
+            .arg(source->noticesSeen())
+            .arg(path));
 }
 
 viewmodel::DialogueService *PetWindow::dialogueService() const
@@ -1582,6 +1775,9 @@ bool PetWindow::dialogueCanAsk() const
     if (m_dialoguePanel != nullptr && m_dialoguePanel->optionsVisible()) {
         return false; // 面板已打开（有一批问题在等选择）
     }
+    if (m_diary != nullptr && m_diary->sessionActive()) {
+        return false; // 日记本正在输入：不让其它主动打扰插进来
+    }
     if (m_bubble != nullptr && m_bubble->bubbleVisible()) {
         return false; // 气泡占用：不插话
     }
@@ -1627,6 +1823,59 @@ void PetWindow::applyDialogueSettings(const model::SettingsData &data)
     }
     // EX7：开关已迁入设置面板，直接按落库值启停（幂等）
     setDialogueEnabled(data.dialogueEnabled);
+}
+
+void PetWindow::setupDiary()
+{
+    // 服务由 builtin 服务插件创建（见 BuiltinServicePlugins）；宿主只连接表现/收尾反应：
+    //   * 日记完成（记事本已关闭）→ 触发一次预设对话聊天（与「我想问鲸鱼娘…」同一强制入口）；
+    //   * 失败/中止只记日志，不打扰用户。
+    m_diary = m_serviceHandles.diary;
+    if (m_diary == nullptr) {
+        qWarning() << "[PetWindow] 日记本服务插件未就绪，日记本将不可用";
+        return;
+    }
+    connect(m_diary, &viewmodel::DiaryService::diaryStarted, this, [this]() {
+        qInfo() << "[PetWindow] 鲸鱼娘的日记本：开始写日记";
+    });
+    connect(m_diary, &viewmodel::DiaryService::diaryCompleted, this,
+            [this](const QString &path) {
+                qInfo() << "[PetWindow] 鲸鱼娘的日记本：完成并落盘" << path << "，触发一次聊天";
+                QTimer::singleShot(300, this, [this]() { askDialogueNow(); });
+            });
+    connect(m_diary, &viewmodel::DiaryService::diaryAborted, this,
+            [](const QString &reason) { qInfo() << "[PetWindow] 鲸鱼娘的日记本中止:" << reason; });
+}
+
+void PetWindow::applyDiarySettings(const model::SettingsData &data)
+{
+    if (m_diary == nullptr) {
+        return;
+    }
+    m_diary->setEmulatorPath(data.diaryEmulatorPath);
+    m_diary->setEnabled(data.diaryEnabled);
+}
+
+bool PetWindow::diaryCanTrigger() const
+{
+    if (m_controller == nullptr || !m_petEnabled || !isVisible()) {
+        return false; // 桌宠隐藏：不让日记本打开记事本
+    }
+    if (m_settingsDialog != nullptr && m_settingsDialog->isVisible()) {
+        return false; // 用户正在看设置：不打扰
+    }
+    if (m_dialoguePanel != nullptr && m_dialoguePanel->optionsVisible()) {
+        return false; // 问答面板占用中
+    }
+    if (m_work != nullptr && m_work->running()) {
+        return false; // 工作台会话进行中，不抢焦点
+    }
+    for (auto it = m_miniGameViews.constBegin(); it != m_miniGameViews.constEnd(); ++it) {
+        if (it.value() != nullptr && it.value()->isVisible()) {
+            return false; // 小游戏窗口可见：不打扰
+        }
+    }
+    return true;
 }
 
 void PetWindow::setupWork()
@@ -1843,15 +2092,10 @@ void PetWindow::snapToDesktopEdge()
     }
 
     // 吸附为**完全贴合**：立绘的可见内容因此正好落在桌面边框上（贴边表现的前提）
+    // 2026-11-14 起只吸附左右边框；上下方向既不吸附也不换探头立绘。
     const QRect area = screen->availableGeometry();
     QPoint p = pos();
     switch (edge) {
-    case core::DesktopEdge::Top:
-        p.setY(area.y());
-        break;
-    case core::DesktopEdge::Bottom:
-        p.setY(area.y() + area.height() - height());
-        break;
     case core::DesktopEdge::Left:
         p.setX(area.x());
         break;
@@ -1888,6 +2132,8 @@ void PetWindow::showSettingsDialog()
     m_settingsDialog->setProcessPluginStatuses(
         (m_processPlugins != nullptr) ? m_processPlugins->sessionStates()
                                       : QList<plugin::ProcessPluginStatus>());
+    // EX15：外部陪玩只读状态（与 voice 状态同一注入口径）
+    refreshExternalCompanionStatus();
     m_settingsDialog->reload();
     m_settingsDialog->show();
     m_settingsDialog->raise();

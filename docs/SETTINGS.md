@@ -21,8 +21,10 @@
 | | 拖拽惯性 | `drag_inertia` | 开 |
 | | 回收站清理提醒（`sweep` 立绘；随机轮询，非空时气泡 + 托盘提醒，见 `README.md`） | `recycle_bin_reminder_enabled` | 开 |
 | | 随机闪现（EX6：每 **2–8 分钟**随机一次瞬时换屏幕位置，见 `PRESENTATION.md` §3.2） | `flicker_enabled` | **关** |
+| | 鲸鱼娘的日记本（每日一次；空闲 100 秒后打开记事本，外部 KeyboardInputEmulator 输入；见 `DIARY-BOOK.md`） | `diary_enabled` | **关** |
+| | 外部输入工具 KeyboardInputEmulator 路径（空 = 自动查找 `tools/` 约定目录） | `diary_emulator_path` | 空 |
 | | 立绘尺寸 | `pose_size` | 200 |
-| 交互手感（EX9） | 贴边判定阈值（0 = 关闭贴边：不吸附、不换探头立绘） | `edge_snap_px` | 20 |
+| 交互手感（EX9） | 贴边判定阈值（**只影响左 / 右边框**；0 = 关闭贴边：不吸附、不换探头立绘） | `edge_snap_px` | 20 |
 | | 打字速度（每字间隔 10–500ms；标点停顿按 3 倍自动联动） | `bubble_stream_ms` | 40 |
 | | 气泡默认停留（500–60000ms；台词自带时长时以台词为准） | `bubble_ttl_ms` | 4000 |
 | 养成与日常 | 每日任务 / 周签到 / 称号（展示 + 领取） | — | — |
@@ -48,10 +50,19 @@
 | | 脚本产出目录（**空 = 不能开工**；工作台面板「浏览…」也可改，改后即落库） | `work_output_dir` | 空 |
 | | 工作时长（分钟；设置页与工作台面板共用预设 **5 / 15 / 25 / 45**） | `work_duration_min` | 25 |
 | 工作台「学习」栏（EX8） | 已导入的学习条目（JSON 数组：功能块条目只落 `id`，外部代码条目另落 `title` / `body`；**在学习页导入 / 移出即落库**，设置页无对应控件） | `study_imported` | 空（空清单） |
+| 语音播报（EX14） | 总开关（**默认关**：需同时指定语音包目录；见 `VOICE.md`） | `voice_enabled` | **关** |
+| | 音量 0–100（应用侧做感知线性化：`v²/100`） | `voice_volume` | 70 |
+| | 语音包目录（含 `manifest.json` 的目录；空 = 无语音，换包改目录即重载） | `voice_pack_dir` | 空 |
+| | 点击去抖阈值 0–2000ms（**连点间隔小于该值时只播最后一条**；0 = 关闭去抖，每条都播） | `voice_click_debounce_ms` | 500 |
+| 外部游戏陪玩（EX15） | 总开关（**仅自研游戏**；读本地文件快照，不联网、不读进程内存；见 `EXTERNAL-BRIDGE.md`） | `external_companion_enabled` | **关** |
+| | 快照文件（空 = `<数据目录>/bridge/vstock.json`） | `external_companion_path` | 空 |
+| | 轮询间隔 5–300 秒（越小越及时；事件通知最坏延迟约等于该值） | `external_companion_poll_seconds` | 30 |
+| | 显示桥接提供的文本通知（关闭后只切立绘） | `external_companion_show_notices` | 开 |
 | 数据与重置 | 重置位置 / 重置养成数据 / 打开数据目录 | — | — |
 | | 运行日志级别（`debug` / `info` / `warning` / `error`；日志固定落 `<数据目录>/logs/whalepet-YYYYMMDD.log`，保留 **7 天**，EX12） | `log_level` | `info` |
 
-> 说明：whale 的「余额 / TTS / 无障碍 / 主题」分组**全部移除**；
+> 说明：whale 的「余额 / 无障碍 / 主题」分组**全部移除**；
+> 「TTS」已于 2026-11-14 改签为**不做在线 TTS、允许离线语音扩展包**（EX14，见 `VOICE.md`）：
 > 「天气」在 P8 以**彩云天气**（仅用于预设对话的天气题类型判定）重新引入，
 > 且沿用在参考项目中确立的口径：**key 或城市为空 = 完全不联网**（`DIALOGUE.md` §5）。
 >
@@ -105,7 +116,7 @@
 **落库位置**（按 §3 约定）：
 
 - `pose_size` / `bubble_enabled` / `particles_enabled` / `keyword_aware` / `minigame_enabled` → `settings` 表既有列；
-- `pet_enabled` / `night_quiet` / `drag_inertia` / `recycle_bin_reminder_enabled` / `flicker_enabled` → `json_ext`（JSON），
+- `pet_enabled` / `night_quiet` / `drag_inertia` / `recycle_bin_reminder_enabled` / `flicker_enabled` / `diary_enabled` / `diary_emulator_path` → `json_ext`（JSON），
   **不新建列**，保留未知键向后兼容；
 - 小游戏难度 / 配置：扫雷（`minigame_preset` / `minigame_custom_width` / `minigame_custom_height` /
   `minigame_custom_mines`）、鲸鱼娘找小猫（`kitten_difficulty`）与国际象棋
@@ -116,6 +127,9 @@
   `context_api_token` → `json_ext`（缺省即默认值；未知键保留）；
 - P7.5 ACP：`acp_enabled` / `acp_signal_path` → `json_ext`（同样缺省即默认值，**不新建列**）；
 - P7.6 ACP 客户端：`acp_dsh_path` / `acp_profile` / `acp_workspace` → `json_ext`（同上）。
+- EX15 外部游戏陪玩：`external_companion_enabled` / `external_companion_path` /
+  `external_companion_poll_seconds` / `external_companion_show_notices` → `json_ext`
+  （缺省即默认：关 / 空 / 30 / 开；轮询秒数在应用侧夹取 5–300）。
 
 **验证**：P6 时为 `test_settings` 单目标 9/9；现行全量 **Debug / Release 各 41/41**（含 P12 新增的
 `test_observability` / `test_docs_consistency` 与 EX9 的 `test_interaction`；文档门禁断言

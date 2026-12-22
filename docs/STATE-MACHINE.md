@@ -20,7 +20,7 @@
 | 生气 | `angry` | 戳一下（`EventType::Tease`） |
 | 吃 | `eat` | 投喂（`EventType::Feed`） |
 | 星星眼 | `star` | 三连击 |
-| 庆祝 | `levelup` / `achievement` | 升级 / 成就解锁（**不是 `celebrate`**） |
+| 庆祝 | `levelup` / `achievement` | 升级 / 成就解锁（**不是 `celebrate`**）；2026-11-14 起**延迟上屏**，见 §5.2 |
 | 睡眠 | `sleep` | **P8 起无代码路径输出**（深夜空闲改 `daily-pajama`）；资产保留、按需加载 |
 | 夜间 | `night` | **P8 起接入**：仅傍晚（18:00–22:59）空闲常驻（**2026-10-04 二次修订**：深夜不再复用 `night`，见 §1.2） |
 | 睡衣 | `daily-pajama` | **P8 起接入**：深夜（23:00–06:59）空闲常驻（**独立阶段**，不参与任何随机立绘池） |
@@ -43,12 +43,13 @@
 > `sleep` 反而**退出**了输出路径（深夜空闲立绘改为 `daily-pajama`）—— 见 §1.2 / §1.3。
 > **2026-10-04 二次修订**：深夜**取消**「被交互唤醒显 `night`」态 —— 深夜常驻恒为 `daily-pajama`。
 
-完整清单与命名以 `assets/poses/` 的 **93 张 webp** 为准（见 `PRESENTATION.md` §1）。
+完整清单与命名以 `assets/poses/` 的 **92 张 webp** 为准（见 `PRESENTATION.md` §1）。
 
-> 其中 4 张为**贴边立绘**（`home-peek` / `home-bottom` / `settings-peek` / `workbench-peek`）：
-> 它们**不是状态机姿态**，而是由「桌宠窗口是否贴合桌面四条边框」驱动的**表现层**效果
+> 其中 3 张为**贴边 / 问答立绘**（`home-peek` / `settings-peek` / `workbench-peek`）：
+> 它们**不是状态机姿态**，而是由「桌宠窗口是否贴合桌面**左 / 右**边框」驱动的**表现层**效果
 > （见 `PRESENTATION.md` §3.1）。状态机**不会**输出这几个 pose，贴边期间也不打断 / 不占用
 > 一次性姿态——离开边框后立绘立即回到状态机此刻应有的姿态。
+> （2026-11-14：上下边框不再贴边，`home-bottom` 退役；`home-peek` 只服务 `q-edge` 问答立绘。）
 > 反向的一条表现层约束：**贴边期间 `PoseView` 丢弃拖动姿态**（`setPose` 在「拖动中 + 已贴边」时
 > 不换图），状态机照常输出 `pick-up`，只是不参与显示——避免拖动把探头立绘顶掉。
 >
@@ -306,7 +307,7 @@ struct PoseResult {
 - 判定实现：纯函数 `core::festivalPoseOf(nowMs)`（`src/core/FestivalRules.h`，零 Qt、可脱界面单测），
   按**本地时区**自然日查表；非节日返回 `nullptr`。农历日期表 `kFestivalDays` 现含
   2026 / 2027 两年的春节与中秋；表内没有的年份只是「不换装」，不会误判成别的节日。
-- **资源零新增**：5 张节日立绘**早已随 93 张清单落地**（`assets/poses/` + `PoseNames.h` + `assets.qrc`），
+- **资源零新增**：5 张节日立绘**早已随 92 张清单落地**（`assets/poses/` + `PoseNames.h` + `assets.qrc`），
   本功能只是让它们**可达**（此前 `festival-*` 无任何代码路径输出）。
 
 **静息态判定条件**（`PetStateMachine::contextPose()` 的最后一档）：
@@ -331,9 +332,46 @@ struct PoseResult {
 | 与工作态 | busy 态硬优先（`work-ram` / `thinking` / `work-debug` / `work-meeting` …），节日让位；`Idle` 属未工作 → 换装 |
 | 与时段态（P8） | 傍晚 `night` / 深夜 `daily-pajama` 优先，不换装 |
 | 与挂机 | `afk` / `thinking` 优先，不换装 |
-| 与贴边 | 贴边是表现层行为（`PRESENTATION.md §3.1`），贴边期间显示探头立绘，离开边框后恢复「此刻应有的姿态」（含节日） |
+| 与贴边 | 贴边是表现层行为（`PRESENTATION.md §3.1`，**仅左右边框**），贴边期间显示探头立绘，离开边框后恢复「此刻应有的姿态」（含节日） |
 | 与随机闪现（EX6） | 闪现在视图层（`PRESENTATION.md §3.2`），**不经过本状态机**：不换姿态、不产生台词、不刷新空闲计时，故对换装 / 挂机 / 睡眠的时间线零影响 |
 | 不换装时的兜底 | 非节日 / 表未覆盖年份 → 与 P7 之前完全一致（`idle-cute` / `waiting` / …），零回归 |
+
+### 5.2 庆祝类表现的延迟通道（2026-11-14）
+
+**问题**：一次性姿态只有**一个槽位**（`m_current` + `m_oneShotUntilMs`），`applyOneShot()` 无条件覆盖。
+而「成就解锁 / 任务完成 / 升级」几乎都由**同一次用户交互**在同一同步栈内派生：
+
+```
+PetController::handleClick
+  ├ present(react-head, 6s)            ← 交互反馈先写入
+  └ applyGrowthForZone → interactionOccurred（同步信号）
+      ├ AchievementService::reportInteraction → evaluate → emit unlocked
+      │    └ PetWindow → handleEvent(AchievementUnlocked) → applyOneShot(achievement, 3s)  ← 覆盖
+      └ QuestService::reportInteraction → emit questDone
+           └ PetWindow → handleEvent(QuestDone) → applyOneShot(daily-done, 5s)             ← 再覆盖
+```
+
+结果：交互姿态连一帧都上不了屏，且成就 ttl（3s）短于点击姿态（6s），把 6s 窗口截断为 3s；
+成就台词又因 `proactive=true` 被 6s 节流吞掉 → 体感是「摸了一下，无反馈，然后无声地换了个表情」。
+
+**规则（`PetStateMachine`）**：
+
+| 项 | 规则 |
+|---|---|
+| 走延迟通道的事件 | `AchievementUnlocked` / `QuestDone` / `LevelUp`，以及 `PetController::presentCelebration()`（全成就 `meme-smug`）；其余事件（点击 / 菜单 / 关键词 / 工作报错）保持立即表现 |
+| 入队 | `deferCelebration(pose, scene, fx, ttl, proactive)`：**不改当前姿态、不产生新的台词批次**（序号不变，Presenter 去重后不会重播） |
+| 兑现条件 | `Tick` 中，同时满足：**非拖拽**、**无未到期一次性姿态**、**距最后一次鼠标交互 ≥ `kCelebrationIdleMs`（3000ms）** |
+| 顺序 | FIFO 逐条兑现；一条播完后，下一个满足条件的 Tick 接续下一条 |
+| 去重 | 同一 `pose+scene` 只保留一条 → 批量解锁（一次交互跨多个阈值、或一次集齐 39 项）只播一次，不串播刷屏 |
+| 有界 | 队列上限 4 条，超限丢最旧 |
+| 台词 | 仍走 `proactive` 规则：深夜静默 / 面板抑制 / 陪伴静默 / 专注态静默 / ≥6s 节流照常生效（**姿态照常显示**，只是可能没台词） |
+| 复位 | `reset()` 清空队列（避免上一会话的成就在重启后垫底重播） |
+
+**功效**：交互姿态的完整窗口（点击 6s / 三连击 2s）不再被打断；庆祝表现落在「用户已经停手」的空档，
+既保留可感知的庆祝反馈，也不抢占交互。上表规则由 `test_state_machine` 的
+`celebrationDoesNotOverwriteInteraction` / `celebrationWaitsForIdleNotJustOneShot` /
+`celebrationCoalescesBatchUnlocks` / `celebrationQueuePlaysSequentially` /
+`celebrationBlockedWhileDragging` / `allAchievedCelebrationIsDeferred` 六例锁定。
 
 ## 6. 可测性要求
 

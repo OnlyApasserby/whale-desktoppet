@@ -6,6 +6,7 @@
 #include "core/PoseCatalog.h"
 
 #include <cstring>
+#include <utility>
 
 namespace whalepet::core {
 
@@ -20,6 +21,8 @@ constexpr const char *kWorkScenePrefix = "work.";
 constexpr const char *kWaitingPose = "waiting";
 // EX1.4 游戏里程碑主动播报的立绘保持时长（与既有一次性表现同量级）
 constexpr int kGameMilestoneTtlMs = 2500;
+// 延迟庆祝队列上限（成就 / 升级 / 任务完成 / 全成就各一条即可，超限丢最旧的）
+constexpr std::size_t kCelebrationQueueMax = 4;
 
 // 判定「鼠标交互事件」：深夜**虚弱**期间这类事件被整体忽略（角色装死）。
 // 刻意不含 Tick（要推进窗口到期）与系统事件（升级 / 成就 / 工作态 / 游戏态 / 热词）。
@@ -55,6 +58,7 @@ bool PetStateMachine::isNight(int hour)
 void PetStateMachine::reset(std::int64_t nowMs)
 {
     m_oneShotUntilMs = 0;
+    m_pending.clear();           // 延迟庆祝队列随复位清空（避免旧会话的成就垫底重播）
     m_lastSpeechMs = -1000000;
     m_lastInputMs = nowMs;
     m_dragging = false;
@@ -395,6 +399,47 @@ void PetStateMachine::applyOneShot(const std::string &pose, const std::string &s
     m_oneShotUntilMs = (ttlMs > 0) ? (event.nowMs + ttlMs) : 0;
 }
 
+void PetStateMachine::deferCelebration(const std::string &pose, const std::string &scene, Fx fx,
+                                       int ttlMs, bool proactive)
+{
+    if (pose.empty() && scene.empty()) {
+        return; // 无内容可播
+    }
+    // 去重：同一条表现已在队列里就不再入队（批量解锁 39 项 / 同帧重复上报只播一次）
+    for (const PendingCelebration &pending : m_pending) {
+        if (pending.pose == pose && pending.scene == scene) {
+            return;
+        }
+    }
+    if (m_pending.size() >= kCelebrationQueueMax) {
+        m_pending.erase(m_pending.begin()); // 有界队列：丢最旧的，保证不会无限堆积
+    }
+    PendingCelebration pending;
+    pending.pose = pose;
+    pending.scene = scene;
+    pending.fx = fx;
+    pending.ttlMs = ttlMs;
+    pending.proactive = proactive;
+    m_pending.push_back(std::move(pending));
+}
+
+void PetStateMachine::flushCelebration(std::int64_t nowMs)
+{
+    if (m_pending.empty()) {
+        return;
+    }
+    // 三条硬条件：不打断拖拽表现 / 不打断正在播的一次性姿态 / 停手满 3s
+    if (m_dragging || m_oneShotUntilMs != 0 || (nowMs - m_lastInputMs) < kCelebrationIdleMs) {
+        return;
+    }
+
+    // 兑现队首一条；后续条目等下一次「无一次性姿态且仍空闲」的 Tick 自然接续
+    PendingCelebration pending = std::move(m_pending.front());
+    m_pending.erase(m_pending.begin());
+    applyOneShot(pending.pose, pending.scene, pending.fx, pending.ttlMs,
+                 Event::simple(pending.type, nowMs), pending.proactive);
+}
+
 PoseResult PetStateMachine::handle(const Event &event)
 {
     // 深夜虚弱（2026-10-04）：**角色不再响应鼠标** —— 鼠标交互事件整体忽略：
@@ -411,6 +456,11 @@ PoseResult PetStateMachine::handle(const Event &event)
             m_oneShotUntilMs = 0;
             m_current = fallback(event.nowMs);
         }
+
+        // 2026-11-14：延迟庆祝兑现（成就 / 任务完成 / 升级）。
+        // 放在此处：一次性姿态已到期回收、交互反馈已完整播完；兑现后
+        // `m_oneShotUntilMs != 0`，下方上下文刷新与待机小剧场自然让位。
+        flushCelebration(event.nowMs);
 
         // 闲置行为推进（日间待机小剧场池 / 睡眠循环计时）；可能产生一次性表现，
         // 若产生则下方 `m_oneShotUntilMs == 0` 判定为假，不再被上下文覆盖。
@@ -564,18 +614,21 @@ PoseResult PetStateMachine::handle(const Event &event)
         return m_current;
 
     case EventType::LevelUp:
-        applyOneShot("levelup", "evt.levelup", Fx::Star,
-                     static_cast<int>(kSuccessWindowMs) + 1000, event, true);
+        // 2026-11-14：升级 / 成就 / 任务完成统一走**延迟庆祝**（见 deferCelebration）。
+        // 这三类事件几乎都由同一次用户交互派生，立即 applyOneShot 会把刚写入的
+        // 交互姿态（react-* / wink / star）直接覆盖掉，用户看不到交互反馈。
+        deferCelebration("levelup", "evt.levelup", Fx::Star,
+                         static_cast<int>(kSuccessWindowMs) + 1000, true);
         return m_current;
 
     case EventType::AchievementUnlocked:
-        applyOneShot("achievement", "evt.achievement", Fx::Star, 3000, event, true);
+        deferCelebration("achievement", "evt.achievement", Fx::Star, 3000, true);
         return m_current;
 
     case EventType::QuestDone:
         // 每日任务完成（2026-10-04）：显示 daily-done，维持 5s 后回落常驻立绘
-        applyOneShot(kDailyDonePose, "evt.quest", Fx::None,
-                     static_cast<int>(kDailyDoneTtlMs), event, true);
+        deferCelebration(kDailyDonePose, "evt.quest", Fx::None,
+                         static_cast<int>(kDailyDoneTtlMs), true);
         return m_current;
 
     case EventType::WorkError:
@@ -691,9 +744,11 @@ PoseResult PetStateMachine::handle(const Event &event)
         if (!busy && event.gameMilestones.any() && !gameCompanionSilent()) {
             const char *pose = gameMilestonePose(event.gameMilestones);
             const char *scene = gameMilestoneScene(event.gameMilestones);
-            if (pose != nullptr && scene != nullptr) {
+            // EX15：外部源自述文本时只切立绘（文本由 notices 提供，避免与本地说法重复）。
+            const std::string lineScene = event.gameOwnText ? std::string() : std::string(scene ? scene : "");
+            if (pose != nullptr) {
                 const Fx fx = event.gameMilestones.clear ? Fx::Star : Fx::None;
-                applyOneShot(pose, scene, fx, kGameMilestoneTtlMs, event, true);
+                applyOneShot(pose, lineScene, fx, kGameMilestoneTtlMs, event, true);
             }
         }
         return m_current;
@@ -721,7 +776,8 @@ PoseResult PetStateMachine::handle(const Event &event)
 }
 
 PoseResult PetStateMachine::speak(const std::string &pose, const std::string &scene, int ttlMs,
-                                  const Event &event, bool proactive)
+                                  const Event &event, bool proactive,
+                                  const std::string &lineText)
 {
     touchInput(event.nowMs);
     // P8：热词 / 外部播报指定的立绘若属工作池成员，记入「最近」，
@@ -732,6 +788,14 @@ PoseResult PetStateMachine::speak(const std::string &pose, const std::string &sc
         m_current = compose(contextPose(event.nowMs), scene, Fx::None, 0, event, proactive);
     } else {
         applyOneShot(pose, scene, Fx::None, ttlMs, event, proactive);
+    }
+    // EX15：外部文本直出。文本非空但 scene 为空时补一个稳定 key，保证序号分配与去重成立。
+    if (!lineText.empty()) {
+        m_current.lineText = lineText;
+        if (m_current.lineKey.empty()) {
+            m_current.lineKey = "__notice";
+            m_current.lineSerial = ++m_lineSerial;
+        }
     }
     return m_current;
 }

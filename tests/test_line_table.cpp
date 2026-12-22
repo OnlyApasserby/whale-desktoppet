@@ -216,13 +216,23 @@ void LineTableTest::bundledLinesCoverStateMachineScenes()
         {"keyword-omg", Event::keywordHit("omg", kBase + kStep * 13)},
     };
 
+    // 2026-11-14：成就 / 任务完成 / 升级改走「延迟庆祝」通道（停手满 3s 才上屏），
+    // 事件本身不出台词；这里推一拍 Tick 把队列兑现后再校验场景 key 是否被语料覆盖。
+    const auto isDeferredCelebration = [](EventType type) {
+        return type == EventType::LevelUp || type == EventType::AchievementUnlocked
+               || type == EventType::QuestDone;
+    };
+
     int checked = 0;
     for (const Case &c : cases) {
         if (c.event.type == EventType::DragStart) {
             sm.handle(c.event); // 拖拽中不主动说话，仅驱动状态
             continue;
         }
-        const PoseResult r = sm.handle(c.event);
+        PoseResult r = sm.handle(c.event);
+        if (r.lineKey.empty() && isDeferredCelebration(c.event.type)) {
+            r = sm.handle(Event::tick(c.event.nowMs + kCelebrationIdleMs));
+        }
         if (r.lineKey.empty()) {
             continue; // 节流/静默导致的不说话是合法情况
         }

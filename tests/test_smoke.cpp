@@ -1044,8 +1044,9 @@ void SmokeTest::lineSerialDedupesAndStreamInterrupts()
     QVERIFY(bubble.bubbleVisible());
 }
 
-// 桌面四边框判定（docs/PRESENTATION.md §3.1）：纯几何逻辑，判定桌宠窗口贴合了哪条边框。
+// 桌面左右边框判定（docs/PRESENTATION.md §3.1）：纯几何逻辑，判定桌宠窗口贴合了哪条边框。
 // 场景取：桌面可用区域 1000x800、窗口 240x240、阈值 16px。
+// 2026-11-14 起只判定左右：上下边框恒返回 None（上下探头立绘无法承载交互反馈）。
 void SmokeTest::desktopEdgeDetectionPicksNearestBorder()
 {
     using whalepet::core::DesktopEdge;
@@ -1053,21 +1054,24 @@ void SmokeTest::desktopEdgeDetectionPicksNearestBorder()
         return whalepet::core::detectDesktopEdge(x, y, 240, 240, 0, 0, 1000, 800, 16);
     };
 
-    // 左上角：上 / 左距离同为 0 → 按 上 → 下 → 左 → 右 的既定顺序取「上」
-    QCOMPARE(detect(0, 0), DesktopEdge::Top);
+    // 左上角：只剩左侧贴合 → Left
+    QCOMPARE(detect(0, 0), DesktopEdge::Left);
 
     // 单条边框贴合（另一轴远离边框）
-    QCOMPARE(detect(380, 0), DesktopEdge::Top);      // 上：y - 0 = 0
-    QCOMPARE(detect(380, 560), DesktopEdge::Bottom); // 下：800 - (560 + 240) = 0
     QCOMPARE(detect(0, 280), DesktopEdge::Left);     // 左：x - 0 = 0
     QCOMPARE(detect(760, 280), DesktopEdge::Right);  // 右：1000 - (760 + 240) = 0
 
-    // 阈值边界：14px 仍算贴合，18px 不算（阈值 16px）
-    QCOMPARE(detect(380, 14), DesktopEdge::Top);
-    QCOMPARE(detect(380, 18), DesktopEdge::None);
+    // 上下边框不再参与判定：即便完全贴合也只算 None
+    QCOMPARE(detect(380, 0), DesktopEdge::None);     // 上：y - 0 = 0（已退役）
+    QCOMPARE(detect(380, 560), DesktopEdge::None);   // 下：800 - (560 + 240) = 0（已退役）
 
-    // 远离所有边框 → 不贴边
+    // 阈值边界：14px 仍算贴合，18px 不算（阈值 16px）
+    QCOMPARE(detect(14, 280), DesktopEdge::Left);
+    QCOMPARE(detect(18, 280), DesktopEdge::None);
+
+    // 远离边框 → 不贴边
     QCOMPARE(detect(380, 280), DesktopEdge::None);
+    QCOMPARE(detect(380, 14), DesktopEdge::None);  // 上边框即使贴住也不算
 }
 
 // 贴边表现：贴边时立绘换成探头立绘并贴齐对应边框，命中区整体视为「头」
@@ -1105,7 +1109,7 @@ void SmokeTest::poseViewKeepsEdgePoseWhileDragging()
     whalepet::PoseView view;
     QVERIFY(view.setPoseImmediate(QStringLiteral("idle-cute")));
 
-    view.setEdgeAttachment(DesktopEdge::Top);
+    view.setEdgeAttachment(DesktopEdge::Left);
     view.beginDrag();
     QVERIFY(view.setPose(QStringLiteral("pick-up")));
     // 贴边 + 拖动中：拖动立绘被丢弃，目标姿态保持原值（探头立绘不被替换）
@@ -1120,7 +1124,7 @@ void SmokeTest::poseViewKeepsEdgePoseWhileDragging()
 }
 
 // 端到端：把桌宠窗口移到屏幕边框 → 判定为对应方向并切换贴边表现；
-// 离开边框 → 回到不贴边。移动事件在此显式投递，避免依赖平台是否回发 QMoveEvent。
+// 离开边框 / 贴到上下边框 → 不贴边。移动事件在此显式投递，避免依赖平台是否回发 QMoveEvent。
 void SmokeTest::petWindowReportsDesktopEdgeWhenMovedToBorder()
 {
     using whalepet::core::DesktopEdge;
@@ -1142,9 +1146,13 @@ void SmokeTest::petWindowReportsDesktopEdgeWhenMovedToBorder()
     moveTo(QPoint(area.left(), area.top() + 200));
     QCOMPARE(window.desktopEdge(), DesktopEdge::Left);
 
-    // 上边框
+    // 右边框
+    moveTo(QPoint(area.left() + area.width() - window.width(), area.top() + 200));
+    QCOMPARE(window.desktopEdge(), DesktopEdge::Right);
+
+    // 上下边框不再贴边（2026-11-14 退役）：贴住上边也不换探头立绘
     moveTo(QPoint(area.left() + 200, area.top()));
-    QCOMPARE(window.desktopEdge(), DesktopEdge::Top);
+    QCOMPARE(window.desktopEdge(), DesktopEdge::None);
 
     // 回到屏幕中间 → 不贴边
     moveTo(area.center() - QPoint(window.width() / 2, window.height() / 2));

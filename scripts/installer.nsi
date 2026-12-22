@@ -3,9 +3,9 @@
 ;  ---------------------------------------------------------------------------
 ;  由 scripts/package-release.ps1 调用（workspace-manage 技能 §6 发布契约）：
 ;    makensis /V2 /INPUTCHARSET UTF8 `
-;      /DAPP_NAME=WhalePet /DAPP_VERSION=0.3.0 /DAPP_VERSION4=0.3.0.0 `
-;      /DSRC_DIR=<绝对路径>\dist\WhalePet-0.3.0-portable `
-;      /DOUT_FILE=<绝对路径>\dist\WhalePet-0.3.0-setup.exe `
+;      /DAPP_NAME=WhalePet /DAPP_VERSION=0.4.1 /DAPP_VERSION4=0.4.1.0 `
+;      /DSRC_DIR=<绝对路径>\dist\WhalePet-0.4.1-portable `
+;      /DOUT_FILE=<绝对路径>\dist\WhalePet-0.4.1-setup.exe `
 ;      scripts/installer.nsi
 ;  （本文件为 UTF-8 编码，中文必须配合 /INPUTCHARSET UTF8）
 ;
@@ -34,7 +34,7 @@ Unicode true
   !define APP_NAME "WhalePet"
 !endif
 !ifndef APP_VERSION
-  !define APP_VERSION "0.3.0"
+  !define APP_VERSION "0.4.1"
 !endif
 ; VIProductVersion 必须是 4 段数字（X.X.X.X），由发布脚本按 APP_VERSION 补零推导后传入
 !ifndef APP_VERSION4
@@ -152,7 +152,7 @@ Section "安装" SecInstall
   ; data/、stomach/、engine/ 都是运行期数据（存档 / 胃袋 / 用户自备引擎），绝不随包分发；
   ; plugins/（P7.3 动态插件，用户 / 第三方自放）同样**不随包分发**（见 docs/packages.md §8）。
   ; 显式排除目录本身，避免打包机上残留的空目录（或残留引擎 / 插件）被一并装到用户机器。
-  File /r /x "*.pdb" /x "*.ilk" /x "data" /x "data\*.*" /x "stomach" /x "stomach\*.*" /x "engine" /x "engine\*.*" /x "plugins" /x "plugins\*.*" "${SRC_DIR}\*.*"
+  File /r /x "*.pdb" /x "*.ilk" /x "*.mp3" /x "*.wav" /x "*.ogg" /x "*voice-zh*" /x "data" /x "data\*.*" /x "stomach" /x "stomach\*.*" /x "engine" /x "engine\*.*" /x "plugins" /x "plugins\*.*" "${SRC_DIR}\*.*"
 
   ; ---- 运行期写权限授权（拖拽投喂可用性的关键，见 docs/packages.md §3）----
   ; 程序以普通用户（非提权）身份运行，需在 <安装目录>/stomach 内落盘；而 $INSTDIR
@@ -247,6 +247,7 @@ KeepUserData:
   RMDir /r "$INSTDIR\generic"
   RMDir /r "$INSTDIR\iconengines"
   RMDir /r "$INSTDIR\imageformats"
+  RMDir /r "$INSTDIR\multimedia"
   RMDir /r "$INSTDIR\networkinformation"
   RMDir /r "$INSTDIR\platforms"
   RMDir /r "$INSTDIR\sqldrivers"

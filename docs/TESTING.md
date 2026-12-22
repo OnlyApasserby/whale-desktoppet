@@ -39,12 +39,12 @@
 | 宿主服务注册化（P9-A / P10） | 无 UI 服务（养成 / 胃袋 / 对话 / **工作台（P10 取代已退役的彩蛋插件）** / 回收站 / 随机闪现）以 builtin 插件注册进能力总线；各暴露 1 个只读状态能力（`service.*`，id 与 `builtinServiceCapabilityIds()` 一致）；服务未启动时返回 `-32002`（不伪造数据）；`startAll` 回填服务句柄；缺 `PetController` 时对话插件优雅降级 |
 | ACP 事件映射与客户端（P7.6） | `AcpEventMapper` 以**真实 dsh 报文夹具**驱动（`session/update` → `CoreSignal`，工具按 `title` 细分，未知变体忽略）；`AcpClient` 端到端（握手 / 会话方法 / 权限自动应答 / 崩溃隔离） |
 
-> **已落地的测试目标**（截至 **EX11（2026-10-20）共 43 个**，均在 CTest 注册、带 `TIMEOUT`；`test_win32_observer` 与 `test_dll_plugin` 仅在 `WIN32` 下注册）：
+> **已落地的测试目标**（截至 **2026-12-22 共 48 个**，均在 CTest 注册、带 `TIMEOUT`；`test_win32_observer` 与 `test_dll_plugin` 仅在 `WIN32` 下注册）：
 >
 > | 目标 | 文件 | 对应上面哪一行 |
 > |---|---|---|
 > | `test_smoke` | `tests/test_smoke.cpp` | 冒烟 + 表现层去重 + `PetWindow`/`PoseView` + 小游戏界面回归（扫雷棋盘尺寸 / 找小猫按键与场景 / 国际象棋棋盘点击与拖动交互 / **接 Token 网格尺寸守卫 + 真实视图经 EX4 通用聚合读取陪玩快照**）+ **EX7 菜单结构守卫（右键菜单不含任何已迁入设置面板的开关项，动作入口保留）** |
-> | `test_state_machine` | `tests/test_state_machine.cpp` | `PetStateMachine`（含静息态节日换装：5 个节日日期 / 静息两档换装 / 工作·深夜·挂机·互动让位 / 非节日零回归） |
+> | `test_state_machine` | `tests/test_state_machine.cpp` | `PetStateMachine`（含静息态节日换装：5 个节日日期 / 静息两档换装 / 工作·深夜·挂机·互动让位 / 非节日零回归；**2026-11-14 新增 6 例锁定庆祝类表现的延迟通道**：不覆盖交互姿态 / 3s 门槛独立生效 / 批量解锁合并 / 队列顺序接续 / 拖拽阻塞兑现 / 全成就同走延迟） |
 > | `test_line_table` | `tests/test_line_table.cpp` | `LineTable`（多文件加载 + 状态机场景覆盖） |
 > | `test_database` | `tests/test_database.cpp` | `Database`（建表 / 迁移幂等 / 单例往返 / 事务回滚 / 目录三级降级） |
 > | `test_growth` | `tests/test_growth.cpp` | `GrowthService` + `core/GrowthRules`（升级曲线 / 增量表 / 夹取 / 饱食衰减 / 跨天签到 / 升级信号 / 持久化） |
@@ -88,8 +88,10 @@
 > | `test_study`（**EX8 学习页**） | `tests/test_study.cpp` | **import 归位去重** `core::PythonImports`（只搬顶层单行完整语句 / 归位到注释头之后 / 按去注释折叠空白去重且保留首次出现 / 缩进与跨行语句原位 / 无 import 零改动 / 幂等）。**内容层只读入口** `WorkService::blockBody`（与产出同源、非法 id 不拼路径、缺失返回空）。**学习页编排** `viewmodel::StudyService`（未知 id 与重复导入跳过、元数据实时解析、外部条目与空正文拒绝、JSON 往返的三态容错「一致即不动 / 坏文本不清空 / 空文本清空」、拼接按导入顺序且外部条目不参与、失效源仍列出但不进拼接）。**页面与插件** `ui::StudyPanel` / `ui::StudyUiPlugin`（贡献点唯一且为 `WorkbenchPage`、经 `UiContributionHost` 分发成第 2 页、懒建幂等、宿主注入不回写 / 导入回写一次） |
 > | `test_flicker`（**EX6 随机闪现**） | `tests/test_flicker.cpp` | **纯逻辑** `core::RandomFlickerRules`：安全矩形内缩（含边距 0 / 负数）/ 过小屏幕（内缩后容不下窗口）判不可行 / **落点恒完整落在安全矩形内**（固定种子 200 次抽样）/ 最小位移满足 / 12 次尝试全部太近时**退化为对角镜像**（含尝试数 0 的边界）/ 空随机源与非法窗口尺寸一律放弃（不猜坐标）/ 随机间隔落在闭区间内且固定序列可复现、区间反转与负数夹取、空随机源取下限（不退化为忙循环）。**调度服务** `viewmodel::FlickerService`：启停幂等（重复 start 不重建表）/ 非法区间被忽略 / **门槛为假时一轮接一轮被挡下但一次都不发射**（不打扰）且不停表 / 门槛放行后发射 / `flickerNow()` 未启动也能立即发射 |
 > | `test_observability`（**P12**） | `tests/test_observability.cpp` | `StartupTrace`：分点只保留首次（重复 mark 不追加）/ 时间单调递增 / 未记录点返回 `-1` / `summary()` 可读。`PetController` tick 埋点：`start()` 归零、3s 内累计 ≥2 次、`maxUs >= lastUs`、单次 < 200 ms 异常下限、`tickMeasured` 信号次数与统计一致。**口径守卫**：tick 耗时用 `QElapsedTimer` 单调时钟（不是墙钟） |
+> | `test_diary`（**鲸鱼娘的日记本**） | `tests/test_diary.cpp` | `core::DiaryScript` 剧本校验/最终正文/耗时/每日+空闲 100s 规则；`DiaryCorpusLoader` 解析容错与内置 10 条结构（含停顿与「（划掉）」）；`SettingsRepo` 设置键往返；`DiaryService` 工具缺失时报错且不消耗当日次数。真实记事本/键盘注入不纳入自动化，见 `DIARY-BOOK.md` §7 |
 > | `test_corpus`（**P13 语料库**） | `tests/test_corpus.cpp` | JSON 文件头校验（format / version / entries）、line 与 dialogue 条目规则（缺字段 / 超长 / 非法 category / 空 answers 逐条跳过）、目录遍历（根 + 2 层、隐藏目录与第 3 层忽略、按相对路径排序、坏文件不连坐）、重复问答 id 保留首次、`appendEntry` 追加不覆盖坏文件、`importFile` 同名加序号且拒绝非法 JSON；内置包口径（766 条台词 / 126 题 / 390 答） |
 > | `test_interaction`（**EX9 界面与交互**） | `tests/test_interaction.cpp` | 悬停微反应（抬起后 `hoverScaleFactor()>1`、离开回落）；双击状态机产出 `wink` + `click.double`；气泡 `skipToEnd()` 补全整句、非法打字速度 / TTL 被忽略；`ReminderCoordinator`（高优先级占用时低优先级让位、占用 6s 自动释放、回收站 10min 同类间隔、闪现不排队、pending 30min 过期）；象棋键盘（e2→e4 经 `moveRequested`，非交互态忽略输入）；设置页签顺序（9 个页签，`外观与互动` / `内容与服务` 在前）；操作提示单一真源非空且互不重复；统一结算标签 `MiniGameReward` 的文案回填 |
+> | `test_external_companion`（**EX15 外部陪玩**） | `tests/test_external_companion.cpp` | 文件快照协议 v1（夹具帧 / BOM / schema / source / 256 KiB 上限 / 数值夹取）；新鲜度（陈旧与超前，反向验证过）；`reachable=false` 立即不可用且不补播通知；通知上限 8 条 / 过期 / 净化 / tone 白名单；轮询节拍缓存；服务去重（sessionId+seq）/ 10s 限流 / 开关；`ownText` 只切立绘；`PoseResult::lineText` 直出（真实 `SpeechBubble`）；复合源「可用优先」顺序。全部为临时文件 + 注入时钟，不依赖 Node / 不联网 |
 > | `test_docs_consistency`（**P12 文档一致性门禁**） | `tests/test_docs_consistency.cpp` | 文档计数 ↔ 代码/资源真源：立绘 `kPoseCount`（README「合计 N 张」）/ 成就 `kAchievementCount`（GAMEPLAY「成就系统（N 项）」）/ 内置小游戏注册数（GAMEPLAY「N 款小游戏」）/ 预设问答题数与回答数（`dialogue.txt` 的 `q|`·`a|` 行数 vs README）/ 按题立绘池 `kDialoguePoseRuleCount` / 测试目标数（cmake `add_test(NAME …)` 计数 vs README「当前测试目标数」）/ `project(VERSION)` vs `release.md` 台账 / `project.qss` 必含 5 个焦点选择器且 `default.qss` 不得新增 / 版本号真源。路径经 `WHALEPET_DOCS_DIR` 等宏注入，未定义时 `QSKIP` |
 >
 >

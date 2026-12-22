@@ -3,7 +3,7 @@
 #include <iterator>
 
 // 本文件由 tools/gen_pose_names.py 从 assets/poses/poses.json 生成，禁止手改。
-// 93 张立绘：统一 256x256 webp（VP8X）。
+// 92 张立绘：统一 256x256 webp（VP8X）。
 
 namespace whalepet::core {
 
@@ -14,7 +14,6 @@ struct PoseEntry {
 
 inline constexpr PoseEntry kPoses[] = {
     {"home-peek", "dsh-whale-peek-home"},
-    {"home-bottom", "dsh-whale-peek-bottom"},
     {"settings-peek", "dsh-whale-peek-settings"},
     {"abstract", "dsh-whale-state-abstract"},
     {"achievement", "dsh-whale-state-achievement"},

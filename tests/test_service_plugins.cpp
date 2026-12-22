@@ -1,6 +1,6 @@
 // P9-A 宿主服务注册化（docs/ROADMAP-P9-Fin.md §P9-A、docs/ARCHITECTURE.md §A.6）：
-//   * 6 个宿主服务以 IPlugin 形式注册进能力总线（builtin 层）——P9-A 的 5 个
-//     + EX6 的随机闪现（FlickerService）；
+//   * 7 个宿主服务以 IPlugin 形式注册进能力总线（builtin 层）——P9-A 的 5 个
+//     + EX6 的随机闪现（FlickerService）+ 鲸鱼娘的日记本（DiaryService）；
 //   * 每个服务暴露 1 个只读状态能力（service.*），id 与 builtinServiceCapabilityIds() 一致；
 //   * 服务未启动时能力返回 kRpcErrorCapabilityUnavailable（不伪造数据）；
 //   * startAll 后服务句柄被回填、能力可读；缺 controller 时对话插件优雅降级。
@@ -9,6 +9,7 @@
 #include "plugin/Capability.h"
 #include "plugin/PluginRegistry.h"
 #include "viewmodel/FlickerService.h"
+#include "viewmodel/DiaryService.h"
 #include "viewmodel/builtin/BuiltinServicePlugins.h"
 
 #include <QCoreApplication>
@@ -46,19 +47,20 @@ private slots:
 void TestServicePlugins::capabilityIdsAreStableAndUnique()
 {
     const QStringList ids = builtinServiceCapabilityIds();
-    QCOMPARE(ids.size(), 6);
+    QCOMPARE(ids.size(), 7);
 
     QStringList unique = ids;
     std::sort(unique.begin(), unique.end());
     unique.erase(std::unique(unique.begin(), unique.end()), unique.end());
-    QCOMPARE(unique.size(), 6); // 无重复
+    QCOMPARE(unique.size(), 7); // 无重复
 
     for (const QString &expected : { QStringLiteral("service.growth"),
                                      QStringLiteral("service.stomach"),
                                      QStringLiteral("service.dialogue"),
                                      QStringLiteral("service.work"),
                                      QStringLiteral("service.recycleBin"),
-                                     QStringLiteral("service.flicker") }) {
+                                     QStringLiteral("service.flicker"),
+                                     QStringLiteral("service.diary") }) {
         QVERIFY2(ids.contains(expected), qPrintable(expected));
     }
 }
@@ -70,15 +72,16 @@ void TestServicePlugins::registersAllBuiltinServicePlugins()
     BuiltinServiceHooks hooks;
     BuiltinServiceHandles handles;
 
-    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 6);
-    QCOMPARE(registry.count(), 6);
+    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 7);
+    QCOMPARE(registry.count(), 7);
 
     for (const QString &pluginId : { QStringLiteral("builtin.growth"),
                                      QStringLiteral("builtin.stomach"),
                                      QStringLiteral("builtin.dialogue"),
                                      QStringLiteral("builtin.work"),
                                      QStringLiteral("builtin.recycleBin"),
-                                     QStringLiteral("builtin.flicker") }) {
+                                     QStringLiteral("builtin.flicker"),
+                                     QStringLiteral("builtin.diary") }) {
         QVERIFY2(registry.find(pluginId) != nullptr, qPrintable(pluginId));
     }
 
@@ -94,11 +97,11 @@ void TestServicePlugins::capabilitiesMatchDeclaredIds()
     PluginRegistry registry;
     BuiltinServiceHooks hooks;
     BuiltinServiceHandles handles;
-    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 6);
+    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 7);
 
     QStringList actual;
     const QList<CapabilityDescriptor> descriptors = registry.capabilities().descriptors();
-    QCOMPARE(descriptors.size(), 6);
+    QCOMPARE(descriptors.size(), 7);
     for (const CapabilityDescriptor &descriptor : descriptors) {
         actual << descriptor.id;
         // 服务状态能力固定：Builtin 来源 + 只读
@@ -115,7 +118,7 @@ void TestServicePlugins::unavailableBeforeStart()
     PluginRegistry registry;
     BuiltinServiceHooks hooks;
     BuiltinServiceHandles handles;
-    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 6);
+    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 7);
 
     // 未 start：服务尚未创建 → 能力报「不可用」，不伪造数据
     InvokeContext ctx;
@@ -134,6 +137,7 @@ void TestServicePlugins::unavailableBeforeStart()
     QVERIFY(handles.work == nullptr);
     QVERIFY(handles.recycleBin == nullptr);
     QVERIFY(handles.flicker == nullptr);
+    QVERIFY(handles.diary == nullptr);
 }
 
 void TestServicePlugins::startAllFillsHandlesAndServesStatus()
@@ -146,12 +150,12 @@ void TestServicePlugins::startAllFillsHandlesAndServesStatus()
     PluginRegistry registry;
     BuiltinServiceHooks hooks;
     BuiltinServiceHandles handles;
-    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 6);
+    QCOMPARE(registerBuiltinServicePlugins(registry, &host, hooks, &handles), 7);
 
     PluginContext pluginCtx;
     pluginCtx.db = &db;
-    // controller 为空：对话插件应优雅降级（计入未启动），其余 5 个服务正常创建。
-    QCOMPARE(registry.startAll(pluginCtx), 5);
+    // controller 为空：对话插件应优雅降级（计入未启动），其余 6 个服务正常创建。
+    QCOMPARE(registry.startAll(pluginCtx), 6);
 
     QVERIFY(handles.growth != nullptr);
     QVERIFY(handles.stomach != nullptr);
@@ -159,6 +163,7 @@ void TestServicePlugins::startAllFillsHandlesAndServesStatus()
     QVERIFY(handles.work != nullptr);     // P10：工作台（会话由宿主设置注入，服务本身不依赖 controller）
     QVERIFY(handles.flicker != nullptr);  // EX6：随机闪现（不依赖 controller）
     QVERIFY(handles.dialogue == nullptr); // 无 PetController → 未认领
+    QVERIFY(handles.diary != nullptr);    // 日记本服务不依赖 controller
 
     // 启动后：能力可读，字段来自真实服务状态
     InvokeContext ctx;
@@ -179,9 +184,17 @@ void TestServicePlugins::startAllFillsHandlesAndServesStatus()
              viewmodel::FlickerService::kMinIntervalMs);
     QCOMPARE(out.value(QStringLiteral("lastDelayMs")).toInt(), 0);
 
+    // 鲸鱼娘的日记本状态能力可读（默认关 / 未调度 / 语料已加载）
+    QVERIFY(registry.capabilities().invoke(QStringLiteral("service.diary"), QJsonObject(), ctx, out,
+                                           error));
+    QVERIFY(error.isEmpty());
+    QCOMPARE(out.value(QStringLiteral("enabled")).toBool(), false);
+    QCOMPARE(out.value(QStringLiteral("running")).toBool(), false);
+    QVERIFY(out.value(QStringLiteral("corpusEntries")).toInt() > 0);
+
     // 幂等：再次 startAll 不重复创建服务（句柄不变）
     viewmodel::GrowthService *growth = handles.growth;
-    QCOMPARE(registry.startAll(pluginCtx), 5);
+    QCOMPARE(registry.startAll(pluginCtx), 6);
     QVERIFY(handles.growth == growth);
 
     registry.stopAll();

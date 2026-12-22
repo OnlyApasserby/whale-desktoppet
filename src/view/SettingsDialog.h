@@ -63,6 +63,12 @@ public:
     // P9-B：「外部插件」页的只读状态快照（由 PetWindow 在打开面板前注入；不触发落库）。
     void setProcessPluginStatuses(const QList<plugin::ProcessPluginStatus> &statuses);
 
+    // EX14：语音包装载状态（条目数 / 错误原因），由 PetWindow 注入，不触发落库。
+    void setVoiceStatus(const QString &text);
+
+    // EX15：外部游戏陪玩的只读状态（是否启用 / 最近读取 / 失败原因），由 PetWindow 注入。
+    void setExternalCompanionStatus(const QString &text);
+
 signals:
     // 任一设置变化（已落库）→ PetWindow 应用到界面
     void settingsChanged(const model::SettingsData &data);
@@ -77,6 +83,8 @@ signals:
     void openMiniGameRequested(const QString &pluginId); // 「开始××」→ PetWindow 打开对应插件窗口
     // EX10：语料库内容变化（手动追加 / 导入 / 点「重新加载」）→ PetWindow 重载语料
     void corpusReloadRequested();
+    // EX14：语音包目录 / 开关变化 → PetWindow 重新装载语音包
+    void voiceReloadRequested();
 
 protected:
     void showEvent(QShowEvent *event) override;
@@ -113,6 +121,8 @@ private:
     QCheckBox *m_dragInertia = nullptr;
     QCheckBox *m_recycleBinReminder = nullptr; // 立绘激活 18：回收站清理提醒
     QCheckBox *m_flickerEnabled = nullptr;     // EX6：随机闪现（默认关）
+    QCheckBox *m_diaryEnabled = nullptr;       // 鲸鱼娘的日记本（默认关）
+    QLineEdit *m_diaryEmulatorPath = nullptr;  // 外部 KeyboardInputEmulator 路径（空 = 自动查找）
     QSpinBox *m_poseSize = nullptr;
 
     // EX7：智能感知与外部接入（由右键菜单开关迁入；默认关）
@@ -138,6 +148,20 @@ private:
 
     // EX12：运行日志级别（debug / info / warning / error）
     QComboBox *m_logLevel = nullptr;
+
+    // EX14 语音播报
+    QCheckBox *m_voiceEnabled = nullptr;
+    QLineEdit *m_voicePackDir = nullptr;
+    QSpinBox *m_voiceVolume = nullptr;
+    QSpinBox *m_voiceClickDebounceMs = nullptr;
+    QLabel *m_voiceStatus = nullptr;
+
+    // EX15 外部游戏陪玩（仅自研游戏；docs/EXTERNAL-BRIDGE.md）
+    QCheckBox *m_externalCompanionEnabled = nullptr;
+    QLineEdit *m_externalCompanionPath = nullptr;
+    QSpinBox *m_externalCompanionPollSeconds = nullptr;
+    QCheckBox *m_externalCompanionShowNotices = nullptr;
+    QLabel *m_externalCompanionStatus = nullptr;
 
     // EX10 语料库
     QCheckBox *m_corpusEnabled = nullptr;

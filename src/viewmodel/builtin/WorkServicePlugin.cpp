@@ -23,7 +23,7 @@ namespace {
 
 const char *const kPluginId = "builtin.work";
 const char *const kCapabilityId = "service.work";
-// 会话节点台词用的立绘（全部取自既有 93 张资产，见 core/WorkPosePool.cpp 的 work-* 名单）
+// 会话节点台词用的立绘（全部取自既有 92 张资产，见 core/WorkPosePool.cpp 的 work-* 名单）
 const char *const kStartPose = "work-ram";
 const char *const kDonePose = "work-celebrate";
 const char *const kCancelPose = "work-pat";

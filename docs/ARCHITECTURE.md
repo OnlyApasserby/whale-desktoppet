@@ -26,7 +26,7 @@
 
 ```
 ┌────────────────────────── View（Qt Widgets） ──────────────────────────┐
-│ PetWindow      透明/无边框/置顶主窗口，承载立绘；桌面四边框贴边判定       │
+│ PetWindow      透明/无边框/置顶主窗口，承载立绘；桌面左右边框贴边判定     │
 │ PoseView       立绘渲染 + 程序化动效（缩放/位移/旋转/透明度）+ 贴边探头   │
 │ SpeechBubble   台词气泡                                                  │
 │ TrayMenu       右键菜单 / 系统托盘                                       │
@@ -79,7 +79,7 @@
 
 | 模块 | 职责 | 关键来源 |
 |---|---|---|
-| `PetWindow` | 透明无边框置顶窗口、拖拽、多显示器、位置持久化、**桌面四边框贴边判定与吸附** | DesktopPet 思路 |
+| `PetWindow` | 透明无边框置顶窗口、拖拽、多显示器、位置持久化、**桌面左右边框贴边判定与吸附**（2026-11-14 起上下不贴边） | DesktopPet 思路 |
 | `PoseView` | 加载 webp、按 pose 切换、程序化动效、**贴边探头立绘贴齐边框** | 新增（替代 QMovie/GIF） |
 | `PetStateMachine` | 状态集合与转移 | whale `core.js` |
 | `GrowthService` | 心情/好感/饱食/等级/连续签到/陪伴时长 | whale 养成 |
@@ -112,7 +112,7 @@ desktoppet/
 │  ├─ minigame/     # 小游戏插件接口、注册表与兼容适配器
 │  └─ common/       # 常量、工具、事件定义、类型
 ├─ assets/
-│  ├─ poses/        # 93 张 webp 立绘（含 4 张桌面贴边探头立绘）
+│  ├─ poses/        # 92 张 webp 立绘（含 4 张桌面贴边探头立绘）
 │  ├─ lines/        # 台词库、关键词表
 │  └─ *.qrc
 ├─ tests/           # 自研单测
@@ -384,6 +384,41 @@ desktoppet/
 **明确边界（未做 / 不做）**：不引入 `context.miniGame` 能力 id 改名；不新增菜单 / 设置开关；
 `GameSample` 与 `GameCompanionRules`（EX1 RPG 语义）**保留不动**，仅由 EX4 中立通道并行使用。
 
+### B.7 修订（2026-11-16，经用户确认）：允许**受限**外部陪玩回归
+
+> 性质：**对 B.1~B.5 的定向修订**，不推翻「小游戏陪玩」成果，只放宽「外部游戏陪玩一律不做」这一条。
+> 设计见 [`ROADMAP-EX15.md`](ROADMAP-EX15.md)，可行性取证见 [`GAME-BRIDGE-EVAL.md`](GAME-BRIDGE-EVAL.md)。
+
+**决策（owner 四项确认）**
+
+| # | 结论 |
+|---|---|
+| 1 | 允许外部游戏陪玩回归，**范围仅限自研游戏**；本阶段只接 Vstock，不做通用适配器 |
+| 2 | 桥接**归属游戏仓库**（Vstock）；WhalePet 只接受「状态反馈 + 对应文本输出」 |
+| 3 | 传输只走**本地文件快照**；桌宠侧默认 **30s** 轮询，可调 **5s~300s** |
+| 4 | **扩展中立契约**以增强表现；文案按 Vstock 黑色幽默 + 鲸鱼娘口吻，由游戏侧编写 |
+
+**仍然保留的 EX3 红线（不放宽）**
+
+- 不做内存读取 / 指针链 / 注入 / 反调试 / CDP / DOM 抓取；
+- 不做第三方商业游戏适配；
+- 不在 WhalePet 内嵌游戏逻辑或进程读取底座；`gamestate` 目录**不恢复**；
+- 外部陪玩默认关闭，未启用时零开销、零文件访问。
+
+**与既有架构的关系**
+
+| 层 | 变化 |
+|---|---|
+| `core::GameSnapshot` | **加法**：`ownText` + `notices`（一次性文本）；四个小游戏不填 → 零回归 |
+| `core::PoseResult` | **加法**：`lineText`（非空则 Presenter 直出，跳过 `LineTable::pick`） |
+| `IGameCompanionSource` | **不新增接口**：外部源实现既有 `readSnapshot()`；来源由组合根按「可见小游戏 → 外部文件」优先级聚合 |
+| `GameCompanionService` | 新增 `companionNotice` 信号 + `(sessionId, seq)` 去重与限流 |
+| 持久化 / 网络 | **无新增**：只读一个本地 JSON；不联网、不加端口、不加 Qt 模块 |
+
+**验收**：A1~A6 见 `ROADMAP-EX15.md` §9；未过门禁不得进入版本发布。
+**实施状态（2026-11-16）**：M1~M6 已交付，Debug / Release CTest 各 **47/47**，四条反向验证通过；
+A6 目视待 owner 复验。协议真源见 [`EXTERNAL-BRIDGE.md`](EXTERNAL-BRIDGE.md)，记录见 `ROADMAP-EX15.md` §13。
+
 ---
 
 ## 附录 C · EX6 裁决：随机闪现（2026-10-10，经用户确认）
@@ -394,7 +429,7 @@ desktoppet/
 
 | 候选 | 结论 |
 |---|---|
-| 随机移动（连续位移） | **需新增美术**：93 张立绘无 walk / move 语义（`running` 已被编程态占用），「平移」还会被读成漂移；且需新增持续窗口位移通道 |
+| 随机移动（连续位移） | **需新增美术**：92 张立绘无 walk / move 语义（`running` 已被编程态占用），「平移」还会被读成漂移；且需新增持续窗口位移通道 |
 | **随机闪现（瞬时换位）** | **可行且明显更优**：不需要新图（闪现**不换姿态**）、不新增持续位移通道、单次 260ms 表现、不进状态机 → 挂机 / 睡眠 / 工作 / 贴边口径零回归 |
 
 **用户裁决**：2026-10-10「按照建议进行实现」——采纳评估中的 Q1–Q6 全部建议：
@@ -403,7 +438,7 @@ desktoppet/
 
 ### C.2 范围与红线
 
-- **不动**：既有 93 张立绘及其登记（`core/PoseNames.h` 与 `assets/assets.qrc` **零改动**）、
+- **不动**：既有 92 张立绘及其登记（`core/PoseNames.h` 与 `assets/assets.qrc` **零改动**）、
   `PoseLibrary` 预载分档与容量（core 14 + warm 25 = 39 < 40，见 `P-063`）、
   状态机 `PetStateMachine`（**一行未改**）、小游戏插件一族与结算。
 - **新增**：`src/core/RandomFlickerRules.h`（零 Qt 纯逻辑）、`src/viewmodel/FlickerService.{h,cpp}`、
@@ -651,3 +686,40 @@ P11 开工时用于屏幕取色调研的参考拷贝 `references/src/`（WinEase
 | A3 产物可运行 | ✅ 发布脚本回归（`cmake/*` 改动触发）：复用 `build/` 重出 0.3.0 三产物；`TESTING.md` §8.2 第 1～9 项逐条通过（含**干净 PATH + 真实平台存活 12s** 并生成 `data/whalepet.db`）；第 10 项（安装包静默往返）**待人工验收** |
 | A4 / A5 文档与踩坑 | ✅ `STUDY.md`（唯一设计真源）、本附录、`docs/README.md`（文档清单 + 阶段表 + 当前状态）、`SETTINGS.md`、`TESTING.md`、`DRAWING.md` §2、`release.md` 已刷新；踩坑 `P-113` / `P-114` |
 | A6 用户确认 | ⏳ 待目视验收（「工作台…」→「学习」页：导入几条功能块 → 读正文 → 点「拼接整脚本」→ 重启应用确认清单仍在） |
+
+---
+
+## 附录 G · 鲸鱼娘的日记本裁决（2026-12-22，经用户确认）
+
+> 性质：**扩展功能**；不修改既有插件总线/状态机契约，新增一个 builtin 服务插件与一个外部工具进程协议。
+> 唯一设计真源：[`DIARY-BOOK.md`](DIARY-BOOK.md)。
+
+### G.1 用户确认结论
+
+| # | 提问项 | 用户结论 |
+|---|---|---|
+| 1 | 是否允许改造 `Keyboard_Input_emulator` | **允许** |
+| 2 | 「错字表露真实想法」的形态 | **打出心里话 → 停顿 → 打括号（`（划掉）`） → 继续嘴硬正文** |
+| 3 | 完成后的落盘与收尾 | 最终日记落盘 `<数据目录>/diary/`；**关闭记事本并触发一次聊天** |
+| 4 | 触发频率 | **每日只触发一次；空闲 100 秒后必定触发一次** |
+| 5 | `Keyboard_Input_emulator` 的 PyQt6 | **改造为完全不使用 PyQt6**（个人项目、未发布；v1.1.0 移除 PyQt6 并恢复 MIT） |
+| 6 | 本轮实现形态 | **builtin 插件 + 外部独立工具进程**（先测试） |
+
+### G.2 范围与落位
+
+| 关注点 | 落点 |
+|---|---|
+| 纯逻辑（零 Qt） | `src/core/DiaryScript.{h,cpp}`：剧本校验、最终正文推算、耗时估算、每日 + 空闲 100s 触发判定 |
+| 语料 | `assets/corpus/builtin-diary.json`（`type=diary`，10 条）+ `src/viewmodel/DiaryCorpus.{h,cpp}` + `assets.qrc` |
+| 调度/进程编排 | `src/viewmodel/DiaryService.{h,cpp}`（QTimer 1s、记事本启动与窗口置前、KIE `--auto-plan` 子进程、保存核对、关闭记事本、中止与清理） |
+| 宿主桥接 | `src/viewmodel/builtin/DiaryServicePlugin.{h,cpp}`（`service.diary` 只读状态能力）+ `BuiltinServicePlugins` 7 个服务；`PetWindow::setupDiary/applyDiarySettings/diaryCanTrigger` + `diaryCompleted → askDialogueNow()` |
+| 平台探针 | `src/platform/WindowProbe.{h,cpp}`：空闲时长、前台窗口、记事本查找/置前/WM_CLOSE（`whalepet_platform` 增链 `advapi32`） |
+| 设置 | `diary_enabled`（默认关）/ `diary_emulator_path`（默认空 = 自动查找）；`SettingsDialog`「陪伴表现」组 |
+| 外部工具改造 | `references/Keyboard_Input_emulator` v1.1.0：移除 PyQt6 与依赖、默认回到 tkinter 界面、MIT 许可；新增 `src/host/auto_plan.py` 与 `launch.py --auto-plan/--result/--parent-pid/--dry-run/--self-test` |
+| 测试 | `tests/test_diary.cpp`（目标数 47 → 48），`test_service_plugins` 更新为 7 服务；KIE `tests/test_auto_plan.py`（unittest 70 项） |
+
+### G.3 风险与边界
+
+- 本功能**未**新增外部插件层能力；外部进程插件仍只注册 MCP tool，不能承担本功能（设置/触发/窗口耦合在宿主）。
+- 真实桌面路径（Win11 记事本多标签/单实例、后台进程置前受前台锁限制、SendInput 注入）无法由自动化测试替代，列入人工验收。
+- KIE 工具默认不入 WhalePet 发布包；缺失或不合法路径时服务报错并退避，不消耗当日次数。

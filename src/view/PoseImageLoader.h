@@ -38,7 +38,7 @@ class PoseImageLoader {
 public:
     // 授权的文件后缀（小写、不含点）。
     //
-    // 当前**仅 WebP**：93 张立绘全部为 webp（VP8X），且构建期已强制校验
+    // 当前**仅 WebP**：92 张立绘全部为 webp（VP8X），且构建期已强制校验
     // imageformats/qwebp 插件存在（cmake/QtDependencies.cmake，缺失即 FATAL_ERROR）。
     // 新增格式必须先在此登记，并确认该格式能被 Qt 原生解码 —— 白名单是
     // 「授权」闸门，Qt 能力是「可行性」闸门，两者同时成立才允许加载。

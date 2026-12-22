@@ -87,7 +87,7 @@ bool workStateIsFocus(WorkState state);
 //                     Game(≈日常小剧场)、Afk
 bool workStateIsBusy(WorkState state);
 
-// 工作态对应的立绘 pose：**复用既有 93 张立绘**，不新增美术资源。
+// 工作态对应的立绘 pose：**复用既有 92 张立绘**，不新增美术资源。
 // Unknown 返回 nullptr（调用方应保持当前立绘不变）；
 // Idle 返回默认待机立绘 —— 状态机据此把「在电脑前但未产出」归入静息态，使其可参与节日换装。
 const char *workStatePose(WorkState state);

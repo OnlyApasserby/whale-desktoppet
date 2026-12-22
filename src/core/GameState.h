@@ -47,7 +47,7 @@ enum class GameMood { Unknown = 0, Normal = 1, Danger = 2 };
 const char *gameMoodId(GameMood mood);
 GameMood gameMoodFromId(const std::string &id); // 未识别 → Unknown
 
-// 持续态对应的立绘 pose：复用既有 93 张立绘，不新增美术资源（§2.6「不新增依赖」）。
+// 持续态对应的立绘 pose：复用既有 92 张立绘，不新增美术资源（§2.6「不新增依赖」）。
 // Unknown 返回 nullptr（调用方保持当前立绘不变）。
 const char *gameMoodPose(GameMood mood);
 
@@ -69,6 +69,8 @@ struct GameSample {
     double posY = 0.0;              // 坐标 Y
     std::string mapName;            // 地图 / 场景名（可选）
     int specialScene = 0;           // GameSpecialScene 的整数值（0 无）
+    // EX15：来自中立快照的「文本自述」标记（外部源 true ⇒ 持续态只切立绘）
+    bool ownText = false;
     std::int64_t nowMs = 0;         // 采样时刻（墙钟毫秒）
 
     GameSpecialScene scene() const { return static_cast<GameSpecialScene>(specialScene); }

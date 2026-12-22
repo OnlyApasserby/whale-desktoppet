@@ -9,6 +9,7 @@
 #include <QStyleHints>
 
 #include "common/AppLog.h"
+#include "common/SingleInstanceGuard.h"
 #include "common/StartupTrace.h"
 #include "model/DataPaths.h"
 #include "view/AssetsResource.h"
@@ -81,6 +82,16 @@ int main(int argc, char *argv[])
         }
         whalepet::applog::install(logRoot);
         whalepet::startupMark("logging-ready");
+    }
+
+    // EX13/O3：单实例门（docs/ROADMAP-EX13.md §1.2）。
+    // 位置：日志安装之后（保证留痕可落盘）、创建任何窗口与服务之前。
+    // 多开会同时造成：内存翻倍 / 双托盘图标 / 全局热键后注册者失效 / SQLite 并发写。
+    // 逃生阀 WHALEPET_ALLOW_MULTI=1 供开发期双开与排障；默认启用单实例。
+    whalepet::SingleInstanceGuard instanceGuard;
+    if (!qEnvironmentVariableIsSet("WHALEPET_ALLOW_MULTI") && !instanceGuard.tryAcquire()) {
+        qInfo() << "[SingleInstance] 已有实例在运行，本进程退出。pid:" << instanceGuard.holderPid();
+        return 0;
     }
 
     // 托盘常驻：关闭窗口不应退出进程，退出统一走菜单/托盘。

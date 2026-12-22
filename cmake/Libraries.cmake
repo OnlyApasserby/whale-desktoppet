@@ -58,6 +58,9 @@ qt_add_library(whalepet_core STATIC
     src/core/GameSnapshot.h
     src/core/MiniGameCompanion.h
     src/core/MiniGameCompanion.cpp
+    # EX15：外部游戏桥接的文本通知规则（语气 → 既有立绘白名单 / 文本净化 / 过期判定）—— 零 Qt
+    src/core/GameNoticeRules.h
+    src/core/GameNoticeRules.cpp
     # P8：时段常驻立绘（日间 / 傍晚 / 深夜 + 深夜唤醒窗口）—— 零 Qt 纯逻辑
     src/core/DaySlotRules.h
     # P8：工作立绘池（work-* 轮转 + 编程族 running + 热词 / ACP 联动）
@@ -97,6 +100,9 @@ qt_add_library(whalepet_core STATIC
     # EX11：房间舞台几何（可行走梯形夹取 / 纵深缩放）与逐帧动画帧索引 —— 零 Qt，可脱 UI 单测
     src/core/RoomStage.h
     src/core/SpriteClip.h
+    # 鲸鱼娘的日记本：输入剧本模型 / 最终正文推算 / 每日空闲触发规则（零 Qt 纯逻辑）
+    src/core/DiaryScript.h
+    src/core/DiaryScript.cpp
 )
 target_include_directories(whalepet_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 
@@ -146,6 +152,9 @@ qt_add_library(whalepet_platform STATIC
     src/platform/EmptyDesktopObserver.cpp
     src/platform/Win32TextUtil.h
     src/platform/Win32TextUtil.cpp
+    # 鲸鱼娘的日记本：用户空闲 / 前台窗口 / 记事本查找与关闭探针
+    src/platform/WindowProbe.h
+    src/platform/WindowProbe.cpp
 )
 target_include_directories(whalepet_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src")
 target_link_libraries(whalepet_platform PUBLIC Qt6::Core whalepet_core)
@@ -161,7 +170,7 @@ if(WIN32)
         src/platform/Win32ScreenColorPicker.h
         src/platform/Win32ScreenColorPicker.cpp
     )
-    target_link_libraries(whalepet_platform PUBLIC user32)
+    target_link_libraries(whalepet_platform PUBLIC user32 advapi32)
     # P11：BitBlt / CreateDCW / GetDIBits 在 gdi32；MagInitialize / MagSetWindowSource 等在
     # magnification —— 两者都是 Windows SDK 随附的系统库（**非第三方依赖**）；
     # 该口径已由用户在 2026-10-11 明确同意，见 docs/DRAWING.md §5.1。
@@ -265,9 +274,22 @@ qt_add_library(whalepet_view STATIC
     # EX12：运行日志落盘 + 级别开关（qInstallMessageHandler；仅本地文件，零第三方依赖）
     src/common/AppLog.h
     src/common/AppLog.cpp
+    # EX13/O3：单实例门（QLockFile；失败一律降级放行，见 ROADMAP-EX13 §1.2）
+    src/common/SingleInstanceGuard.h
+    src/common/SingleInstanceGuard.cpp
     # EX10：语料库加载器（内置 JSON + 外部目录；设置页「语料库」页共用）
     src/viewmodel/CorpusLoader.h
     src/viewmodel/CorpusLoader.cpp
+    # EX14：语音播报（离线扩展包）—— 键计算 / 播报规则 / 包索引 / 播放服务
+    src/viewmodel/AudioKey.h
+    src/viewmodel/AudioKey.cpp
+    src/viewmodel/AudioRules.h
+    src/viewmodel/AudioRules.cpp
+    src/viewmodel/IVoiceSink.h
+    src/viewmodel/VoicePackLoader.h
+    src/viewmodel/VoicePackLoader.cpp
+    src/view/AudioService.h
+    src/view/AudioService.cpp
     src/view/AssetsResource.h
     src/view/AssetsResource.cpp
     src/view/PoseImageLoader.h
@@ -397,11 +419,21 @@ qt_add_library(whalepet_view STATIC
     # EX4：陪玩侧「通用聚合」数据源（遍历小游戏自描述源，与具体玩法无关）
     src/viewmodel/MiniGameCompanionSource.h
     src/viewmodel/MiniGameCompanionSource.cpp
+    # EX15：受限外部游戏陪玩（自研游戏文件快照 + 有序复合数据源）
+    src/viewmodel/ExternalGameCompanionSource.h
+    src/viewmodel/ExternalGameCompanionSource.cpp
+    src/viewmodel/CompositeCompanionSource.h
+    src/viewmodel/CompositeCompanionSource.cpp
     # P8：预设对话编排（问题池刷新 / 三选一回答 / 独立立绘池）与彩云天气接入
     src/viewmodel/DialogueService.h
     src/viewmodel/DialogueService.cpp
     src/viewmodel/WeatherService.h
     src/viewmodel/WeatherService.cpp
+    # 鲸鱼娘的日记本：日记语料加载 + 每日一次 / 空闲 100s 调度 + 记事本/外部输入工具编排
+    src/viewmodel/DiaryCorpus.h
+    src/viewmodel/DiaryCorpus.cpp
+    src/viewmodel/DiaryService.h
+    src/viewmodel/DiaryService.cpp
     # P10：工作台会话（预制 Python 功能块 → 到时 / 手动产出脚本；会话内至多一次插俏皮话）
     src/viewmodel/WorkService.h
     src/viewmodel/WorkService.cpp
@@ -424,6 +456,8 @@ qt_add_library(whalepet_view STATIC
     src/viewmodel/builtin/RecycleBinServicePlugin.cpp
     src/viewmodel/builtin/FlickerServicePlugin.h
     src/viewmodel/builtin/FlickerServicePlugin.cpp
+    src/viewmodel/builtin/DiaryServicePlugin.h
+    src/viewmodel/builtin/DiaryServicePlugin.cpp
     assets/assets.qrc
     resources/qt-ui/qt-ui.qrc
 )
@@ -434,7 +468,7 @@ target_include_directories(whalepet_view PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/src
 # P7：platform（感知）/ plugin（能力总线）/ contextapi（对外接口）同样 PUBLIC ——
 #     测试目标需要直接构造这些类型的对象。
 target_link_libraries(whalepet_view
-    PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets whalepet_core whalepet_model
+    PUBLIC Qt6::Core Qt6::Gui Qt6::Widgets Qt6::Multimedia whalepet_core whalepet_model
            whalepet_platform whalepet_plugin whalepet_contextapi
 )
 # GlobalHotkey 用 RegisterHotKey / UnregisterHotKey（P6），需显式链接 user32

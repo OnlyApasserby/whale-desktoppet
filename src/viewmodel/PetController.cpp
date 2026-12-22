@@ -2,6 +2,7 @@
 
 #include "common/PetVisuals.h"
 #include "core/ChatRules.h"
+#include "core/GameNoticeRules.h"
 #include "core/IdleRules.h"
 #include "viewmodel/ChatService.h"
 #include "viewmodel/DialogueService.h"
@@ -62,6 +63,31 @@ qint64 PetController::nowMs() const
     // 内容层（成就 / 任务 / 签到 / 成长日记）需要真实 Unix 时间戳落库，
     // 统一以系统墙钟为基准；状态机内部只使用时间差，兼容该基准。
     return QDateTime::currentMSecsSinceEpoch();
+}
+
+void PetController::setVoiceSink(viewmodel::IVoiceSink *sink)
+{
+    if (m_presenter != nullptr) {
+        m_presenter->setVoiceSink(sink);
+    }
+}
+
+void PetController::setVoicePack(viewmodel::VoicePackLoader *pack)
+{
+    if (m_presenter != nullptr) {
+        m_presenter->setVoicePack(pack);
+    }
+}
+
+void PetController::setVoiceSettings(bool enabled, int volume, int clickDebounceMs, bool nightQuiet)
+{
+    if (m_presenter == nullptr) {
+        return;
+    }
+    m_presenter->setVoiceEnabled(enabled);
+    m_presenter->setVoiceVolume(volume);
+    m_presenter->setVoiceClickDebounceMs(clickDebounceMs);
+    m_presenter->setVoiceNightQuiet(nightQuiet);
 }
 
 void PetController::setGrowthService(viewmodel::GrowthService *growth)
@@ -405,6 +431,12 @@ void PetController::presentGame(const QString &pose, const QString &sceneKey, in
     m_presenter->present(result);
 }
 
+void PetController::presentCelebration(const QString &pose, const QString &sceneKey, int ttlMs)
+{
+    // 只入队、不改当前姿态：由状态机在「停手满 kCelebrationIdleMs」后于 Tick 中兑现
+    m_sm.deferCelebration(pose.toStdString(), sceneKey.toStdString(), core::Fx::None, ttlMs, true);
+}
+
 void PetController::handleKeywordHit(const QString &keyword)
 {
     const std::string id = keyword.toStdString();
@@ -490,7 +522,8 @@ void PetController::presentRecycleBinReminder(int itemCount)
 }
 
 void PetController::handleGameState(const core::GameCompanionSample &stable,
-                                    const core::GameMilestoneSet &milestones, int specialScene)
+                                    const core::GameMilestoneSet &milestones, int specialScene,
+                                    bool ownText)
 {
     // EX1.4：与 handleWorkState 同构的「不变则不动」语义——采样为 200ms 高频档，
     // 若每轮都推立绘会与一次性表现/拖拽打架，故仅在**持续态或特殊场景变化**、
@@ -501,7 +534,24 @@ void PetController::handleGameState(const core::GameCompanionSample &stable,
         return;
     }
     m_presenter->present(m_sm.handle(core::Event::gameStateChanged(
-        static_cast<int>(stable.mood), specialScene, milestones, nowMs())));
+        static_cast<int>(stable.mood), specialScene, milestones, nowMs(), ownText)));
+}
+
+void PetController::presentGameNotice(const QString &tone, const QString &text, int ttlMs)
+{
+    if (text.isEmpty()) {
+        return;
+    }
+    // 面板打开 / 静默陪伴：不打断、不排队（下一次轮询会带来新通知）。
+    if (m_sm.suppressed() || m_sm.gameCompanionSilent()) {
+        return;
+    }
+    const char *pose = core::gameNoticePose(tone.toStdString());
+    const core::PoseResult result =
+        m_sm.speak(pose, "__notice", ttlMs,
+                   core::Event::simple(core::EventType::Tick, nowMs()), false,
+                   text.toStdString());
+    m_presenter->present(result);
 }
 
 } // namespace whalepet

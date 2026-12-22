@@ -9,19 +9,7 @@
       "status": "active",
       "preload": "core",
       "refs": [
-        "src/core/DesktopEdge.h",
         "src/core/DialoguePoseRules.h"
-      ],
-      "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
-    },
-    {
-      "key": "home-bottom",
-      "file": "dsh-whale-peek-bottom",
-      "category": "peek",
-      "status": "active",
-      "preload": "core",
-      "refs": [
-        "src/core/DesktopEdge.h"
       ],
       "note": "bootstrap 自仓库现状（category 由 key 前缀派生；preload 取自 PoseLibrary 档位）"
     },

@@ -78,7 +78,7 @@ GameMood gameMoodFromId(const std::string &id)
 
 const char *gameMoodPose(GameMood mood)
 {
-    // 全部复用既有 93 张立绘（assets/poses/*.webp，见 core/PoseNames.h）
+    // 全部复用既有 92 张立绘（assets/poses/*.webp，见 core/PoseNames.h）
     switch (mood) {
     case GameMood::Unknown:
         return nullptr; // 无数据：不改变立绘

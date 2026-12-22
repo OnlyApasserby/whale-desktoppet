@@ -1,0 +1,46 @@
+{
+  "schema": 1,
+  "source": "vstock",
+  "ts": 1791380411550,
+  "heartbeat": true,
+  "state": {
+    "sessionId": "fixture-session-0001",
+    "running": true,
+    "finished": false,
+    "won": false,
+    "ownText": true,
+    "level": 2,
+    "progressDone": 12,
+    "progressTotal": 30,
+    "score": 1032,
+    "danger": false,
+    "detail": {
+      "mode": "SHORT_30D",
+      "speed": 6,
+      "paused": false,
+      "equityCents": 10423000,
+      "marginLevelPpm": 2450000,
+      "grade": "B"
+    }
+  },
+  "notices": [
+    {
+      "seq": 41,
+      "id": "trade-41",
+      "kind": "trade.filled",
+      "tone": "tease",
+      "text": "成交了。手续费已经先行一步，替您把利润送走了。",
+      "at": 1791380409000,
+      "ttlMs": 120000
+    },
+    {
+      "seq": 42,
+      "id": "margin-42",
+      "kind": "margin.warn",
+      "tone": "danger",
+      "text": "风险度掉到 98% 了。救生圈我放在桌边了，您自便。",
+      "at": 1791380410000,
+      "ttlMs": 120000
+    }
+  ]
+}

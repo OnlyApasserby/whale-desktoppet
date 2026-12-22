@@ -271,7 +271,7 @@ bool workStateIsBusy(WorkState state)
 
 const char *workStatePose(WorkState state)
 {
-    // 全部复用既有 93 张立绘（docs/STATE-MACHINE.md §1 的 pose 名）
+    // 全部复用既有 92 张立绘（docs/STATE-MACHINE.md §1 的 pose 名）
     switch (state) {
     case WorkState::Unknown:
         return nullptr; // 不改变立绘

@@ -80,6 +80,9 @@ const char *const kKeyWorkDurationMin = "work_duration_min";
 const char *const kKeyRecycleBinReminderEnabled = "recycle_bin_reminder_enabled";
 // EX6：随机闪现
 const char *const kKeyFlickerEnabled = "flicker_enabled";
+// 鲸鱼娘的日记本：开关 + 外部输入工具路径
+const char *const kKeyDiaryEnabled = "diary_enabled";
+const char *const kKeyDiaryEmulatorPath = "diary_emulator_path";
 // EX8 工作台「学习」栏：已导入的学习条目（JSON 数组文本，见 docs/STUDY.md §5）
 const char *const kKeyStudyImported = "study_imported";
 // EX9 界面与交互：贴边阈值 / 打字速度 / 气泡停留（docs/PRESENTATION.md、SETTINGS.md）
@@ -91,6 +94,16 @@ const char *const kKeyCorpusExternalEnabled = "corpus_external_enabled";
 const char *const kKeyCorpusDir = "corpus_dir";
 // EX12：运行日志级别（debug / info / warning / error；docs/PERFORMANCE.md M9 同期落地）
 const char *const kKeyLogLevel = "log_level";
+// EX14：语音播报（离线扩展包；docs/VOICE.md §5）
+const char *const kKeyVoiceEnabled = "voice_enabled";
+const char *const kKeyVoiceVolume = "voice_volume";
+const char *const kKeyVoicePackDir = "voice_pack_dir";
+const char *const kKeyVoiceClickDebounceMs = "voice_click_debounce_ms";
+// EX15：受限外部游戏陪玩（自研游戏文件快照；docs/EXTERNAL-BRIDGE.md）
+const char *const kKeyExternalCompanionEnabled = "external_companion_enabled";
+const char *const kKeyExternalCompanionPath = "external_companion_path";
+const char *const kKeyExternalCompanionPollSeconds = "external_companion_poll_seconds";
+const char *const kKeyExternalCompanionShowNotices = "external_companion_show_notices";
 
 } // namespace
 
@@ -163,6 +176,9 @@ bool SettingsRepo::load(SettingsData &out) const
         ext.value(QLatin1String(kKeyRecycleBinReminderEnabled)).toBool(true);
     // EX6：随机闪现（缺省即默认：关）
     s.flickerEnabled = ext.value(QLatin1String(kKeyFlickerEnabled)).toBool(false);
+    // 鲸鱼娘的日记本（缺省即默认：关 / 空路径 = 自动查找）
+    s.diaryEnabled = ext.value(QLatin1String(kKeyDiaryEnabled)).toBool(false);
+    s.diaryEmulatorPath = ext.value(QLatin1String(kKeyDiaryEmulatorPath)).toString();
     // EX8 学习页（缺省即默认：空清单；非法 / 空文本由 StudyService 自行容错）
     s.studyImported = ext.value(QLatin1String(kKeyStudyImported)).toString();
     // EX9 交互手感（缺省即默认；越界值在应用侧被夹取 / 忽略）
@@ -174,6 +190,19 @@ bool SettingsRepo::load(SettingsData &out) const
     s.corpusDir = ext.value(QLatin1String(kKeyCorpusDir)).toString();
     // EX12：日志级别（缺省即默认 info；非法值由 applog::levelFromKey 回落）
     s.logLevel = ext.value(QLatin1String(kKeyLogLevel)).toString(QStringLiteral("info"));
+    // EX14：语音播报（缺省即默认：关 / 70 / 空目录 / 500ms 去抖）
+    s.voiceEnabled = ext.value(QLatin1String(kKeyVoiceEnabled)).toBool(false);
+    s.voiceVolume = ext.value(QLatin1String(kKeyVoiceVolume)).toInt(70);
+    s.voicePackDir = ext.value(QLatin1String(kKeyVoicePackDir)).toString();
+    s.voiceClickDebounceMs = ext.value(QLatin1String(kKeyVoiceClickDebounceMs)).toInt(500);
+    // EX15：受限外部游戏陪玩（缺省即默认：关 / 空路径 / 30s / 显示通知）
+    s.externalCompanionEnabled =
+        ext.value(QLatin1String(kKeyExternalCompanionEnabled)).toBool(false);
+    s.externalCompanionPath = ext.value(QLatin1String(kKeyExternalCompanionPath)).toString();
+    s.externalCompanionPollSeconds =
+        ext.value(QLatin1String(kKeyExternalCompanionPollSeconds)).toInt(30);
+    s.externalCompanionShowNotices =
+        ext.value(QLatin1String(kKeyExternalCompanionShowNotices)).toBool(true);
 
     out = s;
     return true;
@@ -218,6 +247,8 @@ bool SettingsRepo::save(const SettingsData &in)
     ext.insert(QLatin1String(kKeyWorkDurationMin), in.workDurationMin);
     ext.insert(QLatin1String(kKeyRecycleBinReminderEnabled), in.recycleBinReminderEnabled);
     ext.insert(QLatin1String(kKeyFlickerEnabled), in.flickerEnabled);
+    ext.insert(QLatin1String(kKeyDiaryEnabled), in.diaryEnabled);
+    ext.insert(QLatin1String(kKeyDiaryEmulatorPath), in.diaryEmulatorPath);
     ext.insert(QLatin1String(kKeyStudyImported), in.studyImported);
     ext.insert(QLatin1String(kKeyEdgeSnapPx), in.edgeSnapPx);
     ext.insert(QLatin1String(kKeyBubbleStreamMs), in.bubbleStreamMs);
@@ -225,6 +256,14 @@ bool SettingsRepo::save(const SettingsData &in)
     ext.insert(QLatin1String(kKeyCorpusExternalEnabled), in.corpusExternalEnabled);
     ext.insert(QLatin1String(kKeyCorpusDir), in.corpusDir);
     ext.insert(QLatin1String(kKeyLogLevel), in.logLevel);
+    ext.insert(QLatin1String(kKeyVoiceEnabled), in.voiceEnabled);
+    ext.insert(QLatin1String(kKeyVoiceVolume), in.voiceVolume);
+    ext.insert(QLatin1String(kKeyVoicePackDir), in.voicePackDir);
+    ext.insert(QLatin1String(kKeyVoiceClickDebounceMs), in.voiceClickDebounceMs);
+    ext.insert(QLatin1String(kKeyExternalCompanionEnabled), in.externalCompanionEnabled);
+    ext.insert(QLatin1String(kKeyExternalCompanionPath), in.externalCompanionPath);
+    ext.insert(QLatin1String(kKeyExternalCompanionPollSeconds), in.externalCompanionPollSeconds);
+    ext.insert(QLatin1String(kKeyExternalCompanionShowNotices), in.externalCompanionShowNotices);
     const QString extText = QString::fromUtf8(QJsonDocument(ext).toJson(QJsonDocument::Compact));
 
     QSqlQuery q(m_db->db());

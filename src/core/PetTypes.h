@@ -28,6 +28,10 @@ struct PoseResult {
     // 约定：只在真正产生新特效 / 新台词时自增；同一结果重放时保持不变；0 表示「无」。
     std::uint32_t fxSerial = 0;
     std::uint32_t lineSerial = 0;
+
+    // EX15：外部文本直出通道（非空 ⇒ Presenter 直接使用该文本，跳过 LineTable::pick）。
+    // 默认空，既有表现链路（小游戏 / 对话 / 关键词）行为不变。
+    std::string lineText;
 };
 
 enum class EventType {
@@ -76,6 +80,8 @@ struct Event {
     int gameMood = -1;
     int gameSpecialScene = 0;  // GameStateChanged：GameSpecialScene 整数值（0 = 无 → 正常陪伴）
     GameMilestoneSet gameMilestones; // GameStateChanged：本轮里程碑（默认全 false）
+    // EX15：外部源自述文本（true ⇒ 游戏通道只切立绘，不播 game.* 场景台词）
+    bool gameOwnText = false;
     std::int64_t nowMs = 0;    // 事件时间戳（毫秒，单调递增）
 
     static Event tick(std::int64_t now) { Event e; e.type = EventType::Tick; e.nowMs = now; return e; }
@@ -99,11 +105,13 @@ struct Event {
         return e;
     }
     // 含里程碑的重载（高置信度事件才允许主动播报，见 docs/ROADMAP-ex1.md §2.5）
+    // EX15：ownText 为 true 时只切立绘、不播 game.* 台词（文本由外部通知提供）。
     static Event gameStateChanged(int mood, int specialScene, const GameMilestoneSet &milestones,
-                                  std::int64_t now)
+                                  std::int64_t now, bool ownText = false)
     {
         Event e = gameStateChanged(mood, specialScene, now);
         e.gameMilestones = milestones;
+        e.gameOwnText = ownText;
         return e;
     }
 };
@@ -117,6 +125,10 @@ inline constexpr double kTeaseChance = 0.006;        // 每 tick 触发逗弄概
 inline constexpr std::int64_t kTickMs = 200;         // 待机 tick
 inline constexpr int kNightStartHour = 23;           // 23:00–05:59 静默
 inline constexpr int kNightEndHour = 6;
+// 2026-11-14：庆祝类表现（成就 / 任务完成 / 升级 / 全成就）的延迟门槛。
+// 这三类事件通常由同一次用户交互派生（摸头解锁成就、交任务顺手升级），
+// 与交互姿态写在同一同步栈里；等到「停手满 3s」再播，避免覆盖交互反馈。
+inline constexpr std::int64_t kCelebrationIdleMs = 3000;
 inline constexpr std::int64_t kWaitingMs = 15000;    // 15s 无输入 → waiting
 inline constexpr std::int64_t kThinkingMs = 60000;   // 60s 无输入 → thinking
 

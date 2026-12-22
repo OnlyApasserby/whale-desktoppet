@@ -1,6 +1,7 @@
 #include "viewmodel/builtin/BuiltinServicePlugins.h"
 
 #include "viewmodel/builtin/DialogueServicePlugin.h"
+#include "viewmodel/builtin/DiaryServicePlugin.h"
 #include "viewmodel/builtin/FlickerServicePlugin.h"
 #include "viewmodel/builtin/GrowthServicePlugin.h"
 #include "viewmodel/builtin/RecycleBinServicePlugin.h"
@@ -25,6 +26,8 @@ const char *const kWorkId = "service.work";
 const char *const kRecycleBinId = "service.recycleBin";
 // EX6：随机闪现
 const char *const kFlickerId = "service.flicker";
+// 鲸鱼娘的日记本
+const char *const kDiaryId = "service.diary";
 
 } // namespace
 
@@ -59,9 +62,13 @@ int registerBuiltinServicePlugins(plugin::PluginRegistry &registry, QObject *hos
     if (registry.add(std::make_unique<FlickerServicePlugin>(host, &hooks, handles))) {
         ++registered;
     }
+    // 鲸鱼娘的日记本（每日一次 / 空闲 100s；记事本 + 外部输入工具）
+    if (registry.add(std::make_unique<DiaryServicePlugin>(host, &hooks, handles))) {
+        ++registered;
+    }
 
-    if (registered != 6) {
-        qWarning() << "[BuiltinServicePlugins] 宿主服务插件注册数异常:" << registered << "/ 6";
+    if (registered != 7) {
+        qWarning() << "[BuiltinServicePlugins] 宿主服务插件注册数异常:" << registered << "/ 7";
     }
     return registered;
 }
@@ -70,7 +77,8 @@ QStringList builtinServiceCapabilityIds()
 {
     return { QString::fromLatin1(kGrowthId), QString::fromLatin1(kStomachId),
              QString::fromLatin1(kDialogueId), QString::fromLatin1(kWorkId),
-             QString::fromLatin1(kRecycleBinId), QString::fromLatin1(kFlickerId) };
+             QString::fromLatin1(kRecycleBinId), QString::fromLatin1(kFlickerId),
+             QString::fromLatin1(kDiaryId) };
 }
 
 } // namespace whalepet

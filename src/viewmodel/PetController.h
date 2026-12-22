@@ -23,6 +23,8 @@ namespace viewmodel {
 class ChatService;
 class DialogueService;
 class GrowthService;
+class IVoiceSink;
+class VoicePackLoader;
 class WeatherService;
 } // namespace viewmodel
 
@@ -39,6 +41,12 @@ public:
     // 升级/羁绊提升回灌为 core::EventType::LevelUp 驱动庆祝姿态。
     // 允许为空（P1/P2 的既有测试即不注入），此时行为与 P2 完全一致。
     void setGrowthService(viewmodel::GrowthService *growth);
+
+    // EX14 语音播报：由组合根注入（Presenter 内部完成查表 + 点击去抖，见 docs/VOICE.md §4.5）。
+    // 三者都可为空 / 关闭，此时行为与 EX13 完全一致（零开销）。
+    void setVoiceSink(viewmodel::IVoiceSink *sink);
+    void setVoicePack(viewmodel::VoicePackLoader *pack);
+    void setVoiceSettings(bool enabled, int volume, int clickDebounceMs, bool nightQuiet);
 
     // 启动/停止定时驱动（tick + 系统时钟）
     void start();
@@ -79,6 +87,10 @@ public:
     // 游戏是用户主动行为 → proactive=false，不受深夜静默与主动台词节流限制；
     // sceneKey 为空时只切立绘、不播台词（保留参考项目「进行游戏时立绘变化」的表现）。
     void presentGame(const QString &pose, const QString &sceneKey, int ttlMs = 0);
+    // 庆祝类表现（成就 / 全成就 / 任务完成 / 升级）的**延迟通道**：
+    // 与 presentGame 的差别是**不立即上屏**——交给状态机排队，等到「停手满 3s
+    // 且无一次性姿态」再播，避免覆盖同一次交互刚写入的反馈姿态（2026-11-14）。
+    void presentCelebration(const QString &pose, const QString &sceneKey, int ttlMs = 0);
     // 关键词 id（如 "omg"）→ 表情立绘 + 梗台词；无立绘/无台词的 id 优雅跳过
     void handleKeywordHit(const QString &keyword);
     // 外部文本（剪贴板）→ 关键词感知；keyword_aware 关闭时不做任何事
@@ -117,8 +129,13 @@ public:
     //   - 持续态/特殊场景未变且无里程碑 → 直接返回（200ms 高频档天然去抖，不打断当前表现）；
     //   - 变化 → 经状态机 GameStateChanged 按**最低让位优先级**切换立绘；
     //   - 仅里程碑（高置信度）才主动播报，且特殊场景下「静默陪伴」（见 PetStateMachine）。
+    //   - EX15：ownText = true 时只切立绘、不播 game.* 台词（文本由外部通知提供）。
     void handleGameState(const core::GameCompanionSample &stable,
-                         const core::GameMilestoneSet &milestones, int specialScene);
+                         const core::GameMilestoneSet &milestones, int specialScene,
+                         bool ownText = false);
+    // EX15：外部源的一次性文本通知（语气 → 白名单立绘 + 直出文本）。
+    // 面板打开 / 静默陪伴期间直接丢弃（不排队，避免过后补播旧吐槽）。
+    void presentGameNotice(const QString &tone, const QString &text, int ttlMs);
     core::GameMood gameMood() const { return m_sm.gameMood(); }
     int gameSpecialScene() const { return m_sm.gameSpecialScene(); }
     bool gameCompanionSilent() const { return m_sm.gameCompanionSilent(); }

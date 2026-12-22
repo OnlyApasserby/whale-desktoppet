@@ -6,7 +6,7 @@ namespace whalepet::core {
 
 namespace {
 
-// 13 张 work-* 立绘：全部来自既有 93 张资产（assets/poses/），无新增美术资源。
+// 13 张 work-* 立绘：全部来自既有 92 张资产（assets/poses/），无新增美术资源。
 // 顺序即轮转顺序；语义分组见 docs/POSE-ASSETS.md §3.2。
 const char *const kWorkPoses[] = {
     "work-ram",       // 肝代码

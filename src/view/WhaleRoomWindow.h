@@ -16,6 +16,7 @@
 #include "core/RoomStage.h"
 
 #include <QDialog>
+#include <QElapsedTimer>
 #include <QPixmap>
 #include <QPointF>
 #include <QString>
@@ -48,6 +49,23 @@ public:
     // 当前显示的帧（诊断 / 单测用）
     int currentFrameColumn() const;
 
+    // ---- EX13/O4：图集空闲释放（docs/ROADMAP-EX13.md §1.3）----
+    // 关闭只是隐藏（WA_DeleteOnClose=false，生命周期由插件持有），因此图集若不显式释放
+    // 会一直常驻（1536×2288 RGBA ≈14 MiB）——这是空载内存基线最容易被打破的场景。
+    // 策略：隐藏后由**单次**定时器周期性检查，累计不可见达阈值且仍不可见才释放；
+    //       释放只针对图集，背景（已缩放到 960×502）保留。
+    static constexpr qint64 kIdleReleaseAfterMs = 5LL * 60 * 1000; // 不可见累计阈值
+    static constexpr int kIdleCheckMs = 10 * 1000;                // 检查节拍（单次定时器，非活跃期不唤醒）
+
+    bool sheetLoaded() const { return !m_sheet.isNull(); }
+    // 当前常驻位图估算（ARGB32 理论下限，字节）
+    qint64 approxResidentBytes() const;
+    // 阈值可注入：单测缩短到毫秒级，正常运行走默认 5 分钟
+    void setIdleReleaseAfterMs(qint64 ms);
+    qint64 idleReleaseAfterMs() const { return m_idleReleaseAfterMs; }
+    // 立即执行一次判定（单测用；正常路径由 m_idleReleaseTimer 驱动）
+    void runIdleReleaseCheckNow();
+
 protected:
     void paintEvent(QPaintEvent *event) override;
     void mousePressEvent(QMouseEvent *event) override;
@@ -58,7 +76,10 @@ protected:
 
 private:
     void loadResources();
+    void loadSpritesheet();
     void advance(int elapsedMs);
+    void onIdleReleaseTick();
+    void releaseSpritesheet();
 
     core::RoomStageConfig m_stage;
     QPixmap m_background;   // 已缩放到窗口尺寸
@@ -73,6 +94,10 @@ private:
 
     QTimer *m_timer = nullptr;
     long long m_elapsedMs = 0;
+
+    QTimer *m_idleReleaseTimer = nullptr; // EX13/O4：隐藏后的单次检查定时器（不可见期之外不运行）
+    QElapsedTimer m_hiddenClock;          // 单调钟：累计不可见时长
+    qint64 m_idleReleaseAfterMs = kIdleReleaseAfterMs;
 };
 
 } // namespace whalepet

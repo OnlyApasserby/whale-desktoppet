@@ -9,7 +9,7 @@
 //   * 旧实现把同一段初始化在 `PoseView.cpp` 与 `main.cpp` 各写了一份 static 函数；
 //   * 而 `PoseLibrary::loadOne()` **自身不做初始化**，只是恰好依赖
 //     `main.cpp` 在构造 `PetWindow` 前抢先初始化过。一旦有入口先调
-//     `startPreload()` 而没碰 `PoseView`，93 张会全部静默加载失败
+//     `startPreload()` 而没碰 `PoseView`，92 张会全部静默加载失败
 //     （只留 93 条 qWarning），且单元测试也无法独立驱动 PoseLibrary。
 //
 // `Q_INIT_RESOURCE` 宏**不能出现在任何命名空间内**（包括匿名命名空间），

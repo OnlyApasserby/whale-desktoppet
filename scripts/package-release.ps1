@@ -49,7 +49,7 @@
     # build\Release\ next to their PDBs, and this script purges the debug
     # symbols while staging the portable folder.
     powershell -ExecutionPolicy Bypass -File scripts\package-release.ps1 `
-        -AppName WhalePet -Version 0.3.0
+        -AppName WhalePet -Version 0.4.1
 #>
 [CmdletBinding()]
 param(
@@ -294,6 +294,23 @@ foreach ($ship in $ShipFiles) {
     Copy-Item -LiteralPath $src -Destination $portable -Force
     Write-Step ('shipped: ' + (Split-Path -Leaf $src))
 }
+
+# ------------------------------ 4.5 voice assets guard (local asset policy)
+# Voice pack is a LOCAL/independent asset: it must never enter the main package.
+$voiceHits = New-Object System.Collections.Generic.List[string]
+$audioPattern = '^\.(mp3|wav|ogg|opus|flac|m4a|aac)$'
+Get-ChildItem -LiteralPath $portable -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object {
+    if (($_.Extension -match $audioPattern) -or ($_.Name -eq 'manifest.json') -or ($_.Name -match 'voice-zh')) {
+        $voiceHits.Add($_.FullName) | Out-Null
+    }
+}
+Get-ChildItem -LiteralPath $portable -Recurse -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.Name -match 'voice-zh') { $voiceHits.Add($_.FullName + '\') | Out-Null }
+}
+if ($voiceHits.Count -gt 0) {
+    throw ('Refused: portable staging contains voice assets (keep voice pack as a local/independent asset): ' + (($voiceHits | Select-Object -First 5) -join '; '))
+}
+Write-Step 'voice asset guard: portable staging contains no audio/voice assets'
 
 # ------------------------------------------------------------------ 5. zip it
 $zipResult = 'skipped'

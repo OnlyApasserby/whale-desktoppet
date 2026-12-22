@@ -106,6 +106,34 @@ QWidget *SettingsDialog::buildAppearanceTab()
     addToggle(QStringLiteral("拖拽惯性"), m_dragInertia);
     addToggle(QStringLiteral("回收站清理提醒（sweep）"), m_recycleBinReminder);
     addToggle(QStringLiteral("随机闪现（每 2–8 分钟换一次位置）"), m_flickerEnabled);
+    addToggle(QStringLiteral("鲸鱼娘的日记本（每日空闲 100 秒后写一次）"), m_diaryEnabled);
+    if (m_diaryEnabled != nullptr) {
+        m_diaryEnabled->setToolTip(
+            QStringLiteral("开启后每天最多触发一次：空闲 100 秒时打开记事本，由外部 KeyboardInputEmulator 输入日记，完成后落盘到 <数据目录>/diary/"));
+    }
+
+    auto *diaryRow = new QWidget(box);
+    auto *diaryRowLayout = new QHBoxLayout(diaryRow);
+    diaryRowLayout->setContentsMargins(0, 0, 0, 0);
+    diaryRowLayout->setSpacing(6);
+    m_diaryEmulatorPath = new QLineEdit(diaryRow);
+    m_diaryEmulatorPath->setPlaceholderText(
+        QStringLiteral("KeyboardInputEmulator.exe 或 launch.py（留空 = 自动查找 tools/）"));
+    connect(m_diaryEmulatorPath, &QLineEdit::editingFinished, this, [this]() { persist(); });
+    diaryRowLayout->addWidget(m_diaryEmulatorPath);
+    auto *diaryBrowse = new QPushButton(QStringLiteral("浏览…"), diaryRow);
+    connect(diaryBrowse, &QPushButton::clicked, this, [this] {
+        const QString file = QFileDialog::getOpenFileName(
+            this, QStringLiteral("选择 KeyboardInputEmulator"),
+            m_diaryEmulatorPath->text(),
+            QStringLiteral("可执行程序或启动脚本 (*.exe *.py *.cmd *.bat);;所有文件 (*)"));
+        if (!file.isEmpty()) {
+            m_diaryEmulatorPath->setText(file);
+            persist();
+        }
+    });
+    diaryRowLayout->addWidget(diaryBrowse);
+    form->addRow(QStringLiteral("外部输入工具"), diaryRow);
 
     m_poseSize = new QSpinBox(box);
     m_poseSize->setRange(PoseView::kMinDisplaySize, PoseView::kMaxDisplaySize);
@@ -222,6 +250,116 @@ QWidget *SettingsDialog::buildContentTab()
     workForm->addRow(QStringLiteral("工作时长"), m_workDuration);
 
     outer->addWidget(workBox);
+
+    // ---- EX14：语音播报（离线扩展包；docs/VOICE.md §5）----
+    auto *voiceBox = new QGroupBox(QStringLiteral("语音"), page);
+    auto *voiceForm = new QFormLayout(voiceBox);
+
+    m_voiceEnabled = new QCheckBox(QStringLiteral("启用语音播报（需先指定语音包目录）"), voiceBox);
+    connect(m_voiceEnabled, &QCheckBox::toggled, this, [this](bool) {
+        persist();
+        emit voiceReloadRequested();
+    });
+    voiceForm->addRow(m_voiceEnabled);
+
+    auto *voiceDirRow = new QWidget(voiceBox);
+    auto *voiceDirLayout = new QHBoxLayout(voiceDirRow);
+    voiceDirLayout->setContentsMargins(0, 0, 0, 0);
+    voiceDirLayout->setSpacing(6);
+    m_voicePackDir = new QLineEdit(voiceDirRow);
+    m_voicePackDir->setPlaceholderText(QStringLiteral("含 manifest.json 的语音包目录"));
+    connect(m_voicePackDir, &QLineEdit::editingFinished, this, [this] {
+        persist();
+        emit voiceReloadRequested();
+    });
+    voiceDirLayout->addWidget(m_voicePackDir);
+    auto *voiceBrowse = new QPushButton(QStringLiteral("浏览…"), voiceDirRow);
+    connect(voiceBrowse, &QPushButton::clicked, this, [this] {
+        const QString dir = QFileDialog::getExistingDirectory(
+            this, QStringLiteral("选择语音包目录"), m_voicePackDir->text());
+        if (!dir.isEmpty()) {
+            m_voicePackDir->setText(dir);
+            persist();
+            emit voiceReloadRequested();
+        }
+    });
+    voiceDirLayout->addWidget(voiceBrowse);
+    voiceForm->addRow(QStringLiteral("语音包"), voiceDirRow);
+
+    m_voiceVolume = new QSpinBox(voiceBox);
+    m_voiceVolume->setRange(0, 100);
+    m_voiceVolume->setSingleStep(5);
+    m_voiceVolume->setSuffix(QStringLiteral(" %"));
+    connect(m_voiceVolume, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    voiceForm->addRow(QStringLiteral("音量"), m_voiceVolume);
+
+    m_voiceClickDebounceMs = new QSpinBox(voiceBox);
+    m_voiceClickDebounceMs->setRange(0, 2000);
+    m_voiceClickDebounceMs->setSingleStep(50);
+    m_voiceClickDebounceMs->setSuffix(QStringLiteral(" ms"));
+    m_voiceClickDebounceMs->setToolTip(
+        QStringLiteral("连点间隔小于该值时只播报最后一条；0 = 关闭去抖（每条都播）"));
+    connect(m_voiceClickDebounceMs, &QSpinBox::valueChanged, this, [this](int) { persist(); });
+    voiceForm->addRow(QStringLiteral("点击去抖"), m_voiceClickDebounceMs);
+
+    m_voiceStatus = new QLabel(QStringLiteral("未加载语音包"), voiceBox);
+    m_voiceStatus->setWordWrap(true);
+    voiceForm->addRow(QStringLiteral("状态"), m_voiceStatus);
+
+    outer->addWidget(voiceBox);
+
+    // ---- EX15：外部游戏陪玩（仅自研游戏；docs/EXTERNAL-BRIDGE.md）----
+    auto *externalBox = new QGroupBox(QStringLiteral("外部游戏陪玩（仅自研游戏）"), page);
+    auto *externalForm = new QFormLayout(externalBox);
+
+    m_externalCompanionEnabled = new QCheckBox(
+        QStringLiteral("启用（读取游戏桥接写入的本地快照；不联网、不读进程内存）"), externalBox);
+    connect(m_externalCompanionEnabled, &QCheckBox::toggled, this, [this](bool) { persist(); });
+    externalForm->addRow(m_externalCompanionEnabled);
+
+    auto *externalPathRow = new QWidget(externalBox);
+    auto *externalPathLayout = new QHBoxLayout(externalPathRow);
+    externalPathLayout->setContentsMargins(0, 0, 0, 0);
+    externalPathLayout->setSpacing(6);
+    m_externalCompanionPath = new QLineEdit(externalPathRow);
+    m_externalCompanionPath->setPlaceholderText(
+        QStringLiteral("留空 = <数据目录>/bridge/vstock.json"));
+    connect(m_externalCompanionPath, &QLineEdit::editingFinished, this, [this]() { persist(); });
+    externalPathLayout->addWidget(m_externalCompanionPath);
+    auto *externalBrowse = new QPushButton(QStringLiteral("选择…"), externalPathRow);
+    connect(externalBrowse, &QPushButton::clicked, this, [this] {
+        const QString path = QFileDialog::getSaveFileName(
+            this, QStringLiteral("选择游戏桥接快照文件"), m_externalCompanionPath->text(),
+            QStringLiteral("JSON 文件 (*.json)"));
+        if (!path.isEmpty()) {
+            m_externalCompanionPath->setText(path);
+            persist();
+        }
+    });
+    externalPathLayout->addWidget(externalBrowse);
+    externalForm->addRow(QStringLiteral("快照文件"), externalPathRow);
+
+    m_externalCompanionPollSeconds = new QSpinBox(externalBox);
+    m_externalCompanionPollSeconds->setRange(5, 300);
+    m_externalCompanionPollSeconds->setSingleStep(5);
+    m_externalCompanionPollSeconds->setSuffix(QStringLiteral(" 秒"));
+    m_externalCompanionPollSeconds->setToolTip(
+        QStringLiteral("读取节拍：越小越及时，越大越省电；事件通知最坏延迟约等于该值"));
+    connect(m_externalCompanionPollSeconds, &QSpinBox::valueChanged, this,
+            [this](int) { persist(); });
+    externalForm->addRow(QStringLiteral("轮询间隔"), m_externalCompanionPollSeconds);
+
+    m_externalCompanionShowNotices = new QCheckBox(
+        QStringLiteral("显示桥接提供的文本通知（关闭后只切立绘）"), externalBox);
+    connect(m_externalCompanionShowNotices, &QCheckBox::toggled, this,
+            [this](bool) { persist(); });
+    externalForm->addRow(m_externalCompanionShowNotices);
+
+    m_externalCompanionStatus = new QLabel(QStringLiteral("未启用"), externalBox);
+    m_externalCompanionStatus->setWordWrap(true);
+    externalForm->addRow(QStringLiteral("状态"), m_externalCompanionStatus);
+
+    outer->addWidget(externalBox);
 
     auto *hint = new QLabel(
         QStringLiteral("预设对话：只在静息（非工作 / 非深夜 / 气泡空闲）时低频提问，回答后自动刷新问题池；"
@@ -702,6 +840,20 @@ QWidget *SettingsDialog::buildProcessPluginTab()
     return page;
 }
 
+void SettingsDialog::setVoiceStatus(const QString &text)
+{
+    if (m_voiceStatus != nullptr) {
+        m_voiceStatus->setText(text);
+    }
+}
+
+void SettingsDialog::setExternalCompanionStatus(const QString &text)
+{
+    if (m_externalCompanionStatus != nullptr) {
+        m_externalCompanionStatus->setText(text);
+    }
+}
+
 void SettingsDialog::setProcessPluginStatuses(const QList<plugin::ProcessPluginStatus> &statuses)
 {
     m_processStatuses = statuses;
@@ -818,11 +970,23 @@ void SettingsDialog::reload()
     m_dragInertia->setChecked(data.dragInertia);
     m_recycleBinReminder->setChecked(data.recycleBinReminderEnabled);
     m_flickerEnabled->setChecked(data.flickerEnabled);
+    m_diaryEnabled->setChecked(data.diaryEnabled);
+    m_diaryEmulatorPath->setText(data.diaryEmulatorPath);
     m_poseSize->setValue(data.poseSize);
     // EX9：交互手感
     m_edgeSnapPx->setValue(data.edgeSnapPx);
     m_bubbleStreamMs->setValue(data.bubbleStreamMs);
     m_bubbleTtlMs->setValue(data.bubbleTtlMs);
+    // EX14：语音播报
+    m_voiceEnabled->setChecked(data.voiceEnabled);
+    m_voicePackDir->setText(data.voicePackDir);
+    m_voiceVolume->setValue(data.voiceVolume);
+    m_voiceClickDebounceMs->setValue(data.voiceClickDebounceMs);
+    // EX15：外部游戏陪玩（轮询秒数越界值由控件范围夹取）
+    m_externalCompanionEnabled->setChecked(data.externalCompanionEnabled);
+    m_externalCompanionPath->setText(data.externalCompanionPath);
+    m_externalCompanionPollSeconds->setValue(data.externalCompanionPollSeconds);
+    m_externalCompanionShowNotices->setChecked(data.externalCompanionShowNotices);
     // EX7：智能感知与外部接入（由右键菜单开关迁入）
     m_workAware->setChecked(data.workAwareEnabled);
     m_contextApiEnabled->setChecked(data.contextApiEnabled);
@@ -895,11 +1059,23 @@ void SettingsDialog::persist()
     data.dragInertia = m_dragInertia->isChecked();
     data.recycleBinReminderEnabled = m_recycleBinReminder->isChecked();
     data.flickerEnabled = m_flickerEnabled->isChecked();
+    data.diaryEnabled = m_diaryEnabled->isChecked();
+    data.diaryEmulatorPath = m_diaryEmulatorPath->text().trimmed();
     data.poseSize = m_poseSize->value();
     // EX9：交互手感
     data.edgeSnapPx = m_edgeSnapPx->value();
     data.bubbleStreamMs = m_bubbleStreamMs->value();
     data.bubbleTtlMs = m_bubbleTtlMs->value();
+    // EX14：语音播报
+    data.voiceEnabled = m_voiceEnabled->isChecked();
+    data.voicePackDir = m_voicePackDir->text().trimmed();
+    data.voiceVolume = m_voiceVolume->value();
+    data.voiceClickDebounceMs = m_voiceClickDebounceMs->value();
+    // EX15：外部游戏陪玩（路径留空 = 默认 <数据目录>/bridge/vstock.json）
+    data.externalCompanionEnabled = m_externalCompanionEnabled->isChecked();
+    data.externalCompanionPath = m_externalCompanionPath->text().trimmed();
+    data.externalCompanionPollSeconds = qBound(5, m_externalCompanionPollSeconds->value(), 300);
+    data.externalCompanionShowNotices = m_externalCompanionShowNotices->isChecked();
     // EX7：智能感知与外部接入（由右键菜单开关迁入）
     data.workAwareEnabled = m_workAware->isChecked();
     data.contextApiEnabled = m_contextApiEnabled->isChecked();

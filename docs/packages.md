@@ -16,7 +16,7 @@
 #         -DCMAKE_PREFIX_PATH="D:/Qt-debug"
 #   cmake --build build --config Release
 powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
-    -AppName WhalePet -Version 0.4.0
+    -AppName WhalePet -Version 0.4.1
 ```
 
 | 步骤 | 动作 | 关键点 |
@@ -34,7 +34,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
 | `dist/WhalePet-<版本>-portable.zip` | 免安装版压缩包（直接分发） |
 | `dist/WhalePet-<版本>-setup.exe` | NSIS 安装包（`WhalePet.exe` + `whalepet-mcp.exe` + Qt 运行库 + 快捷方式 + 卸载程序） |
 
-- **版本号只需一处输入**：`-Version`（如 `0.4.0`）同时决定产物文件名、注册表 `DisplayVersion` 与
+- **版本号只需一处输入**：`-Version`（如 `0.4.1`）同时决定产物文件名、注册表 `DisplayVersion` 与
   `installer.nsi` 的 `VIProductVersion`（4 段值由脚本补零推导后以 `/DAPP_VERSION4` 传入，不再手工维护）；
   另需与顶层 `CMakeLists.txt` 的 `project(... VERSION ...)` 保持一致。
 - NSIS 脚本为 UTF-8，必须 `/INPUTCHARSET UTF8`（中文界面）；`scripts/*.ps1` 刻意保持纯 ASCII
@@ -64,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
 | `whalepet-mcp.exe`（P7.2 桥接进程，控制台子系统） | 构建产物（`build/Release/`，随暂存目录进入安装包） | `File /r` | `Delete "$INSTDIR\whalepet-mcp.exe"`；卸载开头另加 `taskkill /IM whalepet-mcp.exe /F`（客户端不关 stdin 时桥接会存活并占用映像） | 与 `WhalePet.exe` 同目录；`*.dll` 通配删不到 exe，**必须逐条 Delete** |
 | `Qt6*.dll` / `D3Dcompiler_47.dll` | windeployqt（对两个 exe 部署） | `File /r` | `Delete "$INSTDIR\*.dll"` | 通配删除，新增 DLL 无需改脚本 |
 | `LICENSE`、`README.md` | package-release.ps1 复制 | `File /r` | `Delete "$INSTDIR\LICENSE"` / `...\README.md` | **本次修复补齐**（此前缺失 → 残留） |
-| `generic/` `iconengines/` `imageformats/` `networkinformation/` `platforms/` `sqldrivers/` `styles/` `tls/` | windeployqt 插件 | `File /r` | 逐一 `RMDir /r` | 新增插件目录必须同时加到卸载清单 |
+| `generic/` `iconengines/` `imageformats/` `multimedia/` `networkinformation/` `platforms/` `sqldrivers/` `styles/` `tls/` | windeployqt 插件 | `File /r` | 逐一 `RMDir /r`（含 `multimedia`） | 新增插件目录必须同时加到卸载清单；`multimedia/` 为 Qt Multimedia 后端（EX14 起，此前遗漏） |
 | `stomach/`（空目录，运行期写入） | 安装期 `CreateDirectory` | `CreateDirectory` + `icacls` 授权 | `RMDir /r`（选「是」）/ `RMDir`（兜底） | 见 §3；**本次修复补齐** |
 | `engine/`（空目录；用户自备象棋引擎的落点） | 安装期 `CreateDirectory` | `CreateDirectory` + `icacls` 授权；`File /r` 以 `/x "engine"` 排除 | `RMDir /r`（选「是」）/ `RMDir`（兜底） | 见 §3.1；**本次新增**。打包时清空重建，绝不随包分发用户引擎 |
 | `plugins/`（动态插件目录，P7.3 **已接线**：宿主启动时扫描） | 打包时由用户/第三方放入 | **不安装**（`File /r` 以 `/x "plugins" /x "plugins\*.*"` 排除，不随包分发） | `RMDir "$INSTDIR\plugins"`（**非递归**兜底：为空才删，含第三方 DLL 则保留） | 见 §8；P7.3 已完成接线与产测，卸载策略刻意保护用户自装插件 |
@@ -161,7 +161,7 @@ nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR\stomach" /grant *S-1-5-32-545:
 | 项 | 约定 |
 |---|---|
 | 是否随包分发 | 目录随包**创建为空**（免安装版由 `package-release.ps1` 建；安装版由 NSIS 安装 Section 建），**引擎文件本身绝不分发** |
-| 打包时清理 | `package-release.ps1` 若发现 `dist/WhalePet/engine/` 已有内容，先**整体删除再重建空目录**，避免打包机上残留的引擎被分发 |
+| 打包时清理 | `package-release.ps1` 每次**重建整个暂存目录**（`dist/WhalePet-<版本>-portable/`），`engine/` 以空目录重建，避免打包机上残留的引擎被分发 |
 | NSIS 打包排除 | `File /r` 追加 `/x "engine" /x "engine\*.*"`（既排内容也排目录本身） |
 | 运行期写权限 | 安装版在安装 Section 用 `CreateDirectory` + `icacls /grant *S-1-5-32-545:(OI)(CI)M` 授权（同 `stomach/`），否则普通用户无法放入引擎 |
 | 卸载行为 | 归入「是否删除用户数据」询问（与 `data/`、`stomach/` 一并）；选「是」→ `RMDir /r "$INSTDIR\engine"`；选「否」保留；无论哪种都补一条非递归 `RMDir` 兜底清空目录 |
@@ -169,6 +169,19 @@ nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR\stomach" /grant *S-1-5-32-545:
 
 > 免安装版用户可手动创建 `<解压目录>\engine\` 并放入引擎；也可在游戏窗口内用「浏览…」
 > 指定任意路径的引擎，不受本目录约束（路径落库 `settings.json_ext` 的 `chess_engine_path`）。
+
+### 3.2 语音扩展包（本地独立资产，**不随主包分发**）
+
+- 语音包（`manifest.json` + `audio/*.mp3`，约 26.54 MB / 1288 条）与模型权重均属**本地资产**：
+  **不入库、不随 portable/zip/setup 主包分发**。当前 `dist/voice-zh/` 与 `dist/WhalePet-<版本>-voice-zh.zip`
+  仅为本地独立产物，可单独拷贝/备份。
+- `scripts/package-release.ps1` 在打 zip/NSIS 之前执行**强制守卫**：暂存目录递归出现
+  `*.mp3 / *.wav / *.ogg / *.opus / *.flac / *.m4a / *.aac / manifest.json / *voice-zh*` 即 `throw` 拒绝出包；
+  主包打包后须核验暂存目录与 zip 均**零音频、无 voice 目录**。
+- 用户使用方式：解压语音包到任意本地目录，在设置面板「内容与服务 → 语音」指定该目录并开启 `voice_enabled`；
+  未指定或目录缺失时静默降级为无语音。
+- 说明：`VOICE.md` 中的独立发布名 `WhalePet-<appver>-voice-zh.zip` 是**可选**本地分发命名；主发布流程（§1）
+  只产出 portable / zip / setup 三产物，语音包不参与版本台账的主产物清单。
 
 ---
 
@@ -233,7 +246,7 @@ nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR\stomach" /grant *S-1-5-32-545:
 1. **是否随包分发？**
    - 静态资源（立绘、语料、地图、QSS）优先走 `qrc` 编译进产物（`cmake/Libraries.cmake` 已有 `assets.qrc`、`qt-ui.qrc`），
      **不进安装清单**，无需改打包脚本。
-   - 只有「运行期按文件路径读取」的资源才需要落到 `dist/WhalePet/`；此时在 `package-release.ps1` 里复制，
+   - 只有「运行期按文件路径读取」的资源才需要落到 `dist/WhalePet-<版本>-portable/`；此时在 `package-release.ps1` 里复制，
      并在 `installer.nsi` 安装 Section 的 `File /r` 覆盖范围（`${APP_SRC}\*.*`）内确认。
 2. **安装 Section 写入了什么？** → 在卸载 Section 加**逐条对应**的 `Delete` / `RMDir /r`（对照 §2 表）。
 3. **是否运行期写入安装目录的新路径？** → 在上表「运行期可写」列登记，并在安装 Section 用
@@ -243,7 +256,7 @@ nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR\stomach" /grant *S-1-5-32-545:
    统一 64 位视图（不要漏 `SetRegView 64`）。
 5. **是否新增快捷方式 / 开始菜单项？** → 卸载 Section 同步删除，且保持 `SetShellVarContext all`。
 6. **是否新增需要排除的打包机残留？**（`data/`、`stomach/`、`engine/`、`plugins/`、`*.pdb`、日志等）→ 在 `File /r` 的 `/x`
-   列表里补上（既排内容也排目录本身，避免空目录被装走），并在 `package-release.ps1` 里清理 `dist/WhalePet/` 下的同名残留。
+   列表里补上（既排内容也排目录本身，避免空目录被装走）；`package-release.ps1` 每次重建整个 `dist/WhalePet-<版本>-portable/` 暂存目录，因此不继承旧 `data/`、`stomach/`、`plugins/` 残留。
 7. **版本号是否更新？** → 只改发布命令的 `-Version` 与顶层 `CMakeLists.txt` 的 `project(... VERSION ...)`；
    `installer.nsi` 的 `VIProductVersion`（4 段数字）由发布脚本补零推导后以 `/DAPP_VERSION4` 传入，
    **不再需要手工同步**。
@@ -263,7 +276,7 @@ nsExec::ExecToLog '"$SYSDIR\icacls.exe" "$INSTDIR\stomach" /grant *S-1-5-32-545:
 ```powershell
 # 1) 打包（复用已构建的 build，产物落 dist/）
 powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
-    -AppName WhalePet -Version 0.4.0
+    -AppName WhalePet -Version 0.4.1
 
 # 2) 安装包校验：装到非系统盘（例如 D:\WhalePetDebug），走完向导
 #    —— 重点：安装完成后，「普通用户」登录下拖拽一个文件到桌宠上，
@@ -275,7 +288,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package-release.ps1 `
 
 ```powershell
 # 静默安装到指定目录（/S 静默，/D= 必须是最后一个参数且不加引号）
-Start-Process -Wait '.\dist\WhalePet-0.4.0-setup.exe' -ArgumentList '/S','/D=D:\WhalePetSilent'
+Start-Process -Wait '.\dist\WhalePet-0.4.1-setup.exe' -ArgumentList '/S','/D=D:\WhalePetSilent'
 
 # 静默卸载：默认「保留」存档与胃袋（IfSilent 分支），不会弹窗、不会误删
 Start-Process -Wait 'D:\WhalePetSilent\Uninstall.exe' -ArgumentList '/S'
@@ -287,7 +300,7 @@ Start-Process -Wait 'D:\WhalePetSilent\Uninstall.exe' -ArgumentList '/S'
 |---|---|
 | 拖拽投喂 | 文件出现在 `<安装目录>\stomach\`；安装目录 ACL 中 Users 含「修改」（`icacls "<安装目录>\stomach"`） |
 | 象棋引擎 | `engine\` 目录随安装创建且可写（`icacls "<安装目录>\engine"`）；放入引擎后「国际象棋」可正常对弈 |
-| 卸载（选「是」删数据） | 快捷方式、注册表项、安装目录**全部清除**，无 `LICENSE` / `README.md` / `whalepet-mcp.exe` / `stomach` / `engine` 残留（用户自放的 `plugins\` 除外，见 §8） |
+| 卸载（选「是」删数据） | 快捷方式、注册表项、安装目录**全部清除**，无 `LICENSE` / `README.md` / `whalepet-mcp.exe` / `stomach` / `engine` / `multimedia` 残留（用户自放的 `plugins\` 除外，见 §8） |
 | 卸载（选「否」保留数据） | 仅保留 `data\`、`stomach\`、`engine\`；程序文件、快捷方式、注册表项照常清除 |
 | 静默卸载 | 不弹窗，保留 `data\`、`stomach\`、`engine\` |
 | 桥接 exe 随包 | `<安装目录>\whalepet-mcp.exe` 存在且可直接运行（`whalepet-mcp --help` 打印用法） |
@@ -334,7 +347,7 @@ Start-Process -Wait 'D:\WhalePetSilent\Uninstall.exe' -ArgumentList '/S'
 |---|---|
 | 目录是否随包安装 | **否**。目录不存在属正常情况，不影响启动（`DllPluginLoader` 对缺失目录不报错） |
 | 用户自放插件 | **有效**：手动创建 `<安装目录>\plugins\` 并放入 DLL 即可（无需改脚本）。注意安装到 `C:\Program Files` 时创建/写入需管理员；也可改为安装到用户可写目录 |
-| 打包排除 | `installer.nsi` 的 `File /r` 以 `/x "plugins" /x "plugins\*.*"` 排除；`package-release.ps1` 打包前清空 `dist/WhalePet/plugins/`（第三方插件绝不随包分发） |
+| 打包排除 | `installer.nsi` 的 `File /r` 以 `/x "plugins" /x "plugins\*.*"` 排除；`package-release.ps1` 每次重建暂存目录（第三方插件绝不随包分发） |
 | 卸载行为 | 卸载脚本**只做非递归** `RMDir "$INSTDIR\plugins"`：目录为空时顺带清除，**含用户 DLL 时保留**（避免误删第三方插件） |
 | 何时需要改脚本 | 若将来改为「随包附带官方插件」，必须按 §5 同步清单补齐：安装 Section `File /r`、卸载 Section `RMDir /r`、§2 对应表 |
 | 完整性级别要求 | 与拖放同理（`docs/pitfalls/` TRAP-EXT0-001）：插件 DLL 也是跨进程交互方，安装后**不要**以管理员身份启动主程序 |

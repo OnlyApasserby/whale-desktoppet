@@ -3,7 +3,7 @@
 // PetWindow：桌宠主窗口（docs/ARCHITECTURE.md §3 View 层）。
 //
 // 透明 / 无边框 / 置顶 / 不抢焦点（Qt::Tool），承载立绘与台词气泡。
-// 窗口尺寸**固定**为 kPetWindowSize：93 张立绘已统一 256x256，
+// 窗口尺寸**固定**为 kPetWindowSize：92 张立绘已统一 256x256，
 // 切换姿态不再 resize 窗口（动效全部在 PoseView 内容层完成）。
 //
 // 职责边界：本类只把鼠标手势翻译成 PoseView 的即时反馈 + PetController 的语义事件，
@@ -19,12 +19,14 @@
 #include "minigame/MiniGameRegistry.h"
 #include "plugin/PluginRegistry.h" // P7：通用能力总线（值成员，需要完整类型）
 #include "viewmodel/builtin/BuiltinServicePlugins.h" // P9-A：宿主服务插件句柄 / 宿主回调
+#include "viewmodel/ExternalGameCompanionSource.h" // EX15：外部陪玩状态行（QPointer 需要完整类型）
 
 #include <QElapsedTimer>
 #include <QHash>
 #include <QList>
 #include <QPoint>
 #include <QPointF>
+#include <QPointer>
 #include <QString>
 #include <QWidget>
 
@@ -72,6 +74,7 @@ namespace viewmodel {
 class AchievementService;
 class AcpSignalService;
 class DialogueService;
+class DiaryService; // 鲸鱼娘的日记本
 class EnvironmentService;
 class FlickerService; // EX6：随机闪现（调度 + 门槛）
 class GameCompanionService;
@@ -85,8 +88,10 @@ class StomachService;
 class WeatherService;
 class WorkService; // P10：工作台（工作能力插件；服务 + 面板一体）
 class WorkStateService;
+class VoicePackLoader; // EX14：语音扩展包（manifest.json → 内存索引）
 } // namespace viewmodel
 
+class AudioService; // EX14：语音播放（QMediaPlayer 池）
 class ContentPanel;
 class DialoguePanel;
 class GlobalHotkey;
@@ -137,6 +142,8 @@ public:
     // EX6：随机闪现（服务句柄 + 立即触发一次；供诊断与单测）
     viewmodel::FlickerService *flickerService() const { return m_flicker; }
     void flickerNow();
+    // 鲸鱼娘的日记本（服务句柄；供诊断与单测）
+    viewmodel::DiaryService *diaryService() const { return m_diary; }
     plugin::ProcessPluginLoader *processPluginLoader() const { return m_processPlugins; }
     plugin::PluginRegistry *pluginRegistry() { return &m_plugins; }
 
@@ -218,10 +225,19 @@ private:
     // EX1.4：游戏陪玩装配（依赖 m_controller / m_contextProvider）
     void setupGameCompanion();
     // EX4：按「是否有小游戏窗口可见」启停陪玩采样（零开销：无小游戏时不采样）
+    // EX15：小游戏或外部陪玩（已启用且配置了路径）任一就绪即启动
     void syncGameCompanion();
+    // EX15：外部游戏陪玩（仅自研游戏；docs/EXTERNAL-BRIDGE.md）
+    void applyExternalCompanionSettings(const model::SettingsData &data);
+    QString effectiveExternalCompanionPath() const;
+    void refreshExternalCompanionStatus();
     // P8：预设对话装配（提问面板 + 门槛回调 + 设置应用；依赖 m_controller）
     void setupDialogue();
     void applyDialogueSettings(const model::SettingsData &data);
+    // 鲸鱼娘的日记本（builtin 服务插件；开关 / 外部工具路径由 applySettings 注入）
+    void setupDiary();
+    void applyDiarySettings(const model::SettingsData &data);
+    bool diaryCanTrigger() const; // 触发门槛（桌宠可见 / 无面板 / 无小游戏 / 非工作会话）
     // P10 工作台（服务 + 面板由 builtin 插件提供；开关 / 产出目录 / 时长由 applySettings 注入）
     void setupWork();
     void applyWorkSettings(const model::SettingsData &data);
@@ -232,6 +248,9 @@ private:
     void applyCorpusSettings(const model::SettingsData &data);
     QString defaultCorpusDir() const;
     void reloadCorpusNow(); // 设置页「重新加载 / 追加 / 导入」触发
+    // EX14：语音播报（装载语音包 + 下发开关 / 音量 / 去抖 / 深夜静默）与状态回显
+    void applyVoiceSettings(const model::SettingsData &data);
+    void refreshVoiceStatus();
     // 立绘激活 18：回收站清理提醒（设置生效 / 启停）
     void applyRecycleBinSettings(const model::SettingsData &data);
     void setRecycleBinReminder(bool on);
@@ -377,10 +396,20 @@ private:
     QString m_acpWorkspace; // 空 = 数据目录
     // P7.4：外部进程插件（MCP Client；按 <数据目录>/plugins.json 拉起）
     plugin::ProcessPluginLoader *m_processPlugins = nullptr;
+    // EX14：语音播报。m_audio 为 QObject 子对象（随窗口析构），m_voicePack 是纯数据索引；
+    // 两者都可为空 / 未装载 —— 此时播报链路整体静默（与 EX13 行为一致）。
+    AudioService *m_audio = nullptr;
+    std::unique_ptr<viewmodel::VoicePackLoader> m_voicePack;
     // EX7：原右键菜单开关（工作状态感知 / 本地 Context API / ACP / IDE 信号）已迁入设置面板
 
-    // 陪玩管线（EX3：外部数据源已移除；EX4 由小游戏陪玩接入数据源）
+    // 陪玩管线（EX3：外部数据源已移除；EX4 由小游戏陪玩接入数据源；EX15 增加受限外部源）
     viewmodel::GameCompanionService *m_gameCompanion = nullptr; // 采样调度与判定编排
+    // EX15：外部陪玩配置镜像（applySettings 注入；工厂在每次 start 时按此组装）
+    bool m_externalCompanionEnabled = false;
+    QString m_externalCompanionPath;
+    int m_externalCompanionPollSeconds = 30;
+    bool m_externalCompanionShowNotices = true;
+    QPointer<viewmodel::ExternalGameCompanionSource> m_externalCompanionSource; // 状态行（自动置空）
 
     // P8：预设对话（提问面板 + 立即提问入口；服务由 PetController 持有）
     DialoguePanel *m_dialoguePanel = nullptr;
@@ -398,6 +427,7 @@ private:
     viewmodel::StomachService *m_stomach = nullptr; // 「胃袋」：拖入落盘 + 定时清空
     viewmodel::RecycleBinService *m_recycleBin = nullptr; // 立绘激活 18：回收站清理提醒
     viewmodel::FlickerService *m_flicker = nullptr;        // EX6：随机闪现（调度与门槛）
+    viewmodel::DiaryService *m_diary = nullptr;            // 鲸鱼娘的日记本（每日一次 / 空闲 100s）
     viewmodel::MiniGameService *m_miniGameService = nullptr; // 扫雷结算：奖励上限 + 个人最快
 
     // 2026-10-04 立绘激活：一次性表现出场记录

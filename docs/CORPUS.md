@@ -21,6 +21,10 @@
 
 ---
 
+> **附：日记语料（2026-12-22）**：`assets/corpus/builtin-diary.json` 使用同一文件头（`format/version`），但条目为 `type="diary"`，
+> 由独立的 `DiaryCorpusLoader`（`src/viewmodel/DiaryCorpus.*`）加载为「输入剧本」（`ops`: text/pause/backspace/enter/save），
+> 不进入气泡台词表，也不参与本文件的 `line` / `dialogue` 外部目录规则；详见 [`DIARY-BOOK.md`](DIARY-BOOK.md) §4。
+
 ## 2. 数据结构
 
 ### 2.1 文件级

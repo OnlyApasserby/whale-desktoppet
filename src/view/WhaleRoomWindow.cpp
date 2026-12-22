@@ -39,6 +39,13 @@ WhaleRoomWindow::WhaleRoomWindow(QWidget *parent)
     m_timer->setInterval(kFrameTickMs);
     connect(m_timer, &QTimer::timeout, this, [this] { advance(kFrameTickMs); });
 
+    // EX13/O4：图集空闲释放的检查定时器。**单次 + 只在隐藏期启动**，
+    // 因此可见状态下它不产生任何唤醒（M16 口径不变）。
+    m_idleReleaseTimer = new QTimer(this);
+    m_idleReleaseTimer->setSingleShot(true);
+    m_idleReleaseTimer->setInterval(kIdleCheckMs);
+    connect(m_idleReleaseTimer, &QTimer::timeout, this, &WhaleRoomWindow::onIdleReleaseTick);
+
     m_feet = core::roomStageClampFeet(m_stage, m_feet);
 }
 
@@ -52,9 +59,37 @@ void WhaleRoomWindow::loadResources()
         m_background = m_background.scaled(size(), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
     }
 
+    loadSpritesheet();
+}
+
+void WhaleRoomWindow::loadSpritesheet()
+{
+    // EX13/O4：可重复调用 —— 空闲释放后再次打开房间时由 showEvent 触发重载。
+    // 失败时把 m_sheet 置空（保持「未加载」语义，下次 show 会再试），并留下可读原因。
     if (!m_sheet.load(QString::fromLatin1(kSheetPath))) {
         m_loadError = QStringLiteral("角色图集加载失败：%1").arg(QString::fromLatin1(kSheetPath));
         qWarning() << "[WhaleRoomWindow]" << m_loadError;
+        m_sheet = QPixmap();
+    }
+}
+
+qint64 WhaleRoomWindow::approxResidentBytes() const
+{
+    // ARGB32 理论下限（w*h*4），与 PoseLibrary::residentBytes 同一口径。
+    qint64 total = 0;
+    if (!m_background.isNull()) {
+        total += static_cast<qint64>(m_background.width()) * m_background.height() * 4;
+    }
+    if (!m_sheet.isNull()) {
+        total += static_cast<qint64>(m_sheet.width()) * m_sheet.height() * 4;
+    }
+    return total;
+}
+
+void WhaleRoomWindow::setIdleReleaseAfterMs(qint64 ms)
+{
+    if (ms >= 0) {
+        m_idleReleaseAfterMs = ms;
     }
 }
 
@@ -172,6 +207,13 @@ void WhaleRoomWindow::mouseReleaseEvent(QMouseEvent *event)
 void WhaleRoomWindow::showEvent(QShowEvent *event)
 {
     QDialog::showEvent(event);
+    // EX13/O4：重开时若图集已被空闲释放，先重载再绘制（否则 paintEvent 只画背景）。
+    if (m_sheet.isNull()) {
+        loadSpritesheet();
+    }
+    if (m_idleReleaseTimer != nullptr) {
+        m_idleReleaseTimer->stop(); // 可见期间不需要检查
+    }
     m_feet = core::roomStageClampFeet(m_stage, m_feet);
     if (m_timer != nullptr && !m_timer->isActive()) {
         m_timer->start();
@@ -186,7 +228,51 @@ void WhaleRoomWindow::hideEvent(QHideEvent *event)
         m_timer->stop();
     }
     m_dragging = false;
+    // EX13/O4：开始累计不可见时长，并启动单次检查定时器。
+    // 不可见期间只有这一处低频唤醒（默认 10s 一次检查，满 5 分钟才释放）。
+    m_hiddenClock.start();
+    if (m_idleReleaseTimer != nullptr) {
+        m_idleReleaseTimer->start(kIdleCheckMs);
+    }
     QDialog::hideEvent(event);
+}
+
+void WhaleRoomWindow::onIdleReleaseTick()
+{
+    if (isVisible()) {
+        return; // 已重新打开：不再需要释放
+    }
+    const qint64 hiddenMs = m_hiddenClock.isValid() ? m_hiddenClock.elapsed() : 0;
+    if (hiddenMs < m_idleReleaseAfterMs) {
+        // 未到阈值：按剩余时间续排（仍是单次定时器，不引入常驻节拍）
+        const qint64 remain = m_idleReleaseAfterMs - hiddenMs;
+        m_idleReleaseTimer->start(static_cast<int>(qMin<qint64>(remain, kIdleCheckMs)));
+        return;
+    }
+    // 清扫延后到下一轮事件循环：不在定时器回调里同步做释放
+    QTimer::singleShot(0, this, [this] { releaseSpritesheet(); });
+}
+
+void WhaleRoomWindow::runIdleReleaseCheckNow()
+{
+    // 单测入口：跳过定时器直接判定一次（阈值由 setIdleReleaseAfterMs 注入）。
+    if (isVisible()) {
+        return;
+    }
+    const qint64 hiddenMs = m_hiddenClock.isValid() ? m_hiddenClock.elapsed() : 0;
+    if (hiddenMs >= m_idleReleaseAfterMs) {
+        releaseSpritesheet();
+    }
+}
+
+void WhaleRoomWindow::releaseSpritesheet()
+{
+    if (m_sheet.isNull()) {
+        return;
+    }
+    m_sheet = QPixmap();
+    qInfo() << "[WhaleRoomWindow] 空闲释放角色图集（1536×2288，≈14 MiB）；下次打开时重新加载";
+    update();
 }
 
 } // namespace whalepet

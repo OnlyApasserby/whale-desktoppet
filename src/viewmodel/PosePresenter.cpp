@@ -1,10 +1,20 @@
 #include "viewmodel/PosePresenter.h"
 
+#include "core/DaySlotRules.h"
 #include "view/PoseView.h"
 #include "view/SpeechBubble.h"
+#include "viewmodel/AudioKey.h"
+#include "viewmodel/AudioRules.h"
+#include "viewmodel/IVoiceSink.h"
+#include "viewmodel/VoicePackLoader.h"
 
+#include <QDateTime>
 #include <QDebug>
 #include <QFile>
+#include <QTime>
+#include <QTimer>
+
+#include <limits>
 
 namespace whalepet {
 
@@ -13,6 +23,97 @@ PosePresenter::PosePresenter(PoseView *view, SpeechBubble *bubble, QObject *pare
     , m_view(view)
     , m_bubble(bubble)
 {
+    // 连击去抖：单次定时器，每次新的点击类台词都重置；到期只播「最后一条」
+    m_voiceDebounce = new QTimer(this);
+    m_voiceDebounce->setSingleShot(true);
+    connect(m_voiceDebounce, &QTimer::timeout, this, &PosePresenter::flushPendingVoice);
+}
+
+PosePresenter::~PosePresenter() = default;
+
+void PosePresenter::setVoiceClickDebounceMs(int ms)
+{
+    m_clickDebounceMs = ms;
+    if (m_voiceDebounce != nullptr) {
+        m_voiceDebounce->setInterval(qMax(0, ms));
+    }
+}
+
+bool PosePresenter::voiceUsable() const
+{
+    if (!m_voiceEnabled || m_voice == nullptr || m_voicePack == nullptr) {
+        return false;
+    }
+    if (!m_voice->ready() || !m_voicePack->valid()) {
+        return false;
+    }
+    // 深夜静默（与既有 night_quiet 设置联动）：23:00–06:59 不播语音
+    if (m_voiceNightQuiet
+        && core::daySlotOf(QTime::currentTime().hour()) == core::DaySlot::LateNight) {
+        return false;
+    }
+    return true;
+}
+
+void PosePresenter::speakNow(const QString &lineKey, const QString &text)
+{
+    Q_UNUSED(lineKey);
+    viewmodel::VoiceItem item;
+    const QString key = viewmodel::voiceKey(text);
+    if (!m_voicePack->lookup(key, &item)) {
+        return; // 外部语料 / 未覆盖条目：静默
+    }
+    m_lastVoiceKey = key;
+    m_voice->play(item.file, viewmodel::perceptualVolume(m_voiceVolume));
+}
+
+void PosePresenter::maybeSpeak(const QString &lineKey, const QString &text)
+{
+    if (!voiceUsable() || text.isEmpty()) {
+        return;
+    }
+    const std::int64_t now = QDateTime::currentMSecsSinceEpoch();
+    std::int64_t gap = std::numeric_limits<std::int64_t>::max();
+    if (m_lastClickMs >= 0) {
+        gap = now - m_lastClickMs;
+    }
+    if (viewmodel::isClickScene(lineKey)) {
+        m_lastClickMs = now;
+    }
+
+    const viewmodel::VoiceDecision decision =
+        viewmodel::decideVoice(lineKey, gap, m_clickDebounceMs);
+    if (decision == viewmodel::VoiceDecision::PlayNow) {
+        if (m_voiceDebounce != nullptr) {
+            m_voiceDebounce->stop();
+        }
+        m_pendingText.clear();
+        m_pendingLineKey.clear();
+        speakNow(lineKey, text);
+        return;
+    }
+
+    // 连击中间条目：立即掐断正在播的（「仅播报最后呈现的一条」），只挂起最后一条
+    m_voice->stop();
+    m_pendingLineKey = lineKey;
+    m_pendingText = text;
+    if (m_voiceDebounce != nullptr) {
+        m_voiceDebounce->start(qMax(0, m_clickDebounceMs)); // 每次重置
+    }
+}
+
+void PosePresenter::flushPendingVoice()
+{
+    if (m_pendingText.isEmpty() || !voiceUsable()) {
+        m_pendingText.clear();
+        m_pendingLineKey.clear();
+        return;
+    }
+    const QString text = m_pendingText;
+    const QString lineKey = m_pendingLineKey;
+    m_pendingText.clear();
+    m_pendingLineKey.clear();
+    speakNow(lineKey, text);
 }
 
 std::size_t PosePresenter::loadBundledLines(core::LineTable &table)
@@ -68,7 +169,11 @@ void PosePresenter::present(const core::PoseResult &result)
         }
     }
 
-    if (result.lineKey.empty() || m_bubble == nullptr || m_lines == nullptr) {
+    // EX15：lineText 非空时直接使用（外部桥接文本），否则按 lineKey 从语料库取。
+    if ((result.lineKey.empty() && result.lineText.empty()) || m_bubble == nullptr) {
+        return;
+    }
+    if (result.lineText.empty() && m_lines == nullptr) {
         return;
     }
     // 同理：一次操作只播一次台词。台词文本是**播放时**才随机选取的，
@@ -78,10 +183,14 @@ void PosePresenter::present(const core::PoseResult &result)
     }
     m_lastLineSerial = result.lineSerial;
 
-    const QString text = QString::fromStdString(m_lines->pick(result.lineKey, m_rng));
+    const QString text = !result.lineText.empty()
+                             ? QString::fromStdString(result.lineText)
+                             : QString::fromStdString(m_lines->pick(result.lineKey, m_rng));
     if (!text.isEmpty()) {
         // 流式输出；新台词会打断上一条（连点只保留最后一次操作对应的台词）
         m_bubble->startStream(text, result.ttlMs);
+        // EX14：文本一确定就查表起播，不等流式打完（VOICE.md §1.5 口径）
+        maybeSpeak(QString::fromStdString(result.lineKey), text);
     }
 }
 

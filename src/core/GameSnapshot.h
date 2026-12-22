@@ -16,13 +16,30 @@
 
 #include <cstdint>
 #include <string>
+#include <vector>
 
 namespace whalepet::core {
+
+// EX15：外部源（自研游戏桥接）的一次性文本通知。
+//   * 中立：桌宠不解释 kind / id 的业务含义，只按 tone 选立绘、按 text 播报；
+//   * 文本已由数据源净化（控制字符 / 空白折叠 / 长度上限），表现层不再二次处理；
+//   * 小游戏路径不填 notices，行为与 EX4 完全一致（零回归）。
+struct GameNotice {
+    int seq = 0;              // 单局单调递增；与 sessionId 组成去重键
+    std::string id;           // 诊断用（可空）
+    std::string kind;         // 桥接自定义（如 "trade.filled"），桌宠不解释
+    std::string tone;         // 表现语气（白名单见 core::GameNoticeRules）
+    std::string text;         // 已净化的展示文本
+    std::int64_t atMs = 0;    // 事件发生时刻（墙钟毫秒）
+    std::int64_t ttlMs = 0;   // 允许展示的有效期（毫秒）
+};
 
 // 一轮中立读数（由小游戏插件自描述，见 src/minigame/MiniGameCompanionSource.h）。
 struct GameSnapshot {
     bool available = false;   // 本帧是否有可用读数（false = 上层如实降级）
     std::string gameId;       // 插件稳定标识（如 "minesweeper"），供诊断 / 投影
+    // EX15：外部源的会话标识（用于「新局」复位通知去重；小游戏留空）
+    std::string sessionId;
 
     bool running = false;     // 对局是否进行中（true 才占用陪玩态）
     bool finished = false;    // 本局是否已结束
@@ -34,6 +51,12 @@ struct GameSnapshot {
     int score = 0;            // 计数型累计峰值（连击 / 吃子等）
 
     bool danger = false;      // 游戏自述的「危险 / 不利」态（语义由插件定义）
+
+    // EX15：外部源
+    //   * ownText = true  ⇒ 持续态只切立绘，文本由 notices 提供（不播 game.* 台词）；
+    //   * notices 为一次性通知（最多在数据源侧截断为 8 条），由服务去重与限流后上报。
+    bool ownText = false;
+    std::vector<GameNotice> notices;
 
     std::int64_t nowMs = 0;   // 采样时刻（墙钟毫秒，由调用方填充）
 

@@ -1,9 +1,13 @@
 #include "viewmodel/GameCompanionService.h"
 
+#include "core/GameNoticeRules.h"
 #include "core/MiniGameCompanion.h"
 
 #include <QDateTime>
 #include <QTimer>
+
+#include <algorithm>
+#include <vector>
 
 namespace whalepet::viewmodel {
 
@@ -57,6 +61,11 @@ bool GameCompanionService::start(QString *error)
     m_haveSnap = false;
     m_samples = 0;
     m_changes = 0;
+    // EX15：通知去重与限流状态随启停复位（开关 m_noticesEnabled 不在此复位）
+    m_noticeSessionId.clear();
+    m_lastNoticeSeq = -1;
+    m_lastNoticeMs = -1000000;
+    m_noticeCount = 0;
 
     if (m_timer == nullptr) {
         m_timer = new QTimer(this);
@@ -89,6 +98,10 @@ void GameCompanionService::stop()
     m_stable = core::GameCompanionSample();
     m_haveLast = false;
     m_haveSnap = false;
+    // EX15：断开后不保留去重游标，下次启用从当前帧重新开始
+    m_noticeSessionId.clear();
+    m_lastNoticeSeq = -1;
+    m_lastNoticeMs = -1000000;
 }
 
 void GameCompanionService::tick()
@@ -166,6 +179,51 @@ void GameCompanionService::onSnapshot(const core::GameSnapshot &snapshot, qint64
     ++m_samples;
 
     emit gameStateChanged(m_stable, milestones, m_last, nowMs);
+    emitPendingNotices(current, nowMs);
+}
+
+void GameCompanionService::emitPendingNotices(const core::GameSnapshot &snapshot, qint64 nowMs)
+{
+    // 无可用读数 / 无通知：不产生任何事件（不伪造）。
+    if (!snapshot.available || snapshot.notices.empty()) {
+        return;
+    }
+    // 新局：重置去重游标（旧局的通知不得在新局重播）。
+    if (snapshot.sessionId != m_noticeSessionId) {
+        m_noticeSessionId = snapshot.sessionId;
+        m_lastNoticeSeq = -1;
+        m_lastNoticeMs = -1000000;
+    }
+
+    std::vector<core::GameNotice> sorted = snapshot.notices;
+    std::sort(sorted.begin(), sorted.end(),
+              [](const core::GameNotice &lhs, const core::GameNotice &rhs) {
+                  return lhs.seq < rhs.seq;
+              });
+
+    int emitted = 0;
+    for (const core::GameNotice &notice : sorted) {
+        if (notice.seq <= m_lastNoticeSeq) {
+            continue; // 已处理过（含被限流丢弃的）
+        }
+        m_lastNoticeSeq = notice.seq;
+        if (!m_noticesEnabled) {
+            continue;
+        }
+        if (core::gameNoticeExpired(notice, nowMs)) {
+            continue;
+        }
+        if (emitted >= core::kGameNoticeMaxPerPoll) {
+            continue;
+        }
+        if (nowMs - m_lastNoticeMs < core::kGameNoticeMinGapMs) {
+            continue;
+        }
+        ++emitted;
+        m_lastNoticeMs = nowMs;
+        ++m_noticeCount;
+        emit companionNotice(notice, nowMs);
+    }
 }
 
 } // namespace whalepet::viewmodel

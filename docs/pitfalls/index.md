@@ -17,7 +17,7 @@
 | P6 | [`p6/`](p6/) | 7 | `P-032` … `P-038` |
 | P7 | [`p7/`](p7/) | 20 | `P-039` … `P-058` |
 | P8 | [`p8/`](p8/) | 10 | `P-059` … `P-068` |
-| EXT0 | [`ext0/`](ext0/) | 5 | `P-069` … `P-073` |
+| EXT0 | [`ext0/`](ext0/) | 6 | `P-069` … `P-073`、`P-129` |
 | EX1 | [`ex1/`](ex1/) | 12 | `P-074` … `P-080`、`P-087` … `P-091` |
 | P9 | [`p9/`](p9/) | 4 | `P-081` … `P-084` |
 | EX2 | [`ex2/`](ex2/) | 2 | `P-085` … `P-086` |
@@ -34,7 +34,10 @@
 | P13 | [`p13/`](p13/) | 1 | `P-116` |
 | EX11 | [`ex11/`](ex11/) | 1 | `P-117` |
 | EX12 | [`ex12/`](ex12/) | 4 | `P-118` … `P-121` |
-| **合计** |  | **121** |  |
+| EX13 | [`ex13/`](ex13/) | 2 | `P-122` … `P-123` |
+| EX14 | [`ex14/`](ex14/) | 3 | `P-124` … `P-126` |
+| EX15 | [`ex15/`](ex15/) | 2 | `P-127` … `P-128` |
+| **合计** |  | **129** |  |
 
 ## 一、按阶段索引
 
@@ -146,7 +149,7 @@
 | **P-067** | `TRAP-P8-009` | 沙箱时钟落后于构建产物 → MSBuild 增量构建**静默跳过重编译** | [`P-067-sandbox-clock-msbuild-skip.md`](p8/P-067-sandbox-clock-msbuild-skip.md) |
 | **P-068** | `TRAP-P8-010` | 深夜「唤醒窗口」跨时段泄漏 + 跨时段立绘延迟 | [`P-068-night-wake-window-leak.md`](p8/P-068-night-wake-window-leak.md) |
 
-### EXT0 · traps · extend0 — 扩展功能踩坑记录（打包分发后的拖拽投喂可用性）（5 条）
+### EXT0 · traps · extend0 — 扩展功能踩坑记录（打包分发后的拖拽投喂可用性 / 构建环境）（6 条）
 
 | 序号 | 原编号 | 标题 | 文件 |
 |---|---|---|---|
@@ -155,6 +158,7 @@
 | **P-071** | `TRAP-EXT0-003` | 新增贴边立绘只更新了清单的一半：`home-bottom` 未入 `assets.qrc`，且 `kPoseCount` 与清单条数不一致 | [`P-071-pose-manifest-qrc-count-mismatch.md`](ext0/P-071-pose-manifest-qrc-count-mismatch.md) |
 | **P-072** | `TRAP-EXT0-005` | QTest 用例失败时 CTest 拿不到任何输出（`-o -,txt` 静默失效） | [`P-072-ctest-no-output-on-failure.md`](ext0/P-072-ctest-no-output-on-failure.md) |
 | **P-073** | `TRAP-EXT0-006` | `PoseLibrary` 自身不初始化 qrc，静默依赖 `main()` 的调用顺序 | [`P-073-poselibrary-qrc-init-order.md`](ext0/P-073-poselibrary-qrc-init-order.md) |
+| **P-129** | `TRAP-EXT0-007` | 旧 build 缓存绑定旧 MSVC 工具集 + 环境变量大小写重复，导致 MSBuild `MSB6001` | [`P-129-stale-msvc-cache-and-duplicate-env-keys.md`](ext0/P-129-stale-msvc-cache-and-duplicate-env-keys.md) |
 
 ### EX1 · 踩坑记录 · EX1（游戏内存陪玩：Cheat Engine 分析 + 运行期只读感知）（12 条）
 
@@ -417,6 +421,32 @@
 | **P-119** | `TRAP-EX12-002` | 同一索引语义在三处实现不一致（peek 场景名推导 / refs 相对路径） | [`P-119-index-semantics-three-places.md`](ex12/P-119-index-semantics-three-places.md) |
 | **P-120** | `TRAP-EX12-003` | `test_context_http_security` 偶发失败（未复现，登记观察） | [`P-120-http-security-test-intermittent.md`](ex12/P-120-http-security-test-intermittent.md) |
 | **P-121** | `TRAP-EX12-004` | 用 `--version` 探测 GUI 程序会真的跑起桌宠并锁住 exe（LNK1104） | [`P-121-gui-exe-probe-locks-binary.md`](ex12/P-121-gui-exe-probe-locks-binary.md) |
+
+---
+
+### EX13 · 踩坑记录 · EX13（资源生命周期治理：O1 字节预算 / O3 单实例门 / O4 图集空闲释放）（2 条）
+
+| 序号 | 原编号 | 标题 | 文件 |
+|---|---|---|---|
+| **P-122** | `TRAP-EX13-001` | `SingleInstanceGuard guard(QString());` 被解析为函数声明，编译报 C2228 | [`P-122-most-vexing-parse-in-single-instance-test.md`](ex13/P-122-most-vexing-parse-in-single-instance-test.md) |
+| **P-123** | `TRAP-EX13-002` | 新增测试目标未同轮更新「当前测试目标数」，`test_docs_consistency` 失败 | [`P-123-test-count-doc-gate-not-updated-same-round.md`](ex13/P-123-test-count-doc-gate-not-updated-same-round.md) |
+
+---
+
+### EX14 · 踩坑记录 · EX14（语音播报与语音扩展包）（2 条）
+
+| 序号 | 原编号 | 标题 | 文件 |
+|---|---|---|---|
+| **P-124** | `TRAP-EX14-001` | 语音合成 prompt 残留 `⏳` / `•` 导致本地 TTS 返回 HTTP 400 | [`P-124-tts-prompt-emoji-gbk.md`](ex14/P-124-tts-prompt-emoji-gbk.md) |
+| **P-125** | `TRAP-EX14-002` | `QMediaDevices::defaultAudioOutput().isNull()` 编译报 C2027（`QAudioDevice` 未定义） | [`P-125-qaudiodevice-incomplete-type.md`](ex14/P-125-qaudiodevice-incomplete-type.md) |
+| **P-126** | `TRAP-EX14-003` | `AudioService::ready()` 与 `play()` 互相等待，导致「配好语音包也一声不响」 | [`P-126-audioservice-ready-play-deadlock.md`](ex14/P-126-audioservice-ready-play-deadlock.md) |
+
+### EX15 · 踩坑记录 · EX15（受限外部游戏陪玩：文件快照 + 文本通道）（2 条）
+
+| 序号 | 原编号 | 标题 | 文件 |
+|---|---|---|---|
+| **P-127** | `TRAP-EX15-001` | 用例 `"a\x01\x02b"` 的十六进制转义贪婪吞掉 `b`，断言失配 | [`P-127-cpp-hex-escape-greedy.md`](ex15/P-127-cpp-hex-escape-greedy.md) |
+| **P-128** | `TRAP-EX15-002` | 复合源「首个 true 即停」让 `available=false` 来源挡住后续来源 | [`P-128-composite-first-provider-blocks-fallback.md`](ex15/P-128-composite-first-provider-blocks-fallback.md) |
 
 ## 待人工验收项（非踩坑，登记备查）
 

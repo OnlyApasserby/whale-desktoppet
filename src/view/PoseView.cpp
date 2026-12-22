@@ -350,20 +350,13 @@ void PoseView::layoutEdge()
     const QRectF bbox = contentBBox(m_edgePose);
     // 可见内容在绘制矩形内的位置（bbox 为源图归一化坐标）
     const qreal contentX = bbox.x() * side;
-    const qreal contentY = bbox.y() * side;
     const qreal contentW = bbox.width() * side;
-    const qreal contentH = bbox.height() * side;
 
     // 默认居中；贴边方向只挪动「另一轴」，让可见内容贴齐对应边框
+    // （2026-11-14 起只支持左右两条边框，上下方向不参与贴边）
     qreal ix = (width() - side) / 2.0;
-    qreal iy = (height() - side) / 2.0;
+    const qreal iy = (height() - side) / 2.0;
     switch (m_edge) {
-    case core::DesktopEdge::Top:
-        iy = -contentY; // 内容上边 = 窗口上边
-        break;
-    case core::DesktopEdge::Bottom:
-        iy = height() - (contentY + contentH); // 内容下边 = 窗口下边
-        break;
     case core::DesktopEdge::Left:
         ix = -contentX; // 内容左边 = 窗口左边
         break;
@@ -379,10 +372,6 @@ void PoseView::layoutEdge()
 QPointF PoseView::edgeAnchor() const
 {
     switch (m_edge) {
-    case core::DesktopEdge::Top:
-        return QPointF(width() / 2.0, 0.0);
-    case core::DesktopEdge::Bottom:
-        return QPointF(width() / 2.0, static_cast<qreal>(height()));
     case core::DesktopEdge::Left:
         return QPointF(0.0, height() / 2.0);
     case core::DesktopEdge::Right:

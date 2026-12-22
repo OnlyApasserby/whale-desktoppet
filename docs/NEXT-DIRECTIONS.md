@@ -16,7 +16,7 @@
 | 版本 | **0.4.0**（2026-10-20 三产物：portable 41.3 MB / zip 20.9 MB / setup 16.7 MB） | `release.md` §三 |
 | 架构 | 分 10 个源码模块（`app` / `common` / `core` / `model` / `view` / `viewmodel` / `platform` / `plugin` / `contextapi` / `minigame`），能力总线三层（builtin / DLL / 外部进程）+ 4 类 UI 贡献点 | `PLUGIN-ARCHITECTURE.md`、`src/plugin/ui/PluginContribution.h:24-29` |
 | 阶段 | P0~P11 已交付；EX1~EX8 已做。`P1` / `P4` 未改签 `-Fin`，`P10` / `P11` 的 A6 待目视验收 | `README.md:194-196`、`ROADMAP-P10.md:48`、`ROADMAP-P11.md:44` |
-| 内容规模 | 立绘 93 张；成就 39 项；小游戏 4 款；梗聊天 368 条；预设问答 126 题 / 390 答；工作台 5 页（干活 / 学习 / 抽象画 / 线条画 / 画板） | `POSE-ASSETS.md`、`Achievements.h:68-121`、`CHAT.md:22-24`、`DIALOGUE-CORPUS.md:5-7` |
+| 内容规模 | 立绘 92 张；成就 39 项；小游戏 4 款；梗聊天 368 条；预设问答 126 题 / 390 答；工作台 5 页（干活 / 学习 / 抽象画 / 线条画 / 画板） | `POSE-ASSETS.md`、`Achievements.h:68-121`、`CHAT.md:22-24`、`DIALOGUE-CORPUS.md:5-7` |
 | 资源侧性能 | core 14 + warm 25 + LRU 40，常驻立绘 **10.0 MiB**（原 23.3 MiB），预载冗余率 **0%** | `POSE-ASSETS.md:19-27`、`PoseLibrary.h:118-121` |
 | 运行期性能 | **唯一实测**：空闲 WS ≈ 29.27 MB、CPU ≈ 0%；**无启动耗时 / 定时器唤醒 / 回调耗时基线** | `pitfalls/index.md:280-281`；`ROADMAP-P6-Fin.md:55`（WS≈109MB，与前者冲突） |
 | 质量 | **43 个测试目标**，Debug / Release 各 43/43；全仓无 `QThread`/`QtConcurrent`，周期性任务全在 GUI 线程 | `cmake/Tests.cmake`、`src/` 检索 |
@@ -236,7 +236,8 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 | **P1（0.4.x 主线候选）** | B1、B2、B4、E4 | 需要一次取证或小幅设计，收益明确 |
 | **P2（0.5.x 主线候选）** | C1、C3、C6、C8、B7 | 内容纵深与联动，用户可感知增量最大 |
 | **P3（1.0 前收口）** | C2、C4、C5、D1~D4、F/D 混合项、E6 | 生态与长期可用性 |
-| **不建议（已论证）** | A6 全部、D7、B10 中的「立绘键盘语义」需先重定产品语义、无障碍 / TTS / 主题跟随 | 见 `README.md:371`、`POSE-ASSETS.md:52-54`、`ARCHITECTURE.md:249` |
+| **不建议（已论证）** | A6 全部、D7、B10 中的「立绘键盘语义」需先重定产品语义、无障碍 / 主题跟随 | 见 `README.md` §五、`POSE-ASSETS.md:52-54`、`ARCHITECTURE.md:249` |
+| **已改签** | ~~TTS~~ → **语音播报（EX14）**，2026-11-14 owner 决策 | [`VOICE.md`](VOICE.md)、[`ROADMAP-EX14.md`](ROADMAP-EX14.md) |
 
 ---
 
@@ -254,7 +255,9 @@ P0 清单中的 8 项已作为 **P12 主阶段**交付，下列条目**不再重
 
 ## 十、边界（越线即返工）
 
-- 不做宿主（DSH）DOM 契约 / 设置 slot 注入 / localStorage；不做余额代理、TTS、无障碍、主题跟随（`README.md:368-371`）。
+- 不做宿主（DSH）DOM 契约 / 设置 slot 注入 / localStorage；不做余额代理、无障碍、主题跟随（`README.md` §五）。
+- ~~不做 TTS~~ → **2026-11-14 改签为「不做在线 TTS」**：离线语音播报已立项（EX14），见
+  [`VOICE.md`](VOICE.md) 与 [`ROADMAP-EX14.md`](ROADMAP-EX14.md)；运行期联网合成仍不做。
 - 不做逐帧动画 / GIF；不做跨平台（`README.md:375-376`）。
 - 天气仅「对话天气题」，不做卡片 / 待机插播 / 多城市（`README.md:372-374`）。
 - 不做 LLM / 联网对话 / 自由输入提问（`DIALOGUE.md:181-186`）。

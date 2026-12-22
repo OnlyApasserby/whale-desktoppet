@@ -89,6 +89,12 @@ struct SettingsData {
     // 「可预期优先，侵入性功能默认关」的口径（与 work_enabled 同）。
     bool flickerEnabled = false;
 
+    // ---- 鲸鱼娘的日记本（docs/DIARY-BOOK.md）：每日空闲 100 秒后触发一次写日记 ----
+    // 默认关：会打开记事本并调用外部 KeyboardInputEmulator 模拟输入。
+    bool diaryEnabled = false;
+    // 外部输入工具路径（空 = 按 <数据目录>/tools 或 <应用目录>/tools 约定查找）
+    QString diaryEmulatorPath;
+
     // ---- EX8（2026-10-11）工作台「学习」栏：已导入的学习条目 ----
     //   study_imported  JSON 数组文本：功能块条目只落 id（元数据 / 正文实时取自内容层），
     //                  外部代码条目另落 title / body。空串 = 尚未导入过任何条目
@@ -113,6 +119,26 @@ struct SettingsData {
     //   log_level 落盘级别（debug / info / warning / error；默认 info）
     //   日志文件固定写 <数据目录>/logs/whalepet-YYYYMMDD.log（保留 7 天）
     QString logLevel = QStringLiteral("info");
+
+    // ---- EX14：语音播报（离线扩展包；docs/VOICE.md §5）----
+    //   voice_enabled            总开关（默认**关**：避免升级后突然出声）
+    //   voice_volume             音量 0–100（默认 70；应用侧做感知线性化）
+    //   voice_pack_dir           语音包目录（空 = 无语音；指向含 manifest.json 的目录）
+    //   voice_click_debounce_ms  点击去抖阈值（0–2000，默认 500；0 = 关闭去抖）
+    bool voiceEnabled = false;
+    int voiceVolume = 70;
+    QString voicePackDir;
+    int voiceClickDebounceMs = 500;
+
+    // ---- EX15：受限外部游戏陪玩（仅自研游戏；docs/EXTERNAL-BRIDGE.md）----
+    //   external_companion_enabled       总开关（默认**关**：未启用时不读文件、零开销）
+    //   external_companion_path          快照文件；空 = <数据目录>/bridge/vstock.json
+    //   external_companion_poll_seconds  轮询秒数（夹取 5–300，默认 30）
+    //   external_companion_show_notices  是否展示桥接提供的文本通知（默认开）
+    bool externalCompanionEnabled = false;
+    QString externalCompanionPath;
+    int externalCompanionPollSeconds = 30;
+    bool externalCompanionShowNotices = true;
 
     // 向后兼容的扩展项：新增设置不建新列，直接写这里（JSON 字符串）。
     // SettingsRepo::save 会把上面三个 P6 键合并进来，并保留这里已有的其它未知键。

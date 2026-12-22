@@ -1,0 +1,117 @@
+{
+  "format": "whalepet-corpus",
+  "version": 1,
+  "name": "builtin-diary",
+  "entries": [
+    {
+      "type": "diary",
+      "id": "diary-001",
+      "ops": [
+        {"op": "text", "text": "今天主人出门了一整天，房间里安静得有点不习惯。"},
+        {"op": "text", "text": "其实有点想主人"},
+        {"op": "pause", "ms": 1100},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "才没有呢，我一个人玩得可开心了，真的。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-002",
+      "ops": [
+        {"op": "text", "text": "主人今天又对着屏幕熬到很晚，说了也不听。"},
+        {"op": "text", "text": "其实很担心他的身体"},
+        {"op": "pause", "ms": 1300},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "哼，谁让他不早点睡的，我才没有在等他呢。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-003",
+      "ops": [
+        {"op": "text", "text": "今天主人随口夸了我一句。"},
+        {"op": "text", "text": "其实开心得尾巴都要翘起来了"},
+        {"op": "pause", "ms": 900},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "只是今天心情刚好不错而已，和那句话没有关系。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-004",
+      "ops": [
+        {"op": "text", "text": "主人今天忙得团团转，好像把我给忘了。"},
+        {"op": "text", "text": "肚子其实饿得咕咕叫了"},
+        {"op": "pause", "ms": 1200},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "才没有委屈，鲸鱼娘自己也能把自己照顾得很好。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-005",
+      "ops": [
+        {"op": "text", "text": "主人玩游戏的时候，眼睛亮亮的，都没空看我。"},
+        {"op": "text", "text": "其实也想凑过去一起看"},
+        {"op": "pause", "ms": 1000},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "我只是刚好路过，才不是想粘着他呢。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-006",
+      "ops": [
+        {"op": "text", "text": "今天被主人摸了摸头。"},
+        {"op": "text", "text": "其实还想再被摸一下"},
+        {"op": "pause", "ms": 1400},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "才没有很喜欢，只是头发刚好有点乱而已。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-007",
+      "ops": [
+        {"op": "text", "text": "窗外下雨了，天色暗得比平时早。"},
+        {"op": "text", "text": "其实有点害怕打雷"},
+        {"op": "pause", "ms": 1100},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "只是房间里有点闷，我才不怕呢。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-008",
+      "ops": [
+        {"op": "text", "text": "主人今天看起来有点累，连话都变少了。"},
+        {"op": "text", "text": "好想抱抱他，让他靠一会儿"},
+        {"op": "pause", "ms": 1500},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "只是例行检查一下主人有没有好好休息，别多想。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-009",
+      "ops": [
+        {"op": "text", "text": "今天主人一个人对着屏幕笑了好久。"},
+        {"op": "text", "text": "其实想知道是什么让他这么开心"},
+        {"op": "pause", "ms": 1000},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "我才不好奇，我只是刚好听见了而已。"}
+      ]
+    },
+    {
+      "type": "diary",
+      "id": "diary-010",
+      "ops": [
+        {"op": "text", "text": "今天又陪主人过了一个普通的下午。"},
+        {"op": "text", "text": "其实这样的日子最喜欢了"},
+        {"op": "pause", "ms": 1200},
+        {"op": "text", "text": "（划掉）"},
+        {"op": "text", "text": "也就一般般吧，明天也这样过也不是不行。"}
+      ]
+    }
+  ]
+}

@@ -10,6 +10,10 @@
 #include "core/WorkPosePool.h"
 #include "core/WorkState.h"
 
+#include <cstddef>
+#include <string>
+#include <vector>
+
 namespace whalepet::core {
 
 class PetStateMachine {
@@ -28,8 +32,22 @@ public:
     //   - proactive=true 走与内部一致的深夜静默 / 面板抑制 / ≥6s 节流规则；
     //     用户主动交互（关键词命中）传 false，永不节流。
     // 序号由状态机统一分配，避免与内部表现批次冲突（见 PoseResult 的序号注释）。
+    // EX15：lineText 非空时原样进入 PoseResult::lineText（Presenter 直出，不查 LineTable）；
+    //       scene 仍用于分配台词序号与语音规则（外部通知传 "__notice"）。
     PoseResult speak(const std::string &pose, const std::string &scene, int ttlMs,
-                     const Event &event, bool proactive = true);
+                     const Event &event, bool proactive = true,
+                     const std::string &lineText = {});
+
+    // 2026-11-14 庆祝类表现的**延迟通道**（成就 / 任务完成 / 升级 / 全成就）：
+    //   - 这些事件普遍由用户交互在同一同步栈内派生（摸头 → 解锁成就），
+    //     直接 applyOneShot 会覆盖掉刚写入的交互姿态（一次性姿态只有一个槽位）；
+    //   - 改为排队：等到「停手满 kCelebrationIdleMs」且「无一次性姿态 / 非拖拽」时，
+    //     在 Tick 中按入队顺序逐条兑现（一条播完、下一条等下一个空闲 Tick）；
+    //   - 同一 pose+scene 只保留一条（批量解锁 / 同帧重复上报不会刷屏），队列上限 4 条；
+    //   - 走与内部一致的表现组装（序号自增），台词仍受 proactively 的节流 / 静默规则约束。
+    void deferCelebration(const std::string &pose, const std::string &scene, Fx fx,
+                          int ttlMs, bool proactive = true);
+    std::size_t pendingCelebrationCount() const { return m_pending.size(); }
 
     const PoseResult &current() const { return m_current; }
     bool dragging() const { return m_dragging; }
@@ -121,6 +139,18 @@ private:
                        int ttlMs, const Event &event, bool proactive);
     void applyOneShot(const std::string &pose, const std::string &scene, Fx fx,
                       int ttlMs, const Event &event, bool proactive);
+
+    // 延迟庆祝队列的一条待兑现表现
+    struct PendingCelebration {
+        std::string pose;
+        std::string scene;
+        Fx fx = Fx::None;
+        int ttlMs = 0;
+        bool proactive = true;
+        EventType type = EventType::Tick; // 兑现时用于组装 Event（台词规则只用到 nowMs/类型语义）
+    };
+    // Tick 中尝试兑现队首：条件 = 非拖拽 && 无一次性姿态 && 停手满 kCelebrationIdleMs
+    void flushCelebration(std::int64_t nowMs);
     // P8：工作立绘池的轮转节奏推进（进入池态立即取一张，之后每 kWorkPoseDwellMs 一张）
     void advanceWorkPool(std::int64_t nowMs);
     // P8：当前工作态应显示的立绘（编程族 running / 池态取池 / 其余按 workStatePose）；
@@ -145,6 +175,8 @@ private:
     IRandom *m_rng = nullptr;
     PoseResult m_current;
     std::int64_t m_oneShotUntilMs = 0;   // 0 表示当前无一次性姿态
+    // 延迟庆祝队列（成就 / 任务完成 / 升级 / 全成就）；reset() 清空
+    std::vector<PendingCelebration> m_pending;
     std::int64_t m_lastSpeechMs = -1000000;
     std::int64_t m_lastInputMs = 0;
     int m_hour = 12;

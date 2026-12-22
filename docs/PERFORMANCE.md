@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | **M1** | 立绘引用覆盖率 | ≥ 70% | **100%（93/93）**，口径 = 代码字面量引用（剔除 `PoseNames.h` / `PoseLibrary.cpp`、剥掉 `//` 注释） | `python tools/audit_poses.py` |
 | **M2** | 预载冗余率 | 0% | **0%** | `test_pose_assets` 硬断言 + 审计脚本 |
-| **M3** | 常驻立绘内存 | ≤ 10 MiB | **10.0 MiB**（容量 40） | `PoseLibrary::residentBytes()` |
+| **M3** | 常驻立绘内存 | ≤ 10 MiB | **10.0 MiB**（EX13 起 = **字节预算** 10 MiB 主约束 + 条数安全上限 40 的**双闸**；256×256 资源下与旧「40 条」等价） | `PoseLibrary::residentBytes()`（真实累计）/ `budgetBytes()` |
 | **M5** | 索引一致率 | 100% | **100%（93/93）**（`poses.json` 已落地，A1~A3 门禁） | `test_pose_assets` 第 6 组 + 审计脚本 |
 | **M7** | 零引用存量 | 持续下降 | **0 张** | 审计脚本（`refs` 为空计数） |
 | **M9** | 预载命中率 | ≥ 95% | **埋点已接入（2026-10-20）**，基线待回填 | `PoseLibrary::fetchStats()` / `hitRate()`（统计点 = `ensureLoaded`，预载不计入） |
@@ -37,6 +37,7 @@
 | **M15** | 空闲 CPU | < 5% | **≈ 0%**（P1 实测） | 外部采样脚本（§三） |
 | **M16** | 帧定时器唤醒次数 | 隐藏时 **0**；可见空闲 ≤ 25 次/秒 | 可见空闲 **≈25 次/秒**（40ms 档）；隐藏期间停止（`hideEvent` 停表，`showEvent` 恢复） | `PoseView::frameStats()`（frames / lastGapUs / maxGapUs） |
 | **M17** | 拖动位移合并率 | `flushes / moves` ≤ 0.7 | 未实测（16ms 单次定时器合并；单测以 `dragFlushCount() < dragMoveEventCount()` 断言机制生效） | `PetWindow::dragMoveEventCount()` / `dragFlushCount()` |
+| **M18** | 房间图集空闲释放 | 关闭且累计不可见 ≥5 min 后 WS ≤ 32 MB | **待实测**（EX13 新增；释放 1536×2288 图集 ≈14 MiB，保留背景 960×502 ≈1.9 MiB） | `WhaleRoomWindow::sheetLoaded()` / `approxResidentBytes()` + 外部采样（§三） |
 
 ---
 
@@ -142,7 +143,8 @@ CPU 用任务管理器「空闲 60 s 平均」或 `typeperf`；不得用单点�
 | 门禁 | 位置 | 作用 |
 |---|---|---|
 | `test_observability` | `cmake/Tests.cmake` | M12 分点单调性、M13 统计累计与归零 |
-| `test_pose_assets` | `cmake/Tests.cmake` | M2 / M3 / M10 硬断言 |
+| `test_pose_assets` | `cmake/Tests.cmake` | M2 / M3 / M10 硬断言（EX13 起含**字节预算**：按字节逐出 / 单条超预算拒收 / 非正预算视为不变） |
+| `test_room_residency` | `cmake/Tests.cmake` | M18 机制：不可见达阈值才释放 / **可见时不释放** / 重开自动重载 / 背景保留 |
 | `test_docs_consistency` | `cmake/Tests.cmake` | 文档计数与实际资源 / 代码真源一致（含测试目标数、版本号、qss） |
 | 发布回归 | `docs/TESTING.md` §8 | 发布级冒烟（干净 PATH 存活），不含性能阈值 |
 

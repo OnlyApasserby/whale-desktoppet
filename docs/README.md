@@ -10,7 +10,7 @@
 | 文档 | 内容 | 状态 |
 |---|---|---|
 | `README.md` | 索引、命名约定、已锁定决策 | ✅ 已完成 |
-| `ARCHITECTURE.md` | 总体架构、分层、模块划分、目录结构、参考项目映射；附录 A~C 为历史裁决，附录 D = P10 工作能力插件裁决（含状态机新通道口径），附录 E = P11 绘画模块裁决（工作台多页化 + `WorkbenchPage` 贡献点），**附录 F = EX8 学习栏裁决（复用同一贡献点，宿主零业务分支）** | ✅ 已完成 |
+| `ARCHITECTURE.md` | 总体架构、分层、模块划分、目录结构、参考项目映射；附录 A~C 为历史裁决，附录 D = P10 工作能力插件裁决（含状态机新通道口径），附录 E = P11 绘画模块裁决（工作台多页化 + `WorkbenchPage` 贡献点），**附录 F = EX8 学习栏裁决（复用同一贡献点，宿主零业务分支），**附录 G = 鲸鱼娘的日记本裁决（builtin 插件 + 外部独立工具进程）**；**附录 B.7 = 2026-11-16 修订（允许受限外部陪玩，仅自研游戏）** | ✅ 已完成 |
 | `BUILD.md` | 构建基线（Qt 6.8.4 + MSVC + CMake 4.4.2）与环境/命令模板 | ✅ 已完成 |
 | `packages.md` | 打包与分发（免安装版 + NSIS 安装包）：安装/卸载「三处对应表」、运行期写权限（`stomach/`）、功能更新时的同步维护清单 | ✅ 已完成 |
 | `release.md` | **发布记录**（唯一台账）：版本号、免安装版 / NSIS 安装版产物名与路径、与 `references/` 协议检测结论的关联、待确认项 | 随每次发布维护 |
@@ -18,6 +18,7 @@
 | `PRESENTATION.md` | 立绘资产、静态立绘 + 程序化动效、窗口与交互表现 | ✅ 已完成 |
 | [`PERFORMANCE.md`](PERFORMANCE.md) | **性能基线表（唯一口径）**：M1~M17 指标与阈值（含 M9 预载命中率、M16 帧唤醒次数、M17 拖动合并率）、采样规则（多次取稳态 / 固定条件 / 单调时钟）、M12 冷启动分点与 M13 tick 耗时的采集步骤、外部采样脚本、旧内存基线冲突裁决 | ✅ 已建立（P12，2026-10-19；EX12 扩至 M17） |
 | [`CORPUS.md`](CORPUS.md) | **语料库（唯一真源）**：JSON 数据结构（`line` / `dialogue`）、目录遍历与合并规则、限额与容错、设置页图形化接入的交互与范围、迁移记录与门禁 | ✅ 已建立（P13，2026-10-20） |
+| [`VOICE.md`](VOICE.md) | **语音播报与语音扩展包（唯一真源）**：边界（不做在线 TTS）、音源链（DeepSeek `stella` 样本 → 本地 GPT-SoVITS v2Pro 微调，**三档参考音频**）、**音频键 = `SHA1(NFC(text).trim())` 的文本-音频强对应方案（语料结构零改动）**、扩展包规格（`manifest.json` / MP3 32 kbps / 实测 26.54 MB）、运行期架构（`AudioKey` / `AudioRules` / `IVoiceSink` / `VoicePackLoader` / `AudioService`）、4 个设置键、六条离线门禁与测试口径；权重不入库 | ✅ 已落地（EX14，2026-11-14） |
 | `POSE-ASSETS.md` | **poses 资源利用率提升方案**：资源定义/分类/现状、根因分析（R1–R6）、优化策略（唯一索引 `poses.json` + 生成器 + 门禁测试 + 预载分档 + 命名规范 + 审查机制）、量化指标（M1–M11）、四阶段实施（A–D）与责任分工、与上游 `dsh-whale-musume` 对标评估 | ✅ **A/B/C 已落地（2026-10-20）**：`poses.json` 唯一真源 + `tools/gen_pose_names.py` 生成器 + `tools/audit_poses.py` 审计 + A1~A9 门禁；档位由索引 `preload` 驱动（代码白名单降为兜底）；5 张资产命名归族（NC 100%）；M1/M5/M6 = 100%、M7 = 0。**D 仅剩季度审计报告**；D4/D5 已裁决「不退役」 |
 | `DATA-MODEL.md` | SQLite 表结构、存储路径、版本迁移与降级 | ✅ 已完成 |
 | `GAMEPLAY.md` | 养成系统（心情/好感/饱食/等级/成就/任务/签到/羁绊/日记） | ✅ 已完成 |
@@ -29,10 +30,15 @@
 | `PLUGIN-ARCHITECTURE.md` | **通用分层插件总线**：模块划分、依赖方向、三层插件（内置 / DLL / 外部进程）、统一 capability 协议、数据流与状态流转、小游戏兼容策略 | ✅ 已完成（P7.0 落地；三层均已接入组合根） |
 | `CONTEXT-API.md` | **本地 Context API**：上下文数据模型、JSON-RPC 方法表与错误码、**三通道**（MCP stdio + 本地回环 + 命名管道）、访问控制与隐私边界、MCP Client（外部进程插件）、ACP / IDE Agent 集成（含 P7.6 直连 DeepSeek Harness） | ✅ 已完成（P7.0 落地；P7.2 / P7.4 / P7.5 / P7.6 补实现） |
 | `ACP-EVAL.md` | **ACP 实现评估**：Vibe Coding 实时状态接入方案对比（ACP Client / DOM·CDP / MCP）、ACP v1 协议要点与 `session/update` 事件映射、许可与验证边界（官方无 C++ SDK） | ✅ 已完成（映射已实现并用真实 dsh 报文验证） |
+| [`GAME-BRIDGE-EVAL.md`](GAME-BRIDGE-EVAL.md) | **外部游戏陪玩可行性评估（Vstock + TypeScript 桥接）**：Vstock 读接口与状态字段取证、5 种桥接方案对比、Vstock→`GameSnapshot` 映射、WhalePet 侧改动清单与风险登记、P0/P1/P2 分阶段建议；结论「技术可行，成本可控，但表达力受中立契约上限约束」 | ✅ 已建立（2026-11-15）；2026-11-16 已裁决并实施（EX15） |
+| [`CONSISTENCY-AUDIT.md`](CONSISTENCY-AUDIT.md) | **文档 ↔ 代码口径审计与统一方案**：汇总设置/语音/插件/玩法/计数等与实现不一致的条目（带证据），给出统一口径真源、历史快照标注规则与分阶段修正建议 | ✅ 已建立（2026-12-22） |
+| [`DIARY-BOOK.md`](DIARY-BOOK.md) | **鲸鱼娘的日记本（唯一设计真源）**：开关/每日一次/空闲 100s、记事本 + 外部 `KeyboardInputEmulator --auto-plan` 输入、心里话→停顿→（划掉）→嘴硬正文、日记语料与剧本、落盘 `<数据目录>/diary/`、完成关闭记事本并触发一次聊天、中止语义与人工验收 | ✅ 已落地（2026-12-22，builtin 插件试点） |
+| [`EXTERNAL-BRIDGE.md`](EXTERNAL-BRIDGE.md) | **外部游戏桥接 · 文件快照协议 v1（唯一真源）**：文件位置 / 原子写 / 256 KiB 上限、字段与校验矩阵、`reachable` 语义、新鲜度窗口、通知去重限流与桥接侧环形缓冲、语气→立绘白名单、文本规范；两侧共同遵守 | ✅ 已建立（EX15，2026-11-16） |
 | `mapinit.md` | 小游戏**地图 / 棋盘控件的初始化与尺寸强制规范**（尺寸必须由自身参数显式计算，禁止用布局返回值定尺寸；新增地图类插件必读） | ✅ 已完成 |
 | `SETTINGS.md` | 设置项清单与设置面板设计 | ✅ 已完成 |
 | [`manual/UX-HANDBOOK.md`](manual/UX-HANDBOOK.md) | **用户体验优化与参数微调手册**：四个优化维度（界面交互 / 性能响应 / 可访问性 / 反馈机制）的现状与潜在方向、设置项全表、代码常量速查、场景映射、操作步骤与注意事项 | ✅ 已建立（2026-10-15） |
 | [`NEXT-DIRECTIONS.md`](NEXT-DIRECTIONS.md) | **后续版本开发方向候选池**：以现状基线（版本 / 阶段 / 规模 / 性能 / 质量）为依据，按「性能与资源 / 界面与交互 / 功能与内容 / 智能感知与集成 / 工程化与质量」五域汇总候选条目（含证据位置、成本风险、优先级矩阵、候选版本节奏与明确边界）；**仅候选，不是已批准计划** | ✅ 已建立（2026-10-18） |
+| [`NEXT-DIRECTIONS2.md`](NEXT-DIRECTIONS2.md) | **第二轮优化候选池（资源与生命周期治理）**：对 `references/dsh-pet-indesktop` **代码逻辑**的只读研判结论（其美术资源因 CC BY-NC-SA 类授权**全部否决**、零引入）；候选 O1~O8（字节预算 LRU / 不可见四档降频 / 单实例门 / 大图空闲释放 / 进程内内存自报 / 预测预热）＋「明确不借鉴」清单与边界 | ✅ 已建立（2026-10-21）；**仅候选，不是已批准计划** |
 | `TESTING.md` | 自研测试策略（Qt6::Test） | ✅ 已完成 |
 | `P7-REMAINING-INTERFACES-AUDIT.md` | **P7.2 / P7.3 交付核查报告**（原「剩余接口」已清零）：两组接口的逐项实现 / 接线 / 打包 / 测试核查与改动清单（文件名保留以不破坏交叉引用） | ✅ 已完成（2026-10-02） |
 | `ROADMAP-P0.md` ~ `ROADMAP-P8.md` | 分阶段实施路线图（已验收阶段带 `-Fin` 后缀；P7.0–P7.6 **全部完成**；P8（时段常驻立绘 / 工作立绘池 / 预设对话）**已完成**） | 见下 |
@@ -44,9 +50,12 @@
 | `ROADMAP-P12.md` | **P12 可观测性与口径收口**：冷启动分点（M12）/ tick 埋点（M13）/ 焦点态 qss / 补 6 个设置项控件 / 文案与口径修正 / 统一性能基线表 / 文档一致性门禁；明确不做与 A1~A6 验收 | ✅ 已交付（A6 待用户目视验收，2026-10-19） |
 | `ROADMAP-EX9.md` | **EX9 界面与交互优化**：悬停微反应 / 双击专属表现 / 气泡点击跳过打字 / 提醒优先级仲裁 / 三个交互阈值设置项 / 象棋键盘走子；明确不做（设置页重构、小游戏界面统一、立绘键盘语义）与 A1~A6 验收 | ✅ 已交付（A6 待用户目视验收，2026-10-19） |
 | `ROADMAP-P13.md` | **P13 语料库外置与图形化接入**：现有语料迁移为 JSON、统一 `CorpusLoader`（格式 / 遍历 / 合并 / 容错）、运行时重建、设置页「语料库」页（启用 / 目录 / 状态 / 重新加载 / 手动新增 / 导入）；明确不做与 A1~A6 验收 | ✅ 已交付（A6 待用户目视验收，2026-10-20） |
+| `ROADMAP-EX13.md` | **EX13 资源生命周期治理**：O1 立绘缓存「条数上限 → 字节预算」（10 MiB 硬预算 + 双闸 + 单条超预算拒收 + 逐空守卫）、O3 单实例门（`QLockFile` + `WHALEPET_ALLOW_MULTI` 逃生阀）、O4 房间图集空闲释放（不可见 ≥5 min 释放 ≈14 MiB，背景保留）；含逐项实现规格、明确不做与 A1~A6 验收 | ✅ 已交付（A1/A2 通过：Debug / Release CTest 各 45/45；A6 待用户目视验收，2026-10-21） |
+| [`ROADMAP-EX14.md`](ROADMAP-EX14.md) | **EX14 语音播报与语音扩展包**：V1 素材链（DeepSeek `stella` 样本 + `gsv_pipeline` 微调 + `tools/voice_pack.py` 五子命令）/ V2 运行期骨架（`AudioKey` / `AudioRules` / `IVoiceSink` / `VoicePackLoader` / `AudioService`）/ V3 接线与 4 设置项 + 点击去抖 / V4 验收；含 A1~A6 验收、明确不做与 R-1~R-6 风险 | ✅ 已交付（V1~V4 编码完成，Debug / Release CTest 各 **46/46**，发布回归第 1~9 项通过；A6 待目视验收，2026-11-14） |
+| [`ROADMAP-EX15.md`](ROADMAP-EX15.md) | **EX15 受限外部游戏陪玩（Vstock 文件快照 + 文本通道）**：协议 v1（原子写 / 新鲜度 / 去重限流）、core 加法扩展（`GameSnapshot.notices` / `ownText`、`PoseResult.lineText`）、文件源与表现通道、4 个设置项、Vstock 侧桥接与黑色幽默文案规范、A1~A6 验收 | ✅ 已交付（Debug / Release CTest 各 **47/47**，四条反向验证通过；A6 待目视验收，2026-11-16） |
 | `STUDY.md` | **EX8 工作台「学习」栏**：手动导入「干活」功能块条目 + 外部代码文本、只读阅读、拼接整脚本（**import 归位到文件头并去重**，`core::hoistImports` 口径）、清单持久化 `study_imported`、三层落位与测试验收 | ✅ 已完成（2026-10-11，详见 §二 EX8） |
 | `Learn/` | **C++/Qt6 学习规划**：以本项目为教材的分阶段学习路线（L1 构建体系 → L11 打包发布，共 11 个阶段），每阶段锚定真实源码、知识点清单、可验证的实践任务与自检问题；入口 [`Learn/README.md`](Learn/README.md) | ✅ 已建立（2026-10-15） |
-| `pitfalls/` | **踩坑记录唯一存放位置**：按实施阶段分子文件夹 `p1/` … `p10/`、`ext0/`、`ex1/` … `ex6/`，每个真实问题一份文件 `P-<三位序号>-<短横线短语>.md`（共 109 条） | 随问题追加 |
+| `pitfalls/` | **踩坑记录唯一存放位置**：按实施阶段分文件夹（`p1/` … `p13/`、`ext0/`、`ex1/` … `ex15/` 等，以 [`pitfalls/index.md`](pitfalls/index.md) 为唯一入口），每个真实问题一份文件 `P-<三位序号>-<短横线短语>.md`（当前共 **129 条**） | 随问题追加 |
 | `pitfalls/index.md` | **踩坑记录唯一索引入口**（含非条目材料归档：新增条目模板、阶段实测结论、待人工验收项）；由本文件 §七 指向 | 随追加维护 |
 
 ---
@@ -368,6 +377,34 @@
        ⑥ **M12 冷启动超标裁决为已知缺陷、不修复**（根 `README.md`「已知缺陷」）。
        **Debug CTest 43/43** → `docs/pitfalls/ex12/`、[`POSE-ASSETS.md`](POSE-ASSETS.md)、
        [`PERFORMANCE.md`](PERFORMANCE.md)、[`DATA-MODEL.md`](DATA-MODEL.md)。
+     - **EX13（资源生命周期治理，2026-10-21）**：依据 [`NEXT-DIRECTIONS2.md`](NEXT-DIRECTIONS2.md) 对
+       `references/dsh-pet-indesktop` **代码逻辑**的研判（其美术资源按 CC BY-NC-SA 类授权**全部否决、零引入**），
+       首批落地三条：① **O1 立绘缓存字节预算**——`PoseLibrary` 由「条数上限 40」改为
+       **10 MiB 字节预算主约束 + 条数安全上限**双闸，单条超预算拒收、逐出加逐空守卫、
+       `residentBytes()` 改真实累计（256×256 资源下与旧口径等价，既有等式断言未改即通过）；
+       ② **O3 单实例门**——新增 `common/SingleInstanceGuard`（`QLockFile`，stale 30 s，
+       锁不可用/目录不可建时**降级放行**；`WHALEPET_ALLOW_MULTI=1` 为开发期逃生阀），
+       消除多开导致的热键后注册失败、双托盘与 SQLite 并发写；
+       ③ **O4 房间图集空闲释放**——关闭后累计不可见 ≥5 min 释放 1536×2288 图集（≈14 MiB，背景保留），
+       重开自动重载（对应新指标 **M18**）。**Debug / Release CTest 各 45/45**（新增
+       `test_single_instance`、`test_room_residency`，43 → 45）→
+       [`ROADMAP-EX13.md`](ROADMAP-EX13.md)、[`PERFORMANCE.md`](PERFORMANCE.md)、`docs/pitfalls/ex13/`。
+     - **EX13 追加（交互反馈优先 + 贴边上收，2026-11-14，owner 决策）**：
+       ① **庆祝类表现改为延迟通道**——成就 / 任务完成 / 升级 / 全成就不再在交互同一栈内
+       `applyOneShot`（单槽覆盖会把刚写入的 `react-*` / `wink` / `star` 直接顶掉，且成就 3s 短于
+       点击 6s 会把交互窗口截断）；改为 `PetStateMachine::deferCelebration()` 排队，
+       **停手满 3s（`kCelebrationIdleMs`）且无未到期一次性姿态 / 非拖拽**时在 `Tick` 兑现，
+       同 `pose+scene` 去重（批量解锁只播一次）、队列上限 4；规则见 `STATE-MACHINE.md` §5.2；
+       ② **贴边收窄为左右**——上下边框只有探头图、贴边期间没有任何交互反馈素材（点击回弹 /
+       悬停 / 换姿态均不上屏），故 `detectDesktopEdge()` 只判定左右、上下既不吸附也不换图；
+       上边框素材 `dsh-whale-peek-bottom.webp`（pose `home-bottom`）**退役**，
+       立绘 **93 → 92 张**（索引 / qrc / `PoseNames.h` 同批重生成，refs 回填，M1 覆盖 92/92、零引用 0）；
+       `home-peek` 保留但只服务 `q-edge` 问答立绘；
+       ③ **回归用例**：`test_state_machine` 新增 6 例（不覆盖交互 / 3s 门槛独立生效 / 批量合并 /
+       顺序接续 / 拖拽阻塞 / 全成就延迟），贴边判定与表现层用例同步收窄。
+       **Debug / Release CTest 各 45/45**（目标数不变，`test_state_machine` 用例 31 → 37）→
+       `PRESENTATION.md` §3.1、`STATE-MACHINE.md` §5.2、`POSE-ASSETS.md`、`SETTINGS.md`、
+       `TESTING.md`、`manual/UX-HANDBOOK.md`。
      - **P7 交付核查**：P7.2（命名管道 + `whalepet-mcp.exe` 桥接）与 P7.3（`plugins/` DLL 装载）
      均已交付，逐项实现 / 接线 / 打包 / 测试核查见 **`docs/P7-REMAINING-INTERFACES-AUDIT.md`**。
    - **P8（时段常驻立绘 / 工作立绘池 / 预设问答）**：✅ 2026-10-04 完成（**当时** Debug CTest **33/33**；
@@ -390,7 +427,11 @@
    - **非条目材料**（新增条目模板、阶段实测结论、待人工验收项）统一放 `docs/pitfalls/index.md` §二，**不得混入条目文件**。
    - 踩坑记录**不随阶段完成而改序号或删除**，作为历史留存长期保留。
    - **迁移说明**：原按阶段聚合的 `docs/traps-P1.md` … `docs/traps-P8.md`、`docs/traps-extend0.md`、`docs/traps-ex1.md`（共 10 份）已于本次目录改造中按规范拆分为 **80 份**独立条目文件（`P-001` … `P-080`），**正文未改动**，原文件已删除。
-6. **当前测试目标数**：**43 个**（真源 = `cmake/Tests.cmake` 与 `cmake/PluginExamples.cmake` 的 `add_test(NAME …)` 计数，Windows 下含条件目标 `test_dll_plugin`）。该数字由 `test_docs_consistency` 断言；**新增测试目标必须同轮更新本行**。
+6. **当前测试目标数**：**48 个**（真源 = `cmake/Tests.cmake` 与 `cmake/PluginExamples.cmake` 的 `add_test(NAME …)` 计数，Windows 下含条件目标 `test_dll_plugin`）。该数字由 `test_docs_consistency` 断言；**新增测试目标必须同轮更新本行**。
+   - EX13（2026-10-21）新增 `test_single_instance`（单实例门）与 `test_room_residency`（房间图集空闲释放）：43 → **45**。
+   - EX14（2026-11-14）新增 `test_voice`（语音键与生成器向量一致 / 点击去抖判定 / 音量曲线 / 语音包容错）：45 → **46**。
+   - EX15（2026-11-16）新增 `test_external_companion`（外部文件快照协议 / 新鲜度 / 通知去重限流 / 文本直出）：46 → **47**。
+   - 鲸鱼娘的日记本（2026-12-22）新增 `test_diary`（剧本/语料/每日触发/设置键/工具缺失降级）：47 → **48**。
 
 ---
 
@@ -402,7 +443,7 @@
 | 2 | 目标平台 | **仅 Windows** |
 | 3 | 技术路线 | **原生 Qt 底座 + 移植 whale 的 JS 逻辑与资产** |
 | 4 | 运行形态 | **原生 Qt Widgets**（非 WebEngine、非 Web 壳） |
-| 5 | 桌宠形象 | **鲸鱼娘**，复用参考项目的 92 张 webp 立绘，并新增 1 张贴边立绘（合计 **93 张**） |
+| 5 | 桌宠形象 | **鲸鱼娘**，复用参考项目的 92 张 webp 立绘（曾新增 1 张贴边立绘 `home-bottom`，2026-11-14 退役，合计 **92 张**） |
 | 6 | 动画方案 | **不做逐帧动画**，采用「静态立绘 + 程序化动效」 |
 | 7 | 玩法主线 | **以 whale 的养成系统为主** |
 | 8 | 保留的延伸功能 | **仅保留「梗聊天」**；数据源全部落在安装目录 |
@@ -423,12 +464,17 @@
 ## 五、明确不做（Out of Scope）
 
 - 任何宿主（DeepSeek Harness）相关的 DOM 契约、设置页 slot 注入、localStorage 数据。
-- 余额代理、MiMo TTS 播报、无障碍模式、宿主主题跟随。
+- 余额代理、无障碍模式、宿主主题跟随。
+- **在线 TTS → 已改签为「不做在线 TTS」**（2026-11-14，owner 决策）：离线语音播报**已放开**，
+  音频以**独立扩展包**分发，运行期不联网、不内嵌 TTS 引擎；口径见 [`VOICE.md`](VOICE.md)、
+  阶段见 [`ROADMAP-EX14.md`](ROADMAP-EX14.md)。原「MiMo TTS 播报」的口径**继续不做**。
 - ~~天气（Open-Meteo）~~ → **P8 修订**：天气以**受限形态**回归 —— 仅作为预设对话的「天气题」，
   数据源为**彩云天气**（非 Open-Meteo），且 **key / 城市为空时完全不联网**；不做天气卡片、
   不做待机闲聊插天气、不做多城市（见 `DIALOGUE.md` §5、`SETTINGS.md` §8）。
 - 逐帧动画素材制作。
 - 跨平台（macOS / Linux）适配。
+- **外部游戏陪玩**：2026-11-16 修订（EX15）——**仅允许自研游戏**，且只走**本地文件快照 + 只读文本**；
+  不做第三方商业游戏适配，不做内存读取 / 指针链 / 注入 / 反调试 / CDP（红线见 `ARCHITECTURE.md` 附录 B.7）。
 
 ### 5.1 依赖口径（P7 修订）
 
@@ -497,3 +543,6 @@
 | P12 | （暂无条目：本轮无踩坑） | 0 | — |
 | EX9 | [`ex9/`](pitfalls/ex9/) | 1 | `P-115` |
 | P13 | [`p13/`](pitfalls/p13/) | 1 | `P-116` |
+| EX11 | [`ex11/`](pitfalls/ex11/) | 1 | `P-117` |
+| EX12 | [`ex12/`](pitfalls/ex12/) | 4 | `P-118` … `P-121` |
+| EX13 | [`ex13/`](pitfalls/ex13/) | 2 | `P-122` … `P-123` |

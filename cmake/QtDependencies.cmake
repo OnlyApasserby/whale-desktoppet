@@ -12,7 +12,9 @@
 # P7：新增 Qt6::Network（QTcpServer / QLocalServer）用于 Context API 的**本机回环**通道。
 # 【EX3 已移除】原 EX1.3 的 Qt6::WebSockets 随外部游戏陪玩（CDP 通道）一并移除，不再查找。
 # 依赖口径见 docs/README.md §5.1：零第三方依赖，允许 Qt 官方模块。
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql Network Test)
+# EX14：新增 Multimedia（离线语音播报，docs/VOICE.md §4.4）。
+# 口径不变：零第三方依赖，允许 Qt 官方模块（docs/README.md §5.1）。
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Widgets Sql Network Multimedia Test)
 
 qt_standard_project_setup()
 
@@ -52,4 +54,23 @@ else()
         "预期目录: ${_sqldrivers_dir}\n"
         "养成数据将无法落盘（只会降级到内存库）。请确认 Qt 安装包含 sqldrivers/qsqlite，"
         "并在部署时使用 windeployqt 拷贝 plugins/sqldrivers。")
+endif()
+
+# ---------------------------------------------------------------------------
+# EX14：构建期确认多媒体后端插件（docs/VOICE.md §4.4）
+# 本机 Qt 只带 Media Foundation 后端（plugins/multimedia/windowsmediaplugin.dll），
+# 缺失时 QMediaPlayer 无法解码，表现为「能跑但无声」，必须在构建期暴露。
+# ---------------------------------------------------------------------------
+if(WIN32)
+    set(_mm_dir "${_qt_prefix}/plugins/multimedia")
+    if(EXISTS "${_mm_dir}/windowsmediaplugin.dll"
+       OR EXISTS "${_mm_dir}/windowsmediaplugind.dll")
+        message(STATUS "Multimedia backend plugin found: ${_mm_dir}")
+    else()
+        message(FATAL_ERROR
+            "未找到多媒体后端插件（windowsmediaplugin.dll / windowsmediaplugind.dll）。\n"
+            "预期目录: ${_mm_dir}\n"
+            "语音播报将无法播放（静默无声）。请确认 Qt 安装包含 multimedia 后端，"
+            "并在部署时使用 windeployqt 拷贝 plugins/multimedia。")
+    endif()
 endif()

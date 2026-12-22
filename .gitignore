@@ -85,3 +85,6 @@ Desktop.ini
 out*.txt
 #推广内容
 PROMO.md
+# Python 工具缓存（tools/*.py）
+__pycache__/
+*.pyc

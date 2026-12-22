@@ -2,11 +2,11 @@
 
 // 立绘库：**按需加载 + 容量受限的 LRU 缓存**（docs/POSE-ASSETS.md 阶段 B「路径 A」）。
 //
-// 与旧版的差异（旧版 = 启动后无条件全量预载 93 张并永久常驻）：
+// 与旧版的差异（旧版 = 启动后无条件全量预载 92 张并永久常驻）：
 //   * **分档预载**：core 档启动同步加载（首帧与延迟敏感路径），warm 档启动后定时补齐，
 //     其余姿态**不预载**、首次显示时由 PoseView 按需加载并回填本缓存。
 //   * **容量上限**：缓存条目超过 kCacheCapacity 后按「最久未使用」逐出，
-//     不再出现 93 张（≈23.3 MiB）永久常驻。
+//     不再出现 92 张（≈23.3 MiB）永久常驻。
 //   * **负缓存**：单张加载失败只记录一次（PoseLoadError 分类），不重复解码、
 //     不重复打日志；资源被回填后自动清除负缓存。
 //   * **严格校验**：所有加载都经 PoseImageLoader（格式白名单 + 尺寸必须 256x256）。
@@ -57,6 +57,14 @@ public:
 
     // 调整容量上限并立即逐出（newCapacity <= 0 视为不变）
     void setCapacity(int newCapacity);
+
+    // ---- EX13/O1：字节预算（主约束，docs/ROADMAP-EX13.md §1.1）----
+    // 与容量上限共同构成**双闸**：`size > capacity || bytes > budget` 时逐出最久未用。
+    // 条数上限的职责不变（保证 core+warm 预载完成后不互相逐出），字节预算负责
+    // 「预算语义与真实尺寸绑定」——混合尺寸资源进来时不会像「条数 × 固定尺寸」那样失真。
+    // 调整预算并立即逐出（newBudgetBytes <= 0 视为不变）。
+    void setBudgetBytes(qint64 newBudgetBytes);
+    qint64 budgetBytes() const { return m_budgetBytes; }
 
     // 由 pose key 拼出资源路径（全工程唯一拼接点）；未登记返回空串
     static QString resourcePath(const QString &key);
@@ -114,6 +122,7 @@ private:
 
     struct CacheEntry {
         QPixmap pixmap;
+        qint64 bytes = 0;     // EX13/O1：ARGB32 记账（w*h*4），字节预算的累计依据
         quint64 lastUsed = 0; // 越大越新；逐出时选最小者
     };
 
@@ -125,6 +134,7 @@ private:
     QStringList m_pending;                  // warm 档待补齐队列
     int m_cursor = 0;
     int m_capacity = kCacheCapacity;
+    qint64 m_budgetBytes = kCacheBudgetBytes;
     quint64 m_useCounter = 0;
     int m_decodeAttempts = 0; // 累计解码尝试次数（负缓存命中不计入）
     int m_decodedTotal = 0;    // 累计解码成功张数
@@ -133,7 +143,14 @@ private:
     bool m_tierFromIndex = false; // 档位来源：poses.json（true）/ 代码兜底（false）
     QTimer *m_timer = nullptr;
 
-    // 缓存条目上限。40 × 256KB = 10.0 MiB，**仍满足** POSE-ASSETS.md 的 M3 目标 ≤ 10 MiB。
+    // 缓存字节预算（EX13/O1 起为**主约束**）。沿用 M3 现值 10.0 MiB：
+    // 92 张立绘全为 256×256，「40 条 × 256KB = 10.0 MiB」与预算同值，
+    // 因此本次改造在纯 256×256 资源下**不改变任何驻留行为**（等价性证明见 ROADMAP-EX13 §1.1）。
+    // 收益是把「预算」从注释里的乘法改为可执行约束：混合尺寸资源（贴边图 / 缩略图）进来时，
+    // 逐出依据仍是真实字节，而不是「条数 × 假定尺寸」。
+    static constexpr qint64 kCacheBudgetBytes = 10LL * 1024 * 1024;
+
+    // 缓存条目上限（双闸之一，**安全上限**）。40 × 256KB = 10.0 MiB，满足 M3 目标 ≤ 10 MiB。
     // 容量的唯一职责是「core + warm 预载完成后不互相逐出」：容量必须严格大于两档之和，
     // 否则 preload 过程会把 core（首帧 / 贴边，延迟最敏感）按 LRU 挤出去。
     // P8 从 36 提到 40：core 12→14（时段 night / daily-pajama + 编程 running），

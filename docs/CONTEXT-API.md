@@ -61,7 +61,7 @@
 | `context.snapshot` | — | `ContextSnapshot` | 全量上下文快照 |
 | `context.environment` | — | `env` 分组 | 桌面环境（前台应用 / 空闲 / 输入活跃度） |
 | `context.workState` | — | `work` 分组 | 当前工作状态 + 置信度 + 进入时间 |
-| `context.gameState` | — | 游戏陪玩快照 | **EX1.4 / EX4**：小游戏陪玩的中立快照（`core::GameSnapshot` 折算后的持续态 / 里程碑 / 特殊场景） |
+| `context.gameState` | — | 游戏陪玩快照 | **EX1.4 / EX4 / EX15**：中立快照折算后的持续态 / 里程碑 / 特殊场景。EX15 起**外部自研游戏**也走同一条管线：快照来自本地文件，`available=false` 表示桥接失联或游戏未启动；`gameEngine` 仍为空（来源标识不外泄） |
 | `pet.status` | — | `pet` 分组 | 养成状态 |
 | `session.stats` | — | `session` 分组 | 会话统计 |
 | `service.growth` | — | 养成服务状态 | **P9-A**（builtin 服务插件注册）：等级 / 经验 / 心情 / 好感 / 饱食 / 羁绊 / 陪伴时长 |

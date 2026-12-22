@@ -31,6 +31,7 @@ namespace whalepet {
 
 namespace viewmodel {
 class DialogueService;
+class DiaryService; // 鲸鱼娘的日记本
 class FlickerService;
 class GrowthService;
 class RecycleBinService;
@@ -48,6 +49,7 @@ struct BuiltinServiceHandles {
     viewmodel::WorkService *work = nullptr;
     viewmodel::RecycleBinService *recycleBin = nullptr;
     viewmodel::FlickerService *flicker = nullptr; // EX6：随机闪现
+    viewmodel::DiaryService *diary = nullptr;     // 鲸鱼娘的日记本（每日一次 / 空闲 100s）
 };
 
 // 宿主注入的窄回调：只承载「读取宿主 UI 状态」的门槛判断，不含通用 UI 契约。
@@ -72,9 +74,12 @@ struct BuiltinServiceHooks {
     // 挂载到工作台页签容器（QTabWidget）。为空 = 工作台只有内置的「干活」页（与 P10 行为一致）。
     // 调用时机：工作台面板**首次创建**时（菜单项点击），宿主此时已完成贡献点注册。
     std::function<void(QTabWidget *)> workbenchFillPages;
+
+    // 鲸鱼娘的日记本：触发门槛（桌宠可见 / 无面板占用 / 无可见小游戏；空闲判定由服务自己做）。
+    std::function<bool()> diaryAllowed;
 };
 
-// 把 6 个宿主服务插件注册进能力总线（builtin 层），返回注册成功数；参数非法返回 -1。
+// 把 7 个宿主服务插件注册进能力总线（builtin 层），返回注册成功数；参数非法返回 -1。
 //   host    ：服务 QObject 的 parent（宿主窗口；存活期须覆盖插件）；
 //   hooks   ：宿主回调（按引用取地址保存，生命周期须覆盖插件存活期）；
 //   handles ：服务句柄回填结构（同上）。

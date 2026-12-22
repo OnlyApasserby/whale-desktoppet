@@ -53,6 +53,14 @@ private slots:
     void nightSuppressesProactiveOnly();
     void serialsMarkOnlyNewOutcomes();
 
+    // ---- 2026-11-14：庆祝类表现的延迟通道（成就 / 任务完成 / 升级）----
+    void celebrationDoesNotOverwriteInteraction();
+    void celebrationWaitsForIdleNotJustOneShot();
+    void celebrationCoalescesBatchUnlocks();
+    void celebrationQueuePlaysSequentially();
+    void celebrationBlockedWhileDragging();
+    void allAchievedCelebrationIsDeferred();
+
     // ---- 概率事件 ----
     void teaseTriggersWithLowRoll();
     void teaseSkippedWithHighRoll();
@@ -273,14 +281,28 @@ void StateMachineTest::speechThrottleAppliesToProactiveOnly()
     // （「连点不刷屏」由 Presenter 的序号去重 + 流式打断保证，不能靠吞掉后续操作）
     QVERIFY(!sm.handle(Event::click(Zone::Head, kBase)).lineKey.empty());
     QVERIFY(!sm.handle(Event::click(Zone::Belly, kBase + 1000)).lineKey.empty());
-    QVERIFY(!sm.handle(Event::click(Zone::Tail, kBase + 2000)).lineKey.empty());
+    const PoseResult tail = sm.handle(Event::click(Zone::Tail, kBase + 2000));
+    QVERIFY(!tail.lineKey.empty());
 
-    // 主动说话：仍受 kSpeechGapMs 节流
-    QVERIFY(!sm.handle(Event::simple(EventType::LevelUp, kBase + 3000)).lineKey.empty());
-    QVERIFY(sm.handle(Event::simple(EventType::LevelUp, kBase + 3000 + kSpeechGapMs - 1))
-                .lineKey.empty());
-    QVERIFY(!sm.handle(Event::simple(EventType::AchievementUnlocked, kBase + 3000 + kSpeechGapMs))
-                 .lineKey.empty());
+    // 主动说话（升级等庆祝类事件）：2026-11-14 起**延迟入队**，
+    // 事件本身不改姿态、也不产生新的台词批次（序号保持 → Presenter 去重后不会重播）
+    const PoseResult queued = sm.handle(Event::simple(EventType::LevelUp, kBase + 3000));
+    QCOMPARE(QString::fromStdString(queued.pose), QStringLiteral("react-tail"));
+    QCOMPARE(queued.lineSerial, tail.lineSerial);
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 兑现时刻（停手满 3s 且交互姿态到期）距上次主动台词已过 kSpeechGapMs → 允许发言
+    const PoseResult shown = sm.handle(Event::tick(kBase + kCuriousWindowMs + 2000));
+    QCOMPARE(QString::fromStdString(shown.pose), QStringLiteral("levelup"));
+    QVERIFY(!shown.lineKey.empty());
+
+    // 第二条主动表现：兑现时刻距上一条只过了 3s（< kSpeechGapMs）→ 台词被节流，姿态照常
+    sm.handle(Event::simple(EventType::AchievementUnlocked, kBase + kCuriousWindowMs + 2001));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+    const PoseResult throttled =
+        sm.handle(Event::tick(kBase + kCuriousWindowMs + 2001 + kCelebrationIdleMs));
+    QCOMPARE(QString::fromStdString(throttled.pose), QStringLiteral("achievement"));
+    QVERIFY(throttled.lineKey.empty());
 }
 
 void StateMachineTest::serialsMarkOnlyNewOutcomes()
@@ -322,8 +344,13 @@ void StateMachineTest::nightSuppressesProactiveOnly()
     sm.reset(kBase);
     sm.handle(Event::clock(23, kBase)); // 进入深夜
 
-    // 主动事件（升级）深夜静默
-    const PoseResult lv = sm.handle(Event::simple(EventType::LevelUp, kBase + 10000));
+    // 主动事件（升级）深夜静默 + 延迟入队：事件本身不改立绘
+    const PoseResult queued = sm.handle(Event::simple(EventType::LevelUp, kBase + 10000));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+    QVERIFY(queued.lineKey.empty());
+
+    // 兑现后立绘照常切换，但台词被深夜静默吞掉
+    const PoseResult lv = sm.handle(Event::tick(kBase + 10000 + kCelebrationIdleMs));
     QCOMPARE(QString::fromStdString(lv.pose), QStringLiteral("levelup"));
     QVERIFY(lv.lineKey.empty());
 
@@ -478,8 +505,9 @@ void StateMachineTest::festivalYieldsToWorkNightAndAway()
 
 void StateMachineTest::catalogCoversAllPoses()
 {
-    // 93 = 89 张 state-* + home-peek / home-bottom / settings-peek / workbench-peek
-    QCOMPARE(core::kPoseCount, 93);
+    // 92 = 89 张 state-* + home-peek / settings-peek / workbench-peek
+    // （2026-11-14 退役 home-bottom / dsh-whale-peek-bottom：上下边框不再贴边）
+    QCOMPARE(core::kPoseCount, 92);
     for (int i = 0; i < core::kPoseCount; ++i) {
         const char *key = core::kPoses[i].key;
         QVERIFY2(key != nullptr && *key != '\0', "pose key 不能为空");
@@ -728,9 +756,148 @@ void StateMachineTest::questDoneShowsDailyDone()
     PetStateMachine sm(&rng);
     sm.reset(kBase);
 
+    // 2026-11-14：任务完成与成就是同一根因（都由交互派生），改走延迟通道：
+    // 事件本身不改立绘，停手满 3s 后才显示 daily-done
+    const PoseResult queued = sm.handle(Event::simple(EventType::QuestDone, kBase + 100));
+    QCOMPARE(QString::fromStdString(queued.pose), QStringLiteral("idle-cute"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    const PoseResult shown = sm.handle(Event::tick(kBase + 100 + kCelebrationIdleMs));
+    QCOMPARE(QString::fromStdString(shown.pose), QStringLiteral("daily-done"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(0));
+}
+
+// 2026-11-14 回归：成就解锁与摸头写在同一个同步栈里（PetController::handleClick →
+// 先 present 交互姿态，再 applyGrowthForZone → 成就服务同步 emit unlocked），
+// 立即 applyOneShot 会把刚写入的交互姿态覆盖掉。这里锁定「不再覆盖」的契约。
+void StateMachineTest::celebrationDoesNotOverwriteInteraction()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
+    const PoseResult click = sm.handle(Event::click(Zone::Head, kBase));
+    QCOMPARE(QString::fromStdString(click.pose), QStringLiteral("react-head"));
+
+    // 同一毫秒内解锁成就：只入队，不改当前姿态
+    const PoseResult queued =
+        sm.handle(Event::simple(EventType::AchievementUnlocked, kBase));
+    QCOMPARE(QString::fromStdString(queued.pose), QStringLiteral("react-head"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 交互姿态的整个 6s 窗口内都不得被庆祝姿态顶掉
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + 3000)).pose),
+             QStringLiteral("react-head"));
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCuriousWindowMs - 1)).pose),
+             QStringLiteral("react-head"));
+
+    // 交互姿态到期（= 停手已满 3s）→ 庆祝姿态上屏
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCuriousWindowMs)).pose),
+             QStringLiteral("achievement"));
+}
+
+// 3s 门槛是**独立条件**：交互姿态先到期（三连击只有 2s）也不能立刻播庆祝
+void StateMachineTest::celebrationWaitsForIdleNotJustOneShot()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
     QCOMPARE(QString::fromStdString(
-                 sm.handle(Event::simple(EventType::QuestDone, kBase + 100)).pose),
+                 sm.handle(Event::simple(EventType::TripleClick, kBase)).pose),
+             QStringLiteral("star"));
+    sm.handle(Event::simple(EventType::AchievementUnlocked, kBase));
+
+    // 一次性姿态已到期，但停手只过了 2s → 仍不兑现
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kSuccessWindowMs)).pose),
+             QStringLiteral("idle-cute"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 停手满 3s → 兑现
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCelebrationIdleMs)).pose),
+             QStringLiteral("achievement"));
+}
+
+// 批量解锁（一次交互跨多个阈值 / 全成就）不能排队成串刷屏：同一条表现只留一份
+void StateMachineTest::celebrationCoalescesBatchUnlocks()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
+    for (int i = 0; i < 5; ++i) {
+        sm.handle(Event::simple(EventType::AchievementUnlocked, kBase + i));
+    }
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCelebrationIdleMs)).pose),
+             QStringLiteral("achievement"));
+    // 兑现后队列清空，不会再有第二条成就姿态
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(0));
+    QCOMPARE(QString::fromStdString(
+                 sm.handle(Event::tick(kBase + kCelebrationIdleMs + 3000)).pose),
+             QStringLiteral("idle-cute"));
+}
+
+// 不同类型的庆祝各自保留一条，按入队顺序逐条播（成就 → 任务完成）
+void StateMachineTest::celebrationQueuePlaysSequentially()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
+    sm.handle(Event::simple(EventType::AchievementUnlocked, kBase));
+    sm.handle(Event::simple(EventType::QuestDone, kBase + 1));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(2));
+
+    // 第一条：成就
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCelebrationIdleMs)).pose),
+             QStringLiteral("achievement"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 成就 3s 到期后，第二条（daily-done）接续上屏
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCelebrationIdleMs + 3000)).pose),
              QStringLiteral("daily-done"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(0));
+}
+
+// 拖拽期间不兑现（拖拽立绘优先），松手并停手满 3s 后才播
+void StateMachineTest::celebrationBlockedWhileDragging()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
+    sm.handle(Event::simple(EventType::DragStart, kBase));
+    sm.handle(Event::simple(EventType::AchievementUnlocked, kBase + 100));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 拖拽中（即便已经停手很久）不兑现
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + 30000)).pose),
+             QStringLiteral("pick-up"));
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+
+    // 松手后停手满 3s → 兑现
+    sm.handle(Event::simple(EventType::DragEnd, kBase + 31000));
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + 31000 + kCelebrationIdleMs)).pose),
+             QStringLiteral("achievement"));
+}
+
+// 全成就（meme-smug 8s）走同一条延迟通道：与成就庆祝一起排队，不再抢占交互反馈
+void StateMachineTest::allAchievedCelebrationIsDeferred()
+{
+    ScriptedRandom rng({0.9});
+    PetStateMachine sm(&rng);
+    sm.reset(kBase);
+
+    sm.handle(Event::click(Zone::Head, kBase));
+    sm.deferCelebration(std::string(kAllAchievedPose), "achv.all", Fx::None,
+                        static_cast<int>(kAllAchievedTtlMs), true);
+    QCOMPARE(sm.pendingCelebrationCount(), std::size_t(1));
+    QCOMPARE(QString::fromStdString(sm.current().pose), QStringLiteral("react-head"));
+
+    QCOMPARE(QString::fromStdString(sm.handle(Event::tick(kBase + kCuriousWindowMs)).pose),
+             QString::fromStdString(std::string(kAllAchievedPose)));
 }
 
 // P10（docs/ARCHITECTURE.md 附录 D.3）：菜单互动通道 —— 优先级「仅低于深夜」，

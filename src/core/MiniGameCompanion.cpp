@@ -86,6 +86,7 @@ GameSample gameSampleFromSnapshot(const GameSnapshot &snapshot)
     sample.available = snapshot.available;
     sample.level = snapshot.level;
     sample.specialScene = 0;
+    sample.ownText = snapshot.ownText; // EX15：外部源自述文本
     sample.nowMs = snapshot.nowMs;
     sample.mapName = snapshot.gameId;
     return sample;

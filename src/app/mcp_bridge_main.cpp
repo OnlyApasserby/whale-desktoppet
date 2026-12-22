@@ -21,6 +21,10 @@
 
 #include "contextapi/transport/LocalPipeTransport.h" // kDefaultContextPipeName（唯一约定源）
 
+#ifndef WHALEPET_APP_VERSION
+#define WHALEPET_APP_VERSION "0.0.0"
+#endif
+
 #include <QByteArray>
 #include <QCoreApplication>
 #include <QJsonDocument>
@@ -222,7 +226,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     QCoreApplication::setApplicationName(QStringLiteral("whalepet-mcp"));
-    QCoreApplication::setApplicationVersion(QStringLiteral("0.2.0"));
+    QCoreApplication::setApplicationVersion(QString::fromLatin1(WHALEPET_APP_VERSION));
 
     QString pipeName = QString::fromLatin1(contextapi::kDefaultContextPipeName);
     QString token;

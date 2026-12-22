@@ -34,6 +34,11 @@ public:
 
     void setSourceFactory(SourceFactory factory);
 
+    // EX15：外部源自述文本通知的展示开关（关闭时仍推进去重游标，避免重新开启后补播旧通知）。
+    void setNoticesEnabled(bool enabled) { m_noticesEnabled = enabled; }
+    bool noticesEnabled() const { return m_noticesEnabled; }
+    qint64 noticeCount() const { return m_noticeCount; }
+
     // 启用：按工厂建数据源并启动定时采样。失败返回 false + *error（已 detach，无副作用）。
     bool start(QString *error = nullptr);
     void stop();
@@ -60,11 +65,15 @@ signals:
                           qint64 nowMs);
     // 数据源失效已自动停用（上层可提示用户）
     void companionStopped();
+    // EX15：外部源的一次性文本通知（已按 (sessionId, seq) 去重 + 限流 + 过期过滤）。
+    void companionNotice(const core::GameNotice &notice, qint64 nowMs);
 
 private slots:
     void tick();
 
 private:
+    void emitPendingNotices(const core::GameSnapshot &snapshot, qint64 nowMs);
+
     SourceFactory m_factory;
     std::unique_ptr<IGameCompanionSource> m_source;
     core::GameCompanionRules m_rules;
@@ -79,6 +88,13 @@ private:
     bool m_haveLast = false;
     bool m_haveSnap = false;
     bool m_running = false;
+
+    // EX15：外部通知的去重与限流（会话变化即复位；stop() 清空）
+    bool m_noticesEnabled = true;
+    std::string m_noticeSessionId;
+    int m_lastNoticeSeq = -1;
+    qint64 m_lastNoticeMs = -1000000;
+    qint64 m_noticeCount = 0;
 };
 
 } // namespace whalepet::viewmodel
